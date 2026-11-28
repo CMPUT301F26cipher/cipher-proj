@@ -43,6 +43,7 @@ object ReservationCsv {
 
     // Wrap a value in quotes if it contains comma, quote or newline. Ensure csv stays valid.
     fun escape(value: String): String {
+        // CSV rule: a quote inside a quoted value is written as two quotes ("")
         return if (value.any { it == ',' || it == '"' || it == '\n' }) {
             "\"" + value.replace("\"", "\"\"") + "\""
         } else value

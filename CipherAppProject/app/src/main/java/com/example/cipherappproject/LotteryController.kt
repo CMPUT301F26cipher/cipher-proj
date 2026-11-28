@@ -13,7 +13,7 @@ import com.example.cipherappproject.database.models.Profile
 
 /**
  * Handles owner lottery creation, editing and validation.
- * Meets US 02.04.01, 02.04.05, 02.04.06, 02.04.07, 02.04.08 and 02.05.01.
+ * Meets US 02.04.01, 02.04.02, 02.04.03, 02.04.05, 02.04.06, 02.04.07, 02.04.08 and 02.05.01.
  *
  * Co-owners (US 02.04.08): a lottery can include campsites from other owners.
  * Their profile ids are kept in Lottery.coOwnerIds, and every campsite in the
@@ -104,19 +104,37 @@ class LotteryController {
         }
     }
 
-    /** Checks date format and chronological order. */
+    /**
+     * Checks the registration period (US 02.04.03): both dates must be yyyy-MM-dd
+     * and the end must be on or after the start.
+     * @param startDate the first day entrants can join
+     * @param endDate the last day entrants can join
+     * @return true if the period is valid
+     */
     fun isValidRegistrationPeriod(startDate: String, endDate: String): Boolean {
         val start = DateUtils.parse(startDate) ?: return false
         val end = DateUtils.parse(endDate) ?: return false
         return !end.isBefore(start)
     }
 
-    /** Checks that the winner count is positive. */
+    /**
+     * Checks the number of winners (US 02.04.05).
+     *
+     * @param numberOfWinners how many winners the owner wants
+     * @return true if it is above 0
+     */
     fun isValidWinnerCount(numberOfWinners: Int): Boolean {
         return numberOfWinners > 0
     }
 
-    /** Checks unlimited capacity or the team's agreed capacity rules. */
+    /**
+     * Checks the optional waitlist capacity (US 02.04.07).
+     * A capacity must be at least the number of winners, so every winner can come from the waitlist.
+     *
+     * @param capacity the waitlist limit, or null for unlimited
+     * @param numberOfWinners how many winners will be drawn
+     * @return true if there is no limit, or the limit is at least the number of winners
+     */
     fun isValidCapacity(capacity: Int?, numberOfWinners: Int): Boolean {
         if (capacity == null) return true
         return capacity >= numberOfWinners
@@ -124,6 +142,15 @@ class LotteryController {
 
     // Added functions - Neth
 
+    /**
+     * Checks every field of the lottery form before saving (US 02.04.01–02.04.07):
+     * at least one campsite, a valid registration period that doesn't end in the past,
+     * a positive winner count, and a capacity that is blank or at least the winner count.
+     *
+     * @param input the form values
+     * @param today used to reject an end date in the past; tests can pass a fixed date
+     * @return the first error message to show, or null if the form is valid
+     */
     fun validate(input: LotteryFormInput, today: LocalDate = LocalDate.now()): String? {
         val winners = input.numWinners.trim().toIntOrNull()
         val capacityIsNumberOrBlank =
@@ -152,6 +179,7 @@ class LotteryController {
     fun canEdit(lottery: Lottery): Boolean = lottery.status == LotteryStatus.OPEN.name
 
     fun toFormInput(lottery: Lottery): LotteryFormInput {
+        // UNLIMITED_PARTICIPANTS is stored in Firestore, but shown as an empty field in the form
         val capacityText =
             if (lottery.maxParticipants == LotteryConstants.UNLIMITED_PARTICIPANTS) ""
             else lottery.maxParticipants?.toString() ?: ""
@@ -243,6 +271,7 @@ class LotteryController {
         coOwnerId: String,
         campsitesOf: (String) -> List<Campsite> = { campsiteRepository.getCampsiteFromListByOwnerId(it) }
     ): LotteryFormInput {
+        // Untick their campsites too, or the lottery would keep sites from a non-co-owner
         val theirs = campsitesOf(coOwnerId).map { it.campsiteId }.toSet()
         return input.copy(coOwnerIds = input.coOwnerIds - coOwnerId, campsiteIds = input.campsiteIds - theirs)
     }

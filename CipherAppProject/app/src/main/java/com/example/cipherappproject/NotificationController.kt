@@ -204,6 +204,8 @@ class NotificationController {
      * matching on lottery, title and message. Newest broadcast first.
      */
     fun groupSent(sent: List<Notification>): List<SentNotificationGroup> {
+        // Each entrant gets their own document, so group by event + title + message
+        // to show one broadcast as one row
         return sent
             .groupBy { Triple(it.eventId, it.title, it.message) }
             .map { (key, docs) ->
