@@ -145,6 +145,7 @@ class LotteryBookingController {
      * Returns true if the date was removed.
      */
     fun deselectDate(date: String): Boolean {
+        // Only the first or last night can be removed, so the stay stays consecutive
         if (selectedDates.isEmpty()) return false
         if (date == selectedDates.first() || date == selectedDates.last()) {
             return selectedDates.remove(date)

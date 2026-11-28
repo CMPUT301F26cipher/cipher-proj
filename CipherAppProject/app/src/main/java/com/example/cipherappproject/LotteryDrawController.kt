@@ -31,6 +31,7 @@ import kotlin.random.Random
     // The end date is the last day to register, so the draw should happen day after it
 
     fun isReadyToDraw(lottery: Lottery, today: LocalDate = LocalDate.now()): Boolean {
+        // isBefore(today): the end date is the last day to register, so draw the day after
         if (lottery.status != LotteryStatus.OPEN.name) return false
         val end = DateUtils.parse(lottery.endDate) ?: return false
         return end.isBefore(today)
@@ -66,6 +67,7 @@ import kotlin.random.Random
       */
 
       fun drawLottery(lottery: Lottery, onResult: (Result<Unit>) -> Unit = {}) {
+          // Mark PROCESSING first so the lottery is no longer OPEN and won't be drawn twice
         val processing = lottery.copy(status = LotteryStatus.PROCESSING.name)
         lotteryRepository.updateLottery(processing) { processingResult ->
                 if (processingResult.isFailure) {
@@ -121,7 +123,8 @@ import kotlin.random.Random
             onDone(Result.success(Unit))
             return
         }
-
+        // Firestore saves finish in any order; count down and report once all are saved
+        // `failed` stops onDone from being called more than once after an error
         var remaining = entries.size
         var failed = false
         for (entry in entries) {

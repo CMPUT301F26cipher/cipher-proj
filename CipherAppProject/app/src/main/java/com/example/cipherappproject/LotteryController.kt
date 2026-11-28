@@ -179,6 +179,7 @@ class LotteryController {
     fun canEdit(lottery: Lottery): Boolean = lottery.status == LotteryStatus.OPEN.name
 
     fun toFormInput(lottery: Lottery): LotteryFormInput {
+        // UNLIMITED_PARTICIPANTS is stored in Firestore, but shown as an empty field in the form
         val capacityText =
             if (lottery.maxParticipants == LotteryConstants.UNLIMITED_PARTICIPANTS) ""
             else lottery.maxParticipants?.toString() ?: ""
@@ -270,6 +271,7 @@ class LotteryController {
         coOwnerId: String,
         campsitesOf: (String) -> List<Campsite> = { campsiteRepository.getCampsiteFromListByOwnerId(it) }
     ): LotteryFormInput {
+        // Untick their campsites too, or the lottery would keep sites from a non-co-owner
         val theirs = campsitesOf(coOwnerId).map { it.campsiteId }.toSet()
         return input.copy(coOwnerIds = input.coOwnerIds - coOwnerId, campsiteIds = input.campsiteIds - theirs)
     }
