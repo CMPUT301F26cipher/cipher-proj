@@ -37,38 +37,82 @@ class MessagingPreviewActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             CipherAppProjectTheme {
+
+                // Test images to display
                 //ImageUploadTestScreen()
 
-                /*
-
+                // get the conversation id from conversations screen
                 var selectedConversationId by remember { mutableStateOf("")}
 
-                // https://hugomartins.io/essays/2021/02/scope-functions-as-if-else-statements/
-                if (selectedConversationId == ""){
-                    ConversationsScreen(
-                        currentUserId = MessagingPreviewData.currentUserId,
-                        userConversations = MessagingPreviewData.conversations,
-                        onConversationClick = { conversationId  ->
-                            selectedConversationId = conversationId
-                            Log.d("MessageTest", "Conversation Id: $conversationId")
-                        },
-                    )
+                // get the current user id
+                val currentUserIdDatabase = "kDrTERBuWvd7OIrk9cAu"
+
+                // initialize the repositories needed
+                val databaseConversationsRepository = RepositoryDatabase.conversationRepository
+                val databaseProfileRepository  = RepositoryDatabase.profileRepository
+                val databaseReservationRepository = RepositoryDatabase.reservationRepository
+
+
+                // wait until the local lists are ready
+                if (!databaseConversationsRepository.isConversationsLoaded.value ||
+                    !databaseProfileRepository.isProfilesLoaded.value ||
+                    !databaseReservationRepository.isReservationsLoaded.value){
+                    Text("Data is loading....")
+                    Log.d("MessageTest", "Conversations are loading")
+
                 } else {
-                    ConversationScreen(
-                        currentUserId = MessagingPreviewData.currentUserId,
-                        conversationId = selectedConversationId,
-                    )
+                    // get conversations from current user
+                    val conversationsUser = databaseConversationsRepository
+                        .getConversationsFromListByUserIdSorted(currentUserIdDatabase)
 
+                    // get the current user profile object
+                    val currentUserProfile = databaseProfileRepository.getProfileFromListById(currentUserIdDatabase)
 
+                    // associate loop througth the loop and makes the map
+                    val conversationProfiles = conversationsUser.associate { conversation -> // for each conversation
 
+                        // if current is owner --> get entrant
+                        val otherUserId = if(currentUserIdDatabase == conversation.ownerId) {
+                            conversation.userId
+
+                        } else { // if current is entrant --> get owner
+                            conversation.ownerId
+                        }
+
+                        // create the single map as Map<conversation ID, Profile>
+                        conversation.conversationId to databaseProfileRepository.getProfileFromListById(otherUserId)
+                    }
+
+                    // https://hugomartins.io/essays/2021/02/scope-functions-as-if-else-statements/
+                    // conversations screen
+                    if (selectedConversationId == ""){
+                        ConversationsScreen(
+                            currentUserId = currentUserIdDatabase,
+                            currentUserProfile = currentUserProfile,
+                            userConversations = conversationsUser,
+                            conversationProfiles = conversationProfiles,
+                            onConversationClick = { conversationId  ->
+                                selectedConversationId = conversationId
+                                Log.d("MessageTest", "Conversation Id: $conversationId")
+                            },
+
+                            onBackClick = {selectedConversationId = ""}
+                        )
+                    } else {
+                        // chat or conversation screen
+                        ConversationScreen(
+                            currentUserId = currentUserIdDatabase,
+                            currentUserProfile = currentUserProfile,
+                            conversationId = selectedConversationId,
+                        )
+                    }
                 }
-
-                 */
-
             }
         }
     }
 }
+
+
 @Composable
 fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no, "no")*/
     Image(
@@ -78,6 +122,8 @@ fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no
 }
 
 /*Just to test from a local image! use picker but the logic is similar! thank you! */
+/*Learned and taken from OpenAI, ChatGPT on 2026-11-26
+on "can you help me improve this local test to get the image locally pass it to uri and display it? "*/
 @Composable
 fun ImageUploadTestScreen() {
 
