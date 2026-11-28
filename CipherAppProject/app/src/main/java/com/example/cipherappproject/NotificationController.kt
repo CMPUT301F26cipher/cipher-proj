@@ -12,7 +12,7 @@ import com.google.firebase.Timestamp
 import java.util.Locale
 
 /**
- * An owner "broadcast" is shwoan as a single row in the Sent Notificaitons screen
+ * An owner "broadcast" is shown as a single row in the sent Notifications screen
  * Each customer gets their own Notification document, so these are grouped together.
  * @property eventId the lottery the message was about
  * @property sentAt when the broadcase was sent
