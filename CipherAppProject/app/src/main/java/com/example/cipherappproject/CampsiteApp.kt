@@ -13,9 +13,9 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built
 2026-11-6   Madison     1.02     Integrated registration
-2026-11-19  Justin      1.03     Not provided
+2026-11-19  Justin      1.03     Added owner Notifications route
 2026-11-21  Nethmini    1.04     Re-tapping the current tab returns to its first screen
-2026-11-24  Justin      1.05     Meeting rest of US 02.05.01
+2026-11-24  Justin      1.05     Meeting rest of US 02.05.01, auto draw waits for profiles/campsites. Owner Received/Sent notification tabs.
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -109,6 +109,12 @@ fun CampsiteApp(){
     // Profiles are needed for the opt-out check, and campsite for the names in the message
     val profilesReady = RepositoryDatabase.profileRepository.isProfilesLoaded.value
     val campsitesReady = RepositoryDatabase.campsiteRepository.isCampsitesLoaded.value
+
+    // US 02.05.01: draws every lottery whose registration period has ended.
+    // Runs once all four lists are loaded: lotteries and entries for the draw,
+    // profiles for the notification opt-out check, campsites for the names in the messages.
+    // Note: only runs when the app is opened, so a draw happens the first time any
+    // user opens the app after the end date.
     LaunchedEffect(lotteriesLoaded, entriesLoaded, profilesReady, campsitesReady) {
         if (lotteriesLoaded && entriesLoaded && profilesReady && campsitesReady) {
             drawController.drawExpiredLotteries()
@@ -286,6 +292,10 @@ fun CampsiteApp(){
                         composable(AppRoutes.OWNER_RESERVATIONS) {
                             ReservationScreen(userID = currentUserId, isOwner = true)
                         }
+
+                        // Owner notifications (US 02.05.01, 02.10.02):
+                        // "Received" shows what was sent to the owner, e.g. "Lottery Drawn" results.
+                        // "Sent" shows the waitlist messages this owner has broadcast.
                         composable(AppRoutes.OWNER_NOTIFICATIONS) {
                             // Now, owners should receive draw results and cancellations. And also see what they send
                             var showSent by rememberSaveable { mutableStateOf(false) }

@@ -27,6 +27,9 @@ class LotteryBookingControllerTest {
     private fun entry(status: LotteryEntryStatus) =
         LotteryEntry(lotteryEntryId = "e1", lotteryId = "lot1", userId = "u1", status = status.name)
 
+    /**
+     * Only an entrant with a winning offer can book
+     */
     @Test
     fun ineligibleEntrantCannotBook() {
         assertTrue(controller.canBook(entry(LotteryEntryStatus.WINNER)))
@@ -36,11 +39,17 @@ class LotteryBookingControllerTest {
         assertFalse(controller.canBook(null))
     }
 
+    /**
+     * A multiple-campsite lottery offers every campiste (US 01.04.02)
+     */
     @Test
     fun multipleCampsiteLotteryProvidesAllChoices() {
         assertEquals(listOf("siteA", "siteB"), controller.getCampsiteChoices(lottery))
     }
 
+    /**
+     * A campsite not in the lottery cannot be chosen
+     */
     @Test
     fun campsiteOutsideLotteryCannotBeSelected() {
         controller.selectCampsite(lottery, "siteZ")
@@ -48,6 +57,9 @@ class LotteryBookingControllerTest {
         assertEquals("Choose a campsite.", controller.validateSelection(lottery, available))
     }
 
+    /**
+     * An available night can be selected (US 01.04.01)
+     */
     @Test
     fun availableNightCanBeSelected() {
         controller.selectCampsite(lottery, "siteA")
@@ -59,6 +71,9 @@ class LotteryBookingControllerTest {
         assertNull(controller.validateSelection(lottery, available))
     }
 
+    /**
+     * AN unavailable night cannot be selected
+     */
     @Test
     fun unavailableNightCannotBeSelected() {
         controller.selectCampsite(lottery, "siteA")
@@ -66,6 +81,9 @@ class LotteryBookingControllerTest {
         assertTrue(controller.getSelectedDates().isEmpty())
     }
 
+    /**
+     * selected nights must be consecutive
+     */
     @Test
     fun nonConsecutiveNightCannotBeSelected() {
         controller.selectCampsite(lottery, "siteA")
@@ -75,6 +93,9 @@ class LotteryBookingControllerTest {
         assertEquals(setOf("2027-05-03"), controller.getSelectedDates())
     }
 
+    /**
+     * Only the first of last night can be removed, so the stay stays consecutive
+     */
     @Test
     fun onlyEndsOfSelectionCanBeRemoved() {
         controller.selectCampsite(lottery, "siteA")
@@ -86,6 +107,9 @@ class LotteryBookingControllerTest {
         assertEquals(setOf("2027-05-02", "2027-05-03"), controller.getSelectedDates())
     }
 
+    /**
+     * Nights booked by someone else in the meantime are rejected
+     */
     @Test
     fun selectionNoLongerAvailableIsRejected() {
         controller.selectCampsite(lottery, "siteA")
@@ -95,6 +119,9 @@ class LotteryBookingControllerTest {
         assertNotNull(controller.validateSelection(lottery, null)) // still loading
     }
 
+    /**
+     * Booking with no nights selected is rejected
+     */
     @Test
     fun emptySelectionIsRejected() {
         controller.selectCampsite(lottery, "siteA")
@@ -104,6 +131,9 @@ class LotteryBookingControllerTest {
 
     // ---------- calendar range picking ----------
 
+    /**
+     * picking a range in the calendar seelects every night in it.
+     */
     @Test
     fun calendarRangeSelectsEveryNight() {
         controller.selectCampsite(lottery, "siteA")
@@ -112,6 +142,9 @@ class LotteryBookingControllerTest {
         assertNull(controller.validateSelection(lottery, available))
     }
 
+    /**
+     * Picking only a start date books one night
+     */
     @Test
     fun calendarStartOnlyIsOneNight() {
         controller.selectCampsite(lottery, "siteA")
@@ -119,6 +152,9 @@ class LotteryBookingControllerTest {
         assertEquals(Pair("2027-05-06", "2027-05-06"), controller.getStay())
     }
 
+    /**
+     * A range that crosses an unavailable night is rejected
+     */
     @Test
     fun calendarRangeOverUnavailableNightIsRejected() {
         controller.selectCampsite(lottery, "siteA")
@@ -128,6 +164,9 @@ class LotteryBookingControllerTest {
         assertTrue(controller.getSelectedDates().isEmpty())
     }
 
+    /**
+     * A range needs a chosen campsite and an end after the start
+     */
     @Test
     fun calendarRangeNeedsCampsiteAndValidOrder() {
         assertNotNull(controller.selectRange("2027-05-01", "2027-05-02", available)) // no campsite
@@ -136,12 +175,18 @@ class LotteryBookingControllerTest {
         assertNotNull(controller.selectRange("bad", null, available))
     }
 
+    /**
+     * Dates convert to calendar milliseconds and back unchanged
+     */
     @Test
     fun utcMillisRoundTrip() {
         val date = java.time.LocalDate.of(2027, 5, 1)
         assertEquals(date, DateUtils.fromUtcMillis(DateUtils.toUtcMillis(date)))
     }
 
+    /**
+     * Switching campsites clears the selected nights
+     */
     @Test
     fun switchingCampsitesClearsSelectedNights() {
         controller.selectCampsite(lottery, "siteA")
