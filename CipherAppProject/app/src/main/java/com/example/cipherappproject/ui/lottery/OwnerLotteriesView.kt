@@ -34,7 +34,8 @@ import com.example.cipherappproject.database.models.Lottery
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
- * Owner screen listing their lotteries.
+ * Shows lotteries this user owns or co-owns (US 02.04.08).
+ * Each row has a Notify Waitlist button to message its entrants (US 02.10.01).
  */
 @Composable
 fun OwnerLotteriesView(
@@ -49,7 +50,7 @@ fun OwnerLotteriesView(
     // null = show every status
     var statusFilter by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // The lottery whose otify waitlist dialog is open, or null when its closed.
+    // The lottery whose Notify waitlist dialog is open, or null when it's closed.
     var notifyLottery by remember { mutableStateOf<Lottery?>(null)}
 
     if (!lotteryRepository.isLotteriesLoaded.value) {
@@ -109,7 +110,9 @@ fun OwnerLotteriesView(
     }
 }
 
-/** One lottery in the owner's list. */
+/** One lottery in the owner's list.
+ * @param onNotify opens the Notify Waitlist dialog for this lottery
+ * */
 @Composable
 private fun LotteryRow(
     lottery: Lottery,

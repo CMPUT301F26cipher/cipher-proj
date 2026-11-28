@@ -12,7 +12,9 @@ import com.example.cipherappproject.LotteryFormInput
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
- * Owner screen for creating a lottery over one or more of their campsites
+ * Owner screen for creating a lottery over one or more campsites (US 02.04.01, 02.04.02).
+ * Owners can add co-owners by email; the co-owners' campsites then appear
+ * in the checklist and can be included (US 02.04.08).
  *
  * ownerId is the signed-in user's profile id (looked up by device in CampsiteApp).
  */
@@ -23,8 +25,10 @@ fun CreateLotteryView(
 ) {
     val controller = remember { LotteryController() }
     // Shared repository; its list is Compose State, so this recomposes once Firestore has loaded
-    // val ownerCampsites = RepositoryDatabase.campsiteRepository.getCampsiteFromListByOwnerId(ownerId)
     var input by remember { mutableStateOf(LotteryFormInput()) }
+
+    // Campsites from the owner and every co-owner. These recompute whenever a co-owner is added or removed.
+    // Co-owner profiles, so the form can show their names.
     val campsites = controller.campsitesForOwners(ownerId, input.coOwnerIds)
     val coOwners = input.coOwnerIds.mapNotNull { RepositoryDatabase.profileRepository.getProfileFromListById(it) }
 

@@ -32,7 +32,9 @@ import com.example.cipherappproject.database.models.Profile
 
 /**
  * The lottery form shared by CreateLotteryView and EditLotteryView.
- *
+ * @param coOwners profiles of the co-owners added so far, shown with a Remove button
+ * @param onAddCoOwner called with the typed email when Add is tapped
+ * @param onRemoveCoOwner called with the co-owner's profile id when Remove is tapped
  * NOTE: dates are typed as yyyy-MM-dd; a Material3 DatePicker could replace this.
  */
 @Composable
@@ -57,10 +59,8 @@ fun LotteryForm(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(text = title, style = MaterialTheme.typography.headlineMedium)
-        /*
-        * Need to add co owners, as their campsites can be added to this lottery as well.
-        *
-        * */
+        // Co-owners (US 02.04.08): other owners whose campsites can be included in this lottery.
+        // Their names are shown, or their email if they have no name set.
 
         Text(text = "Co-owners", style = MaterialTheme.typography.titleMedium)
         var coOwnerEmail by remember { mutableStateOf("") }

@@ -103,13 +103,18 @@ class NotificationControllerTest {
     fun noSentNotificationsGivesEmptyList() {
         assertTrue(controller.groupSent(emptyList()).isEmpty())
     }
-
+    /**
+     * Owner and co-owners each get one draw notification; duplicates and blanks are skipped.
+     */
     @Test
     fun ownerAndCoOwnersAreNotifiedOnce() {
         val lottery = Lottery(ownerId = "o1", coOwnerIds = mutableListOf("o2", "o1", ""))
         assertEquals(listOf("o1", "o2"), controller.ownersToNotify(lottery))
     }
 
+    /**
+     * The owner's draw message has the winner count, entrant count and campsite name.
+     * */
     @Test
     fun ownerDrawMessageCountsWinners() {
         val drawn = listOf(
@@ -124,6 +129,9 @@ class NotificationControllerTest {
     private fun entryFor(user: String, status: LotteryEntryStatus) =
         LotteryEntry(lotteryEntryId = "e$user", lotteryId = "l", userId = user, status = status.name)
 
+    /**
+     * Withdrawn entrants don't get waitlist messages.
+     * */
     @Test
     fun waitlistSkipsWithdrawnEntrants() {
         val entries = listOf(
@@ -134,6 +142,9 @@ class NotificationControllerTest {
         assertEquals(listOf("a", "c"), controller.waitlistRecipients(entries))
     }
 
+    /**
+     * A user with two entries gets the message once.
+     * */
     @Test
     fun waitlistSendsOncePerUser() {
         val entries = listOf(
@@ -143,6 +154,9 @@ class NotificationControllerTest {
         assertEquals(listOf("a"), controller.waitlistRecipients(entries))
     }
 
+    /**
+     * No entrants means no one is messaged.
+     * */
     @Test
     fun emptyWaitlistHasNoRecipients() {
         assertTrue(controller.waitlistRecipients(emptyList()).isEmpty())

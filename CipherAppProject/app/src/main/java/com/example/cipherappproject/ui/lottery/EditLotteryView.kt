@@ -14,6 +14,8 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
  * Owner screen for updating an existing lottery listing (US 02.04.06).
+ * Both the main owner and any co-owner can open it (US 02.04.08).
+ * Co-owners can be added or removed here, but not removed by themselves.
  *
  * ownerId is the signed-in user's profile id (looked up by device in CampsiteApp).
  */
@@ -27,6 +29,9 @@ fun EditLotteryView(
 
     var original by remember { mutableStateOf<Lottery?>(null) }
     var input by remember { mutableStateOf(LotteryFormInput()) }
+
+    // The lottery's original owner. A co-owner may be the one editing,
+    // so campsites and ownership checks are based on the main owner, not the current user.
     val mainOwnerId = original?.ownerId ?: ownerId
     val campsites = controller.campsitesForOwners(mainOwnerId, input.coOwnerIds)
     val coOwners = input.coOwnerIds.mapNotNull { RepositoryDatabase.profileRepository.getProfileFromListById(it) }

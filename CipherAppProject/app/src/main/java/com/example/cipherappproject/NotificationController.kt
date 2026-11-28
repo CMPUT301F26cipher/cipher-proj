@@ -15,7 +15,7 @@ import java.util.Locale
  * An owner "broadcast" is shown as a single row in the sent Notifications screen
  * Each customer gets their own Notification document, so these are grouped together.
  * @property eventId the lottery the message was about
- * @property sentAt when the broadcase was sent
+ * @property sentAt when the broadcast was sent
  * @property recipientCount how many entrants received it
  **/
 data class SentNotificationGroup(
@@ -29,7 +29,8 @@ data class SentNotificationGroup(
 /**
  * This class works to create and read in-app notifications, stored in firestore
  * Meets US 01.03.01, 01.03.02, 01.05.02, 01.07.02, 01.10.01, 02.10.01, 02.10.02, 02.05.01
- *
+ * 02.05.01: after a draw, the owner and co-owners also get a "Lottery Drawn" summary.
+ * 02.10.01: owners can message every entrant on a lottery's waitlist.
  * Every notification goes through "send", which skips the users who opted out.
  */
 
@@ -112,13 +113,18 @@ class NotificationController {
 
 
     /**
-     * Notifies the lottery's owner and every co-owner, once each (blank ids are skipped)
-     * */
+     * Lists who should get the owner's copy of the draw results:
+     * the main owner and every co-owner, once each, skipping blank ids.
+     * @return profile ids to notify
+     */
     fun ownersToNotify(lottery: Lottery): List<String> =
         (listOf(lottery.ownerId) + lottery.coOwnerIds).filter { it.isNotBlank() }.distinct()
 
     /**
-     * The "Lottery Drawn" message is sent to the owners after a draw.
+     * Builds the "Lottery Drawn" message sent to owners after a draw (US 02.05.01).
+     * @param campsiteNames the lottery's campsite names, already joined
+     * @param drawnEntries the entries after the draw; winners are counted by status
+     * @return e.g. "Your lottery for Pine Lake has been drawn: 2 winner(s) out of 3 entrant(s)"
      */
     fun ownerDrawMessage(campsiteNames: String, drawnEntries: List<LotteryEntry>): String {
         val winners = drawnEntries.count { it.status == LotteryEntryStatus.WINNER.name }
@@ -128,6 +134,9 @@ class NotificationController {
     /**
      * Tell every entrant in the drawn lottery, whether they have won or not,
      * then tell the owner and the co-owners how the draw went.
+     * Called by LotteryDrawController once the draw is saved.
+     * @param lottery the lottery that was drawn
+     * @param drawnEntries every entry with its new WINNER / NOT_SELECTED status
      */
     fun notifyLotteryResults(lottery: Lottery, drawnEntries: List<LotteryEntry>) {
         val names = campsiteNames(lottery)
@@ -155,17 +164,26 @@ class NotificationController {
     }
 
     /**
-     * Sends an owner's message to every entrant on a lottery's waitlist
-     * Skip the withdrawn entrants and anyone who opted out
-     *
-     * @param senderId, the owner sending it so it appears in their sent list
-     * @return, how many entrants were notified.
+     * Picks who receives an owner's waitlist message (US 02.10.01):
+     * every entrant except those who withdrew, once each.
+     * Kept separate from notifyWaitlist so it can be unit tested without Firestore.
+     * @return user ids to notify
      */
     fun waitlistRecipients(entries: List<LotteryEntry>): List<String> =
         entries.filter { it.status != LotteryEntryStatus.WITHDRAWN.name }
             .map { it.userId }
             .distinct()
 
+    /**
+     * Sends the owner's message to everyone on the lottery's waitlist (US 02.10.01),
+     * e.g. to tell entrants a campsite closed because of a flood.
+     * Entrants who opted out of notifications are skipped.
+     * @param lottery the lottery whose waitlist is messaged
+     * @param title the notification title
+     * @param message the notification body
+     * @param senderId the owner sending it, so it appears in their Sent list
+     * @return how many entrants were notified
+     */
     fun notifyWaitlist(lottery: Lottery, title: String, message: String, senderId: String): Int {
         val entries = entryRepository.getLotteryEntriesFromListByLotteryId(lottery.lotteryId)
         return waitlistRecipients(entries).count { userId ->

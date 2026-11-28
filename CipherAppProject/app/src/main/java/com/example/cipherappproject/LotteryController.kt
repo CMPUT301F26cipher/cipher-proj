@@ -12,9 +12,13 @@ import java.time.LocalDate
 import com.example.cipherappproject.database.models.Profile
 
 /**
- * Handles owner lottery creation and validation for US 02.04.01, 02.04.05, 02.04.07, 02.04.08, and 02.05.01
- * Outstanding issues: implement logic and connect shared ownership/persistence
- * interfaces. Date semantics and capacity rules require team agreement.
+ * Handles owner lottery creation, editing and validation.
+ * Meets US 02.04.01, 02.04.05, 02.04.06, 02.04.07, 02.04.08 and 02.05.01.
+ *
+ * Co-owners (US 02.04.08): a lottery can include campsites from other owners.
+ * Their profile ids are kept in Lottery.coOwnerIds, and every campsite in the
+ * lottery must belong to the owner or one of the co-owners.
+ *
  */
 
 class LotteryController {
@@ -22,7 +26,9 @@ class LotteryController {
     private val repository get() = RepositoryDatabase.lotteryRepository
     private val campsiteRepository get() = RepositoryDatabase.campsiteRepository
 
-    /** Validates settings and constructs a lottery; persistence is separate. */
+    /** Validates settings and constructs a lottery; persistence is separate.
+     * @param coOwnerIds profile ids of other owners whose campsites may be in this lottery (US 02.04.08)
+     * */
     fun createLottery(
         ownerId: String,
         campsiteIds: List<String>,
@@ -184,9 +190,13 @@ class LotteryController {
      * the campsites must have finished loading.
      */
 
-    /*
-    Campsites the owner and co-owners can put in this lottery
-     */
+    /**
+    * Lists every campsite that can be put in this lottery: the owner's plus each co-owner's.
+    * @param ownerId the lottery's main owner
+    * @param coOwnerIds the co-owners added to the lottery
+    * @param campsitesOf looks up an owner's campsites; tests pass a fake list
+    * @return the campsites of all owners, with no owner counted twice
+    */
     fun campsitesForOwners(
         ownerId: String,
         coOwnerIds: Collection<String>,
@@ -194,7 +204,16 @@ class LotteryController {
     ): List<Campsite> =
         (listOf(ownerId) + coOwnerIds).distinct().flatMap { campsitesOf(it) }
 
-    // Add a owner with email as a co-owner, or fials with a message to show.
+    /**
+     * Adds the owner with this email as a co-owner of the lottery (US 02.04.08).
+     * Fails if no account uses the email, if it is the lottery's own owner,
+     * if they are already a co-owner, or if the account is not a campsite owner.
+     * @param input the current form state
+     * @param email the email typed into the form; spaces are trimmed
+     * @param ownerId the lottery's main owner
+     * @param findByEmail looks up a profile by email; tests pass a fake list
+     * @return the updated form on success, or a ValidationException with a message to show
+     */
     fun addCoOwner(
         input: LotteryFormInput,
         email: String,
@@ -214,7 +233,11 @@ class LotteryController {
         }
     }
 
-    /** Removes a co-owner and unticks their campsites. */
+    /**
+     * Removes a co-owner and unticks all of their campsites, so the lottery
+     * cannot keep campsites from someone who is no longer a co-owner.
+     * @return the updated form state
+     */
     fun removeCoOwner(
         input: LotteryFormInput,
         coOwnerId: String,
@@ -224,7 +247,12 @@ class LotteryController {
         return input.copy(coOwnerIds = input.coOwnerIds - coOwnerId, campsiteIds = input.campsiteIds - theirs)
     }
 
-    /** True if every campsite belongs to the owner or one of the co-owners. */
+    /**
+     * Checks that every campsite belongs to the owner or one of the co-owners.
+     * Kept separate from the repository so it can be unit tested.
+     * @param ownerOf returns a campsite's owner id, or null if the campsite is unknown
+     * @return true only if every campsite is owned by someone in the lottery
+     */
     fun ownsAll(
         ownerId: String,
         campsiteIds: Collection<String>,
@@ -235,6 +263,11 @@ class LotteryController {
         return campsiteIds.all { ownerOf(it) in owners }
     }
 
+    /**
+     * Checks ownership against the loaded campsites before saving.
+     * @param coOwnerIds campsites owned by these co-owners are also accepted (US 02.04.08)
+     * @return failure if campsites are still loading or any campsite isn't owned by the owner or a co-owner
+     */
     fun checkCampsiteOwnership(ownerId: String, campsiteIds: Collection<String>, coOwnerIds: Collection<String> = emptyList()): Result<Unit> {
         if (!campsiteRepository.isCampsitesLoaded.value) {
             return Result.failure(ValidationException("Campsites are still loading. Please try again."))
@@ -380,6 +413,7 @@ class LotteryController {
  *
  * @property campsiteIds the owner's campsites included in this lottery (US 02.04.02)
  * @property capacity optional waitlist capacity; blank means unlimited (US 02.04.07)
+ * @property coOwnerIds profile ids of the co-owners added in the form (US 02.04.08)
  */
 data class LotteryFormInput(
     val campsiteIds: Set<String> = emptySet(),

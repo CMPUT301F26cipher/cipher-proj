@@ -8,6 +8,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+
+/**
+ * Unit tests for co-owned lotteries (US 02.04.08) in LotteryController.
+ * Uses fake profile and campsite lists, so no Firestore is needed.
+ */
 class LotteryCoOwnerTest {
     private val controller = LotteryController()
 
@@ -28,6 +33,9 @@ class LotteryCoOwnerTest {
 
     // ---------- addCoOwner ----------
 
+    /**
+     * An owner's email (with spaces) is added as a co-owner
+     */
     @Test
     fun addCoOwnerByEmail() {
         val result = controller.addCoOwner(LotteryFormInput(), " friend@x.com ", "o1", findByEmail)
@@ -60,7 +68,9 @@ class LotteryCoOwnerTest {
     }
 
     // ---------- removeCoOwner ----------
-
+    /**
+     * Removing a co-owner also unticks their campsites.
+     * */
     @Test
     fun removingCoOwnerUnticksTheirCampsites() {
         val input = LotteryFormInput(campsiteIds = setOf("siteA", "siteB", "siteC"), coOwnerIds = setOf("o2"))
@@ -95,6 +105,9 @@ class LotteryCoOwnerTest {
         assertFalse(controller.ownsAll("o1", listOf("siteA", "siteB"), emptyList(), ownerOf))
     }
 
+    /**
+     * A campsite no one owns can't be listed.
+     * */
     @Test
     fun unknownCampsiteIsRejected() {
         assertFalse(controller.ownsAll("o1", listOf("missing"), listOf("o2"), ownerOf))
