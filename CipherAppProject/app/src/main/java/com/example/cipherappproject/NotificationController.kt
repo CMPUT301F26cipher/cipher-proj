@@ -116,21 +116,25 @@ class NotificationController {
      *
      * Called by LotteryDrawController after the draw is saved
      */
+    fun ownersToNotify(lottery: Lottery): List<String> =
+        (listOf(lottery.ownerId) + lottery.coOwnerIds).filter { it.isNotBlank() }.distinct()
+
+    fun ownerDrawMessage(campsiteNames: String, drawnEntries: List<LotteryEntry>): String {
+        val winners = drawnEntries.count { it.status == LotteryEntryStatus.WINNER.name }
+        return "Your lottery for $campsiteNames has been drawn: $winners winner(s) out of ${drawnEntries.size} entrant(s)"
+    }
+
     fun notifyLotteryResults(lottery: Lottery, drawnEntries: List<LotteryEntry>) {
         val names = campsiteNames(lottery)
         for (entry in drawnEntries) {
             val (title, message) = resultMessage(entry, names) ?: continue
             send(entry.userId, lottery.lotteryId, NotificationEventType.LOTTERY, title, message)
         }
-        val winners = drawnEntries.count {it.status == LotteryEntryStatus.WINNER.name }
-        for (ownerId in (listOf(lottery.ownerId) + lottery.coOwnerIds).distinct()) {
-            send(
-                ownerId, lottery.lotteryId, NotificationEventType.LOTTERY,
-                "Lottery Drawn",
-                "Your lottery for $names has been drawn: $winners winner(s) out of ${drawnEntries.size} entrant(s)"
-            )
+        val ownerMessage = ownerDrawMessage(names, drawnEntries)
+        for (ownerId in ownersToNotify(lottery)) {
+            send(ownerId, lottery.lotteryId, NotificationEventType.LOTTERY, "Lottery Drawn", ownerMessage)
         }
-     }
+    }
 
     /**
      * Check an owners mesage before sending, validation check.
@@ -152,16 +156,17 @@ class NotificationController {
      * @param senderId, the owner sending it so it appears in their sent list
      * @return, how many entrants were notified.
      */
-    fun notifyWaitlist(lottery: Lottery, title: String, message: String, senderId: String): Int {
-        return entryRepository.getLotteryEntriesFromListByLotteryId(lottery.lotteryId)
-            .filter { it.status != LotteryEntryStatus.WITHDRAWN.name }
+    fun waitlistRecipients(entries: List<LotteryEntry>): List<String> =
+        entries.filter { it.status != LotteryEntryStatus.WITHDRAWN.name }
             .map { it.userId }
             .distinct()
-            .count { userId ->
-                send(
-                    userId, lottery.lotteryId, NotificationEventType.LOTTERY,
-                    title.trim(), message.trim(), fromUserId = senderId)
-            }
+
+    fun notifyWaitlist(lottery: Lottery, title: String, message: String, senderId: String): Int {
+        val entries = entryRepository.getLotteryEntriesFromListByLotteryId(lottery.lotteryId)
+        return waitlistRecipients(entries).count { userId ->
+            send(userId, lottery.lotteryId, NotificationEventType.LOTTERY,
+                title.trim(), message.trim(), fromUserId = senderId)
+        }
     }
 
     /**

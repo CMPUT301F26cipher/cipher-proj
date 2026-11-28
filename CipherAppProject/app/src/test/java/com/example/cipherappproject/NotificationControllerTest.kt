@@ -3,6 +3,7 @@ package com.example.cipherappproject
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.models.LotteryEntry
 import com.example.cipherappproject.database.models.Notification
+import com.example.cipherappproject.database.models.Lottery
 import com.google.firebase.Timestamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -101,5 +102,49 @@ class NotificationControllerTest {
     @Test
     fun noSentNotificationsGivesEmptyList() {
         assertTrue(controller.groupSent(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun ownerAndCoOwnersAreNotifiedOnce() {
+        val lottery = Lottery(ownerId = "o1", coOwnerIds = mutableListOf("o2", "o1", ""))
+        assertEquals(listOf("o1", "o2"), controller.ownersToNotify(lottery))
+    }
+
+    @Test
+    fun ownerDrawMessageCountsWinners() {
+        val drawn = listOf(
+            entry(LotteryEntryStatus.WINNER), entry(LotteryEntryStatus.WINNER),
+            entry(LotteryEntryStatus.NOT_SELECTED)
+        )
+        val msg = controller.ownerDrawMessage("Pine Lake", drawn)
+        assertTrue(msg.contains("2 winner(s) out of 3 entrant(s)"))
+        assertTrue(msg.contains("Pine Lake"))
+    }
+
+    private fun entryFor(user: String, status: LotteryEntryStatus) =
+        LotteryEntry(lotteryEntryId = "e$user", lotteryId = "l", userId = user, status = status.name)
+
+    @Test
+    fun waitlistSkipsWithdrawnEntrants() {
+        val entries = listOf(
+            entryFor("a", LotteryEntryStatus.REGISTERED),
+            entryFor("b", LotteryEntryStatus.WITHDRAWN),
+            entryFor("c", LotteryEntryStatus.WINNER)
+        )
+        assertEquals(listOf("a", "c"), controller.waitlistRecipients(entries))
+    }
+
+    @Test
+    fun waitlistSendsOncePerUser() {
+        val entries = listOf(
+            entryFor("a", LotteryEntryStatus.REGISTERED),
+            entryFor("a", LotteryEntryStatus.REGISTERED)
+        )
+        assertEquals(listOf("a"), controller.waitlistRecipients(entries))
+    }
+
+    @Test
+    fun emptyWaitlistHasNoRecipients() {
+        assertTrue(controller.waitlistRecipients(emptyList()).isEmpty())
     }
 }

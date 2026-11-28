@@ -1,0 +1,102 @@
+package com.example.cipherappproject
+
+import com.example.cipherappproject.database.enums.ProfileRole
+import com.example.cipherappproject.database.models.Campsite
+import com.example.cipherappproject.database.models.Profile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LotteryCoOwnerTest {
+    private val controller = LotteryController()
+
+    private val profiles = listOf(
+        Profile(profileId = "o1", email = "me@x.com", role = listOf(ProfileRole.OWNER.name)),
+        Profile(profileId = "o2", email = "friend@x.com", role = listOf(ProfileRole.OWNER.name)),
+        Profile(profileId = "e1", email = "entrant@x.com", role = listOf(ProfileRole.ENTRANT.name))
+    )
+    private val findByEmail: (String) -> Profile? = { email -> profiles.find { it.email == email } }
+
+    private val campsites = listOf(
+        Campsite(campsiteId = "siteA", ownerId = "o1"),
+        Campsite(campsiteId = "siteB", ownerId = "o2"),
+        Campsite(campsiteId = "siteC", ownerId = "o2")
+    )
+    private val campsitesOf: (String) -> List<Campsite> = { id -> campsites.filter { it.ownerId == id } }
+    private val ownerOf: (String) -> String? = { id -> campsites.find { it.campsiteId == id }?.ownerId }
+
+    // ---------- addCoOwner ----------
+
+    @Test
+    fun addCoOwnerByEmail() {
+        val result = controller.addCoOwner(LotteryFormInput(), " friend@x.com ", "o1", findByEmail)
+        assertEquals(setOf("o2"), result.getOrThrow().coOwnerIds)
+    }
+
+    @Test
+    fun unknownEmailIsRejected() {
+        val result = controller.addCoOwner(LotteryFormInput(), "nobody@x.com", "o1", findByEmail)
+        assertEquals("No account uses that email", result.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun cannotAddYourself() {
+        val result = controller.addCoOwner(LotteryFormInput(), "me@x.com", "o1", findByEmail)
+        assertEquals("You already own this lottery", result.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun cannotAddAnEntrant() {
+        val result = controller.addCoOwner(LotteryFormInput(), "entrant@x.com", "o1", findByEmail)
+        assertEquals("That user is not a campsite owner", result.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun cannotAddSameCoOwnerTwice() {
+        val input = LotteryFormInput(coOwnerIds = setOf("o2"))
+        val result = controller.addCoOwner(input, "friend@x.com", "o1", findByEmail)
+        assertEquals("That owner is already a co-owner", result.exceptionOrNull()?.message)
+    }
+
+    // ---------- removeCoOwner ----------
+
+    @Test
+    fun removingCoOwnerUnticksTheirCampsites() {
+        val input = LotteryFormInput(campsiteIds = setOf("siteA", "siteB", "siteC"), coOwnerIds = setOf("o2"))
+        val result = controller.removeCoOwner(input, "o2", campsitesOf)
+        assertTrue(result.coOwnerIds.isEmpty())
+        assertEquals(setOf("siteA"), result.campsiteIds)
+    }
+
+    // ---------- campsitesForOwners ----------
+
+    @Test
+    fun campsitesFromAllOwnersAreListed() {
+        val ids = controller.campsitesForOwners("o1", setOf("o2"), campsitesOf).map { it.campsiteId }
+        assertEquals(listOf("siteA", "siteB", "siteC"), ids)
+    }
+
+    @Test
+    fun withoutCoOwnersOnlyOwnCampsites() {
+        val ids = controller.campsitesForOwners("o1", emptySet(), campsitesOf).map { it.campsiteId }
+        assertEquals(listOf("siteA"), ids)
+    }
+
+    // ---------- ownership ----------
+
+    @Test
+    fun coOwnersCampsiteIsAllowed() {
+        assertTrue(controller.ownsAll("o1", listOf("siteA", "siteB"), listOf("o2"), ownerOf))
+    }
+
+    @Test
+    fun strangersCampsiteIsRejected() {
+        assertFalse(controller.ownsAll("o1", listOf("siteA", "siteB"), emptyList(), ownerOf))
+    }
+
+    @Test
+    fun unknownCampsiteIsRejected() {
+        assertFalse(controller.ownsAll("o1", listOf("missing"), listOf("o2"), ownerOf))
+    }
+}

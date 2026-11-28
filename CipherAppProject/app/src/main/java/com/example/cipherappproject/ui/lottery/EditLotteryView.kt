@@ -24,7 +24,6 @@ fun EditLotteryView(
     lotteryId: String
 ) {
     val controller = remember { LotteryController() }
-    val ownerCampsites = RepositoryDatabase.campsiteRepository.getCampsiteFromListByOwnerId(ownerId)
 
     var original by remember { mutableStateOf<Lottery?>(null) }
     var input by remember { mutableStateOf(LotteryFormInput()) }
@@ -65,7 +64,10 @@ fun EditLotteryView(
                     .onSuccess { input = it; errorMessage = null }
                     .onFailure { errorMessage = it.message }
             },
-            onRemoveCoOwner = { input = controller.removeCoOwner(input, it) },
+            onRemoveCoOwner = { id ->
+                if (id == ownerId) errorMessage = "You can't remove yourself as a co-owner"
+                else input = controller.removeCoOwner(input, id)
+            },
             errorMessage = errorMessage,
             saveLabel = "Save Changes",
             isSaving = isSaving,

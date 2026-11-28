@@ -109,7 +109,7 @@ fun CampsiteApp(){
     // Profiles are needed for the opt-out check, and campsite for the names in the message
     val profilesReady = RepositoryDatabase.profileRepository.isProfilesLoaded.value
     val campsitesReady = RepositoryDatabase.campsiteRepository.isCampsitesLoaded.value
-    LaunchedEffect(lotteriesLoaded, entriesLoaded) {
+    LaunchedEffect(lotteriesLoaded, entriesLoaded, profilesReady, campsitesReady) {
         if (lotteriesLoaded && entriesLoaded && profilesReady && campsitesReady) {
             drawController.drawExpiredLotteries()
         }
