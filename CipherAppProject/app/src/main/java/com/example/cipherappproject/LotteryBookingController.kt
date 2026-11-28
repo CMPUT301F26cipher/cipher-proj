@@ -71,12 +71,13 @@ class LotteryBookingController {
             .map { it.toString() }
     }
 
-    /*
-        Check that chosen campsite belongs to the lottery and that selected dates are
-        nonempty, available, valid and consecutive.
-
-        Returns an error message, or null when the selection is valid.
-        Does not reserve anything.
+    /**
+     * Checks that a campsite is chosen, that it belongs to the lottery, and that the
+     * selected nights are not empty, are available and are consecutive (US 01.04.01, 01.04.02).
+     * Does not reserve anything.
+     *
+     * @param lottery the lottery the entrant won
+     * @return an error message, or null when the selection is valid
      */
     fun validateSelection(lottery: Lottery): String? {
         val campsiteId = selectedCampsiteId
