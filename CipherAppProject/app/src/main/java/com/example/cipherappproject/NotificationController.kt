@@ -112,18 +112,23 @@ class NotificationController {
 
 
     /**
-     * Tell every enetrant in the drawn lottery, whether they have won/lost
-     *
-     * Called by LotteryDrawController after the draw is saved
-     */
+     * Notifies the lottery's owner and every co-owner, once each (blank ids are skipped)
+     * */
     fun ownersToNotify(lottery: Lottery): List<String> =
         (listOf(lottery.ownerId) + lottery.coOwnerIds).filter { it.isNotBlank() }.distinct()
 
+    /**
+     * The "Lottery Drawn" message is sent to the owners after a draw.
+     */
     fun ownerDrawMessage(campsiteNames: String, drawnEntries: List<LotteryEntry>): String {
         val winners = drawnEntries.count { it.status == LotteryEntryStatus.WINNER.name }
         return "Your lottery for $campsiteNames has been drawn: $winners winner(s) out of ${drawnEntries.size} entrant(s)"
     }
 
+    /**
+     * Tell every entrant in the drawn lottery, whether they have won or not,
+     * then tell the owner and the co-owners how the draw went.
+     */
     fun notifyLotteryResults(lottery: Lottery, drawnEntries: List<LotteryEntry>) {
         val names = campsiteNames(lottery)
         for (entry in drawnEntries) {
