@@ -11,7 +11,9 @@ import org.junit.Test
 import java.time.LocalDate
 import kotlin.random.Random
 
-// Writing tests for the lottery draw (US 02.05.01)
+/**
+ * Unit tests for LotteryDrawController: picking winners and deciding when a lottery is ready to draw (US 02.05.01).
+ * */
 
 class LotteryDrawControllerTest {
     private val controller = LotteryDrawController()
@@ -30,6 +32,9 @@ class LotteryDrawControllerTest {
 
     // picking winners test
 
+    /**
+     * The draw picks exactly numWinners winners
+     */
     @Test
     fun drawsExactlyTheNumberOfWinners() {
         val entries = (1..5).map { entry("$it") }
@@ -40,6 +45,9 @@ class LotteryDrawControllerTest {
         assertEquals(3, countStatus(drawn, LotteryEntryStatus.NOT_SELECTED))
     }
 
+    /**
+     * Everyone wins when there are fewer entrants than winners
+     */
     @Test
     fun everyoneWinsWhenFewerEntrantsThanWinners() {
         val drawn = controller.pickWinners(listOf(entry("1")), 3, Random(42))
@@ -48,11 +56,17 @@ class LotteryDrawControllerTest {
         assertEquals(LotteryEntryStatus.WINNER.name, drawn[0].status)
     }
 
+    /**
+     * A lottery with no entrants draws no one
+     */
     @Test
     fun noEntrantsGivesEmptyResult() {
         assertTrue(controller.pickWinners(emptyList(), 2, Random(42)).isEmpty())
     }
 
+    /**
+     * Withdrawn and other non-registered entries are left out of the draw
+     */
     @Test
     fun onlyRegisteredEntriesAreDrawn() {
         val entries = listOf(
@@ -66,6 +80,9 @@ class LotteryDrawControllerTest {
         assertFalse(drawn.any { it.lotteryEntryId == "2" })
     }
 
+    /**
+     * Drawn entries are number 1-N with no duplicates
+     */
     @Test
     fun positionsAreOneToNWithoutDuplicates() {
         val entries = (1..6).map { entry("$it") }
@@ -74,6 +91,9 @@ class LotteryDrawControllerTest {
         assertEquals((1..6).toList(), positions.sortedBy { it })
     }
 
+    /**
+     * Winners hold the first positions, so a declined spot goes to the next in line
+     */
     @Test
     fun winnersHaveTheLowestPositions() {
         val entries = (1..5).map { entry("$it") }
@@ -84,6 +104,9 @@ class LotteryDrawControllerTest {
 
     }
 
+    /**
+     * The draw keeps each entry's id and user
+     */
     @Test
     fun drawKeepsEntryIdsAndUsers() {
           val entries = (1..4).map { entry("$it") }
@@ -93,24 +116,34 @@ class LotteryDrawControllerTest {
           drawn.forEach { assertEquals("user${it.lotteryEntryId}", it.userId) }
     }
 
-    // isReadytoDraw tests
-
+    /**
+     * A lottery is ready to draw the day after registration ends
+     */
     @Test
     fun readyTheDayAfterRegistrationEnds() {
         assertTrue(controller.isReadyToDraw(lottery("2026-11-18"), today))
     }
 
+    /**
+     * A lottery isn't drawn on its last registeration day
+     */
     @Test
     fun notReadyOnTheLastRegistrationDay() {
         assertFalse(controller.isReadyToDraw(lottery("2026-11-19"), today))
     }
 
+    /**
+     * Only OPEN lotteries are drawn
+     */
     @Test
     fun notReadyIfNotOpen() {
         assertFalse(controller.isReadyToDraw(lottery("2026-11-18", LotteryStatus.COMPLETED.name), today))
         assertFalse(controller.isReadyToDraw(lottery("2026-11-18", LotteryStatus.PROCESSING.name), today))
     }
 
+    /**
+     * A lottery with an unreadable und date is not drawn
+     */
     @Test
     fun notReadyWithBadEndDate() {
         assertFalse(controller.isReadyToDraw(lottery("not a date"), today))

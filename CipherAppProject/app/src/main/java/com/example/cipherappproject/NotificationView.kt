@@ -37,10 +37,12 @@ private fun formatTime(time: Timestamp): String =
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(time.toDate())
 
 /**
- * Entrant's notification inbox, which is opened from the bell icon
- * Unread notifications are bold, and tapping one marks it red.
+ * Views for the notification inbox, the owner's Sent list and the
+ * Send-to-waitlist dialog (US 01.03.01, 02.10.01, 02.10.02)
  *
  * @param cuurentUserId the signed-in owner's profile id
+ *
+ * Oustanding Issues: NA
  */
 @Composable
 fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {}) {

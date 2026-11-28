@@ -42,24 +42,36 @@ class LotteryCoOwnerTest {
         assertEquals(setOf("o2"), result.getOrThrow().coOwnerIds)
     }
 
+    /**
+     * An email with no account is rejected
+     */
     @Test
     fun unknownEmailIsRejected() {
         val result = controller.addCoOwner(LotteryFormInput(), "nobody@x.com", "o1", findByEmail)
         assertEquals("No account uses that email", result.exceptionOrNull()?.message)
     }
 
+    /**
+     * The lottery's owner can't add themselves.
+     */
     @Test
     fun cannotAddYourself() {
         val result = controller.addCoOwner(LotteryFormInput(), "me@x.com", "o1", findByEmail)
         assertEquals("You already own this lottery", result.exceptionOrNull()?.message)
     }
 
+    /**
+     * An entrant can't be added as a co-owner
+     */
     @Test
     fun cannotAddAnEntrant() {
         val result = controller.addCoOwner(LotteryFormInput(), "entrant@x.com", "o1", findByEmail)
         assertEquals("That user is not a campsite owner", result.exceptionOrNull()?.message)
     }
 
+    /**
+     * The same co-owner cannot be added twice.
+     */
     @Test
     fun cannotAddSameCoOwnerTwice() {
         val input = LotteryFormInput(coOwnerIds = setOf("o2"))
@@ -81,12 +93,18 @@ class LotteryCoOwnerTest {
 
     // ---------- campsitesForOwners ----------
 
+    /**
+     * Campsites from the owner and every co-owner are listed
+     */
     @Test
     fun campsitesFromAllOwnersAreListed() {
         val ids = controller.campsitesForOwners("o1", setOf("o2"), campsitesOf).map { it.campsiteId }
         assertEquals(listOf("siteA", "siteB", "siteC"), ids)
     }
 
+    /**
+     * With no co-owners, only the owner's campsites are listed.
+     */
     @Test
     fun withoutCoOwnersOnlyOwnCampsites() {
         val ids = controller.campsitesForOwners("o1", emptySet(), campsitesOf).map { it.campsiteId }
@@ -95,11 +113,17 @@ class LotteryCoOwnerTest {
 
     // ---------- ownership ----------
 
+    /**
+     * A co-owner's campsite passes the ownership check
+     */
     @Test
     fun coOwnersCampsiteIsAllowed() {
         assertTrue(controller.ownsAll("o1", listOf("siteA", "siteB"), listOf("o2"), ownerOf))
     }
 
+    /**
+     * A campste from someone who isn't a co-owner is rejected
+     */
     @Test
     fun strangersCampsiteIsRejected() {
         assertFalse(controller.ownsAll("o1", listOf("siteA", "siteB"), emptyList(), ownerOf))

@@ -11,6 +11,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ *  Unit tests for NotificationController: result messages, owner messages and the Sent list
+ *  (US 01.03.01, 01.03.02, 02.05.01, 02.10.01, 02.10.02).
+ *  */
 // Test the NotificationController
 class NotificationControllerTest {
     private val controller = NotificationController()
@@ -52,21 +56,25 @@ class NotificationControllerTest {
         }
     }
 
+    /** An owner message with a blank title is rejected. */
     @Test
     fun blankTitleIsRejected() {
         assertEquals("Title cannot be empty.", controller.validateMessage("", "Flood"))
     }
 
+    /** A message of only spaces is rejected. */
     @Test
     fun whitespaceOnlyMessageIsRejected() {
         assertEquals("Message cannot be empty.", controller.validateMessage("Closed", "   "))
     }
 
+    /** A message with a title and body is accepted. */
     @Test
     fun filledInMessageIsAccepted() {
         assertNull(controller.validateMessage("Closed", "Campsite flooded"))
     }
 
+    /** One message sent to many entrants shows as one row in Sent (US 02.10.02). */
     @Test
     fun oneBroadcastIsOneRow() {
         val groups =
@@ -75,6 +83,7 @@ class NotificationControllerTest {
         assertEquals(3, groups[0].recipientCount)
     }
 
+    /** Different messages show as separate rows. */
     @Test
     fun differentMessagesAreSeparateRows() {
         val groups = controller.groupSent(
@@ -99,6 +108,7 @@ class NotificationControllerTest {
         assertEquals(listOf("New", "Middle", "Old"), groups.map { it.title })
     }
 
+    /** An owner who sent nothing has an empty Sent list. */
     @Test
     fun noSentNotificationsGivesEmptyList() {
         assertTrue(controller.groupSent(emptyList()).isEmpty())

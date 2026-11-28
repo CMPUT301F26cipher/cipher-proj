@@ -6,13 +6,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 
-// appying some unit tests for producing csv
+/** Unit tests for ReservationCsv: building and escaping the CSV (US 01.05.02, 01.07.02). */
 class ReservationCsvTest {
+
+    /** No reservations gives a CSV with only the header row. */
     @Test
     fun emptyListGivesHeaderOnly() {
         val csv = ReservationCsv.build(emptyList()) { it }
         assertEquals(ReservationCsv.HEADER.joinToString(","), csv)
     }
+
+    /** One reservation gives the header and one row. */
     @Test
     fun oneReservationGivesHeaderAndRow() {
         val r = Reservation(reservationId = "r1", campsiteId = "c1", status = "ACTIVE",

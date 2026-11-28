@@ -41,7 +41,8 @@ import com.example.cipherappproject.database.models.LotteryEntry
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
- * Screens for an entrant who won a lottery
+ * Screens for a lottery winner: rules acceptance, campsite tabs, choosing
+ * nights and booking (US 01.04.01, 01.04.02, 01.04.03).
  *
  * Available dates come from the shared availability + reservation lists (Compose State),
  * so this redraws by itself once they have loaded or changed.

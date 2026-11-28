@@ -29,6 +29,9 @@ class LotteryControllerTest {
 
     // ---------- create (02.04.01 / 02.04.02 / 02.04.05 / 02.04.07) ----------
 
+    /**
+     * A lottery with valid settings is created
+     */
     @Test
     fun validLotteryCanBeCreated() {
         assertNull(controller.validate(validInput(), today))
@@ -40,6 +43,9 @@ class LotteryControllerTest {
         assertEquals(LotteryStatus.OPEN.name, lottery.status)
     }
 
+    /**
+     * Every selected campsite is kept in the lottery (US 02.04.02)
+     */
     @Test
     fun multipleCampsitesAreKept() {
         val input = validInput().copy(campsiteIds = setOf("siteA", "siteB"))
@@ -49,6 +55,9 @@ class LotteryControllerTest {
         assertEquals(listOf("siteA", "siteB"), lottery.campsiteIds)
     }
 
+    /**
+     * Lottery with no campsite is rejected
+     */
     @Test
     fun noCampsiteIsRejected() {
         assertNotNull(controller.validate(validInput().copy(campsiteIds = emptySet()), today))
@@ -57,6 +66,9 @@ class LotteryControllerTest {
         }
     }
 
+    /**
+     * An end date before the start date is reject (US 02.04.03)
+     */
     @Test
     fun invalidRegistrationPeriodIsRejected() {
         assertFalse(controller.isValidRegistrationPeriod("2026/11/20", "2026-11-30"))
@@ -65,12 +77,18 @@ class LotteryControllerTest {
         assertNotNull(controller.validate(validInput().copy(registrationEnd = "2026-11-10"), today))
     }
 
+    /**
+     * Registration can't end in the past
+     */
     @Test
     fun registrationEndingInThePastIsRejected() {
         val input = validInput().copy(registrationStart = "2026-11-01", registrationEnd = "2026-11-18")
         assertEquals("Registration cannot end in the past", controller.validate(input, today))
     }
 
+    /**
+     * Zero or negative winners are rejected.
+     */
     @Test
     fun nonPositiveWinnerCountIsRejected() {
         assertFalse(controller.isValidWinnerCount(0))
@@ -80,6 +98,9 @@ class LotteryControllerTest {
         }
     }
 
+    /**
+     * A blank capacity means an unlimited waitlist
+     */
     @Test
     fun nullCapacityMeansUnlimited() {
         val lottery = controller.createLottery("owner1", listOf("siteA"), "2026-11-20", "2026-11-30", 2, null)
@@ -87,6 +108,9 @@ class LotteryControllerTest {
         assertNull(controller.parseCapacity("  "))
     }
 
+    /**
+     * A capacity below the number of winners is rejected
+     */
     @Test
     fun invalidCapacityIsRejected() {
         assertNotNull(controller.validate(validInput().copy(capacity = "1"), today)) // below winners
@@ -98,12 +122,19 @@ class LotteryControllerTest {
 
     // ---------- waitlist capacity enforcement (02.04.07) ----------
 
+
+    /**
+     * An unlimited waitlist is never full
+     */
     @Test
     fun unlimitedWaitlistIsNeverFull() {
         assertFalse(controller.isFull(null, 1000))
         assertFalse(controller.isFull(LotteryConstants.UNLIMITED_PARTICIPANTS, 1000))
     }
 
+    /**
+     * A limited waitlist is full once it reaches capacity
+     */
     @Test
     fun limitedWaitlistIsFullAtCapacity() {
         assertFalse(controller.isFull(3, 2))
@@ -111,6 +142,9 @@ class LotteryControllerTest {
         assertTrue(controller.isFull(3, 4))
     }
 
+    /**
+     * capacity can't be lowered below the number already on the waitlist
+     */
     @Test
     fun capacityCannotDropBelowCurrentWaitlist() {
         assertNotNull(controller.capacityBelowWaitlistError(2, 3))
@@ -130,6 +164,9 @@ class LotteryControllerTest {
         status = LotteryStatus.OPEN.name
     )
 
+    /**
+     * Editing fills the form with the saved lottery's values (US 02.04.06)
+     */
     @Test
     fun formIsFilledFromSavedLottery() {
         val input = controller.toFormInput(saved)
@@ -140,6 +177,9 @@ class LotteryControllerTest {
         assertEquals("", input.capacity) // unlimited shows as blank
     }
 
+    /**
+     * Saving edits keep the lottery's id, owner and status
+     */
     @Test
     fun changesKeepIdOwnerAndStatus() {
         val input = controller.toFormInput(saved).copy(
@@ -161,6 +201,9 @@ class LotteryControllerTest {
         assertEquals(LotteryConstants.UNLIMITED_PARTICIPANTS, cleared.maxParticipants)
     }
 
+    /**
+     * Drawn lotteries cannot be edited.
+     */
     @Test
     fun onlyOpenLotteriesCanBeEdited() {
         assertTrue(controller.canEdit(saved))
@@ -170,6 +213,9 @@ class LotteryControllerTest {
 
     // ---------- view / filter ----------
 
+    /**
+     * The owner's list can be filtered by status.
+     */
     @Test
     fun filterByStatus() {
         val drawn = saved.copy(lotteryId = "lot2", status = LotteryStatus.COMPLETED.name)
