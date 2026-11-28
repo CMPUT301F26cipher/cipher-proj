@@ -6,7 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 
-/** Unit tests for ReservationCsv: building and escaping the CSV (US 01.05.02, 01.07.02). */
+/** Unit tests for ReservationCsv: building and escaping the CSV
+ * (US 01.05.02, 01.07.02).
+ * */
 class ReservationCsvTest {
 
     /** No reservations gives a CSV with only the header row. */
