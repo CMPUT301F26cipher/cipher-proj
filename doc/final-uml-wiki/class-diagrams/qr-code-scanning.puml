@@ -1,24 +1,15 @@
-@startuml qr-code-scanning
+@startuml qrcode
 !include ../style.puml
+' Entrants can scan QR promotional code to view details about the campsite and also join the waiting list for an active lottery.
+' following 02-MVC-Andriod-2026 slides, accessed Nov 29
 
-!include_once ../features/qrcode/QRCodeExport.puml
-!include_once ../features/qrcode/QRCodeGenerator.puml
-!include_once ../features/qrcode/QRCodeScanner.puml
-!include_once ../features/qrcode/QRCodeView.puml
+' qrcode
+!include_once ../features/qrcode/_index.puml
 
-!include_once ../database/models/Campsite.puml
-!include_once ../database/enums/CampsiteStatus.puml
-!include_once ../database/repositories/CampsiteRepository.puml
+QRCodeGenerator "1" o-- "1" QRCodeScanner
+QRCodeView "1" o-left- "1" QRCodeScanner
 
-QRCodeView -- QRCodeScanner
-QRCodeView -- PortraitCaptureActivity
-QRCodeScanner -- QRScanResult
-QRCodeGeneratorView -- QRCodeScanner
-QRCodeGeneratorView -- QRCodeExport
-QRCodeExport -- QRCodeScanner
-
-QRCodeScanner -- CampsiteRepository
-CampsiteRepository -- Campsite
-Campsite -- CampsiteStatus
+' QRCodeScanner maintains reference of CampsiteRepository
+QRCodeScanner "1" --> "1" CampsiteRepository
 
 @enduml

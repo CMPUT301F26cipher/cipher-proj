@@ -2,7 +2,7 @@
 !include ../../style.puml
 
 class QRCodeView <<View>> {
-    +QRCodeView(onCampsiteFound: (String) -> Unit)
-    +scanMessage(result: QRScanResult): String
+    
 }
+
 @enduml

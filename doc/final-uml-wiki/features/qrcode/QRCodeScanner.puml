@@ -1,18 +1,9 @@
 @startuml
 !include ../../style.puml
 
-class QRCodeScanner {
-    +campsiteIdFrom(qrContent: String): String
-    +validQR(qrContent: String, onResult: (QRScanResult) -> Unit)
-    +generateQR(campsiteID: String, size: Int): Bitmap
+class QRCodeScanner <<Controller>> {
+    +validQR(qrContent: String, onResult: (Boolean) -> Unit)
+    +generateQR(campsiteID: String): Bitmap
 }
 
-enum QRScanResult {
-    VALID
-    INVALID
-    UNAVAILABLE
-    FAILED
-}
-
-class PortraitCaptureActivity
 @enduml

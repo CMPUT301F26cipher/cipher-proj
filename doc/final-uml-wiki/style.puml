@@ -7,7 +7,7 @@ skinparam linetype ortho
 hide empty members
 
 ' spacing between
-skinparam nodesep 60
+skinparam nodesep 120
 skinparam Ranksep 80
 
 ' spacing within blocks
