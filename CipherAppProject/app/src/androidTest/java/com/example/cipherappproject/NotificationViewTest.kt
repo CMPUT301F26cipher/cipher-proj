@@ -14,13 +14,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Apply ui tests for the notification screens and owner's send dialog
+/**
+ * Intent tests for the notification screens and the Send-to-waitlist dialog
+ * (US 01.03.01, 01.10.01, 02.10.01, 02.10.02).
+ * */
 class NotificationViewTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
     private val noSuchUser = "test-user-that-does-not-exist"
 
+    /** The inbox shows a message when there are no notifications. */
     @Test
     fun inboxShowsEmptyMessage() {
         composeTestRule.setContent { NotificationView(noSuchUser) }
@@ -28,6 +32,7 @@ class NotificationViewTest {
         composeTestRule.onNodeWithText("No notifications yet.").assertIsDisplayed()
     }
 
+    /** The Sent list shows a message when nothing was sent. */
     @Test
     fun sentListShowsEmptyMessage() {
         composeTestRule.setContent { SentNotificationView(noSuchUser) }
@@ -35,6 +40,7 @@ class NotificationViewTest {
         composeTestRule.onNodeWithText("You haven't sent any notifications.").assertIsDisplayed()
     }
 
+    /** The Send dialog rejects a blank title and stays open (US 02.10.01). */
     @Test
     fun sendDialogRejectsBlankTitleAndStaysOpen() {
         var dismissed = false
@@ -47,6 +53,7 @@ class NotificationViewTest {
         assertFalse(dismissed)
     }
 
+    /** The Send dialog rejects a blank message. */
     @Test
     fun sendDialogRejectsBlankMessage() {
         composeTestRule.setContent {
@@ -56,6 +63,8 @@ class NotificationViewTest {
         composeTestRule.onNodeWithTag("notifySend").performClick()
         composeTestRule.onNodeWithText("Message cannot be empty.").assertIsDisplayed()
     }
+
+    /** The Send dialog closes after a valid send. */
     @Test
     fun sendDialogClosesAfterValidSend() {
         var dismissed = false
@@ -68,6 +77,7 @@ class NotificationViewTest {
         assertTrue(dismissed)
     }
 
+    /** Cancel closes the Send dialog. */
     @Test
     fun sendDialogCancelCloses() {
         var dismissed = false
@@ -78,6 +88,7 @@ class NotificationViewTest {
         assertTrue(dismissed)
     }
 
+    /** Settings shows loading until the profile is found (US 01.10.01). */
     @Test
     fun settingsShowsLoadingForUnknownProfile() {
         composeTestRule.setContent { ProfileSettingsView(noSuchUser) }

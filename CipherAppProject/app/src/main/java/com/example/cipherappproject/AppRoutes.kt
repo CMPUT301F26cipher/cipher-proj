@@ -12,7 +12,8 @@ package com.example.cipherappproject
  */
 enum class UserRole {
     ENTRANT,
-    OWNER
+    OWNER,
+    ADMIN
 }
 
 /**
@@ -41,6 +42,17 @@ object AppRoutes {
     const val OWNER_RESERVATIONS = "owner/reservations"
     const val OWNER_NOTIFICATIONS = "owner/notifications"
 
+    // Admin
+    const val ADMIN_HOME = "admin/home"
+    const val ADMIN_PROFILE = "admin/profile"
+    const val ADMIN_NOTIFICATIONS = "admin/profile/notifications"
+    const val ADMIN_PROFILE_SETTINGS = "admin/profile/settings"
+    const val ADMIN_CAMPSITES = "admin/home/campsites"
+    const val ADMIN_CAMPSITE = "admin/home/campsites/{campsiteId}"
+    fun adminCampsite(campsiteId: String) = "admin/home/campsites/$campsiteId"
+    const val ADMIN_NOTIFICATION_LOG = "admin/home/notifications"
+    const val ADMIN_PROFILES = "admin/home/profiles"
+
     // Shared
     const val PROFILE = "profile"
     const val PROFILE_SETTINGS = "profile/settings"
@@ -51,6 +63,8 @@ object AppRoutes {
         return when (role) {
             UserRole.ENTRANT -> ENTRANT_NOTIFICATIONS
             UserRole.OWNER -> OWNER_NOTIFICATIONS
+            // Admin opens notifications from the admin profile. the bell is hidden in admin view
+            UserRole.ADMIN -> ADMIN_NOTIFICATIONS
         }
     }
 }

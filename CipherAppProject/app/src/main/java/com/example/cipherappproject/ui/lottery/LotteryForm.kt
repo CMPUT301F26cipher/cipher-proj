@@ -23,10 +23,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.LotteryFormInput
 import com.example.cipherappproject.database.models.Campsite
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.cipherappproject.database.models.Profile
 
 /**
  * The lottery form shared by CreateLotteryView and EditLotteryView.
- *
+ * @param coOwners profiles of the co-owners added so far, shown with a Remove button
+ * @param onAddCoOwner called with the typed email when Add is tapped
+ * @param onRemoveCoOwner called with the co-owner's profile id when Remove is tapped
  * NOTE: dates are typed as yyyy-MM-dd; a Material3 DatePicker could replace this.
  */
 @Composable
@@ -35,6 +43,9 @@ fun LotteryForm(
     campsites: List<Campsite>,
     input: LotteryFormInput,
     onInputChange: (LotteryFormInput) -> Unit,
+    coOwners: List<Profile> = emptyList(),
+    onAddCoOwner: (String) -> Unit = {},
+    onRemoveCoOwner: (String) -> Unit = {},
     errorMessage: String?,
     saveLabel: String,
     onSave: () -> Unit,
@@ -48,11 +59,34 @@ fun LotteryForm(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(text = title, style = MaterialTheme.typography.headlineMedium)
+        // Co-owners (US 02.04.08): other owners whose campsites can be included in this lottery.
+        // Their names are shown, or their email if they have no name set.
 
+        Text(text = "Co-owners", style = MaterialTheme.typography.titleMedium)
+        var coOwnerEmail by remember { mutableStateOf("") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = coOwnerEmail,
+                onValueChange = { coOwnerEmail = it },
+                label = { Text("Co-owner email") },
+                singleLine = true,
+                modifier = Modifier.weight(1f).testTag("coOwnerEmail")
+            )
+            TextButton(
+                onClick = { onAddCoOwner(coOwnerEmail); coOwnerEmail = "" },
+                modifier = Modifier.testTag("addCoOwnerButton")
+            ) { Text("Add") }
+        }
+        for (coOwner in coOwners) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(coOwner.name.ifBlank { coOwner.email }, modifier = Modifier.weight(1f))
+                TextButton(onClick = { onRemoveCoOwner(coOwner.profileId) }) { Text("Remove") }
+            }
+        }
         // Campsites (one or more)
         Text(text = "Campsites in this lottery", style = MaterialTheme.typography.titleMedium)
         if (campsites.isEmpty()) {
-            Text("You have no campsites registered yet.")
+            Text("No campsites registered yet.")
         }
         for (campsite in campsites) {
             val isChecked = campsite.campsiteId in input.campsiteIds

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.AdminDeletionController
 import com.example.cipherappproject.CampsiteSummary
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.provider.RepositoryDatabase
@@ -32,6 +33,7 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-05  Hye Sung   1.01     Removed dummy list, added DB integration
 2026-11-20  Madison    1.02     Added register/campsite clicks, loading and empty messages, and campsite summaries
+2026-11-27  Madison    1.03     Hides campsites deleted by an admin
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -52,7 +54,8 @@ fun OwnerOverview(
 ) {
     val campsiteRepository = RepositoryDatabase.campsiteRepository
     val isLoaded = campsiteRepository.isCampsitesLoaded.value
-    val campsites = campsiteRepository.getCampsiteFromListByOwnerId(ownerId)
+    // campsites deleted by an admin (INACTIVE) are hidden
+    val campsites = AdminDeletionController.visibleCampsites(campsiteRepository.getCampsiteFromListByOwnerId(ownerId))
 
     Column(
         modifier = Modifier

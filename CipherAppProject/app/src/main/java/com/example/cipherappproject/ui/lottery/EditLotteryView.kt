@@ -14,6 +14,8 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
  * Owner screen for updating an existing lottery listing (US 02.04.06).
+ * Both the main owner and any co-owner can open it (US 02.04.08).
+ * Co-owners can be added or removed here, but not removed by themselves.
  *
  * ownerId is the signed-in user's profile id (looked up by device in CampsiteApp).
  */
@@ -24,10 +26,15 @@ fun EditLotteryView(
     lotteryId: String
 ) {
     val controller = remember { LotteryController() }
-    val ownerCampsites = RepositoryDatabase.campsiteRepository.getCampsiteFromListByOwnerId(ownerId)
 
     var original by remember { mutableStateOf<Lottery?>(null) }
     var input by remember { mutableStateOf(LotteryFormInput()) }
+
+    // The lottery's original owner. A co-owner may be the one editing,
+    // so campsites and ownership checks are based on the main owner, not the current user.
+    val mainOwnerId = original?.ownerId ?: ownerId
+    val campsites = controller.campsitesForOwners(mainOwnerId, input.coOwnerIds)
+    val coOwners = input.coOwnerIds.mapNotNull { RepositoryDatabase.profileRepository.getProfileFromListById(it) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var loadFailed by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
@@ -47,14 +54,25 @@ fun EditLotteryView(
     when {
         loadFailed -> CenteredMessage("Could not load this lottery.")
         lottery == null -> LoadingIndicator()
-        lottery.ownerId != ownerId -> CenteredMessage("You can only edit your own lotteries.")
+        ownerId != lottery.ownerId && ownerId !in lottery.coOwnerIds ->
+            CenteredMessage("You can only edit lotteries you own or co-own.")
         !controller.canEdit(lottery) ->
             CenteredMessage("This lottery has already been drawn and can no longer be edited.")
         else -> LotteryForm(
             title = "Edit Lottery",
-            campsites = ownerCampsites,
+            campsites = campsites,
             input = input,
             onInputChange = { input = it },
+            coOwners = coOwners,
+            onAddCoOwner = { email ->
+                controller.addCoOwner(input, email, mainOwnerId)
+                    .onSuccess { input = it; errorMessage = null }
+                    .onFailure { errorMessage = it.message }
+            },
+            onRemoveCoOwner = { id ->
+                if (id == ownerId) errorMessage = "You can't remove yourself as a co-owner"
+                else input = controller.removeCoOwner(input, id)
+            },
             errorMessage = errorMessage,
             saveLabel = "Save Changes",
             isSaving = isSaving,

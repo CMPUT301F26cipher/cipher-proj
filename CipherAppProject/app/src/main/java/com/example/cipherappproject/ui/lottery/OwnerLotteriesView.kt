@@ -28,12 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.cipherappproject.SendNotificationDialog
 import com.example.cipherappproject.database.enums.LotteryStatus
 import com.example.cipherappproject.database.models.Lottery
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 /**
- * Owner screen listing their lotteries.
+ * Shows lotteries this user owns or co-owns (US 02.04.08).
+ * Each row has a Notify Waitlist button to message its entrants (US 02.10.01).
  */
 @Composable
 fun OwnerLotteriesView(
@@ -48,11 +50,14 @@ fun OwnerLotteriesView(
     // null = show every status
     var statusFilter by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // The lottery whose Notify waitlist dialog is open, or null when it's closed.
+    var notifyLottery by remember { mutableStateOf<Lottery?>(null)}
+
     if (!lotteryRepository.isLotteriesLoaded.value) {
         LoadingIndicator()
         return
     }
-    val allMyLotteries = lotteryRepository.getLotteriesFromListByOwnerId(ownerId)
+    val allMyLotteries = lotteryRepository.getLotteriesFromListByAnyOwnerId(ownerId)
     val myLotteries = controller.filterByStatus(allMyLotteries, statusFilter)
 
     Column(
@@ -95,20 +100,27 @@ fun OwnerLotteriesView(
                     canEdit = controller.canEdit(lottery),
                     campsiteNames = campsiteNames,
                     onEdit = { navController.navigate(LotteryRoutes.edit(lottery.lotteryId)) },
+                    onNotify = {notifyLottery = lottery}
                 )
             }
+        }
+        notifyLottery?.let {lottery ->
+            SendNotificationDialog(lottery, senderId = ownerId, onDismiss = { notifyLottery = null})
         }
     }
 }
 
-/** One lottery in the owner's list. */
+/** One lottery in the owner's list.
+ * @param onNotify opens the Notify Waitlist dialog for this lottery
+ * */
 @Composable
 private fun LotteryRow(
     lottery: Lottery,
     statusText: String,
     canEdit: Boolean,
     campsiteNames: List<String>,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onNotify: () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -126,6 +138,10 @@ private fun LotteryRow(
                     modifier = Modifier.testTag("editLottery_${lottery.lotteryId}")
                 ) { Text("Edit") }
             }
+            TextButton(
+                onClick = onNotify,
+                modifier = Modifier.testTag("notifyLottery_${lottery.lotteryId}")
+            ) { Text("Notify Waitlist")}
         }
     }
 }
