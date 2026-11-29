@@ -12,7 +12,7 @@ Date        Person     CSR#     Description
 2026-11-20  Madison    1.01     Built
 --------------------------------------------------------------------------------------
 Future Enhancements
-Show campsite image (campsite.imagePath), show location on a map
+Show campsite image (campsite.imagePath)
  */
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

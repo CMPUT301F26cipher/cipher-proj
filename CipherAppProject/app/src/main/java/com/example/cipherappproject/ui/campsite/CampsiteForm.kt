@@ -11,27 +11,37 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-20  Madison    1.01     Built
 2026-11-21  Nethmini   1.02     Rules and policies fields (US 02.11.01)
+2026-11-29  Nethmini   1.03     Pick the location on a map, find it by name
 --------------------------------------------------------------------------------------
 Future Enhancements
 Pick an image from the device instead of typing a path (needs image storage)
-Pick the map location on a map instead of typing latitude/longitude
  */
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.models.Campsite
+import com.example.cipherappproject.ui.map.GeoPoint
+import com.example.cipherappproject.ui.map.GeoUtils
+import com.example.cipherappproject.ui.map.LocationPicker
+import com.example.cipherappproject.ui.map.findPlace
+import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.LocalDate
 
 /**
@@ -161,6 +171,14 @@ class CampsiteFormState(campsite: Campsite? = null) {
     var bookingStart by mutableStateOf("")
     var bookingEnd by mutableStateOf("")
 
+    /** The typed coordinates, or null if they are blank or invalid. */
+    fun point(): GeoPoint? = GeoUtils.parse(latitude, longitude)
+
+    fun setPoint(point: GeoPoint) {
+        latitude = GeoUtils.coordinateText(point.latitude)
+        longitude = GeoUtils.coordinateText(point.longitude)
+    }
+
     fun toBookingPeriod(): BookingPeriod = BookingPeriod.fromText(bookingStart, bookingEnd)
 
     fun toInput(): CampsiteInput {
@@ -181,15 +199,25 @@ fun rememberCampsiteFormState(campsite: Campsite? = null): CampsiteFormState {
  * The campsite form's input boxes.
  * @param state the text in each box
  * @param enabled false while saving, so the owner can't type
+ * @param onMapTouch called with true while the map is touched, so the page can stop scrolling
  */
 @Composable
 fun CampsiteFormFields(
     state: CampsiteFormState,
     enabled: Boolean = true,
+    onMapTouch: (Boolean) -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FormField("Campsite Name", state.campsiteName, { state.campsiteName = it }, enabled, "campsiteNameField")
         FormField("Location Name (e.g. Jasper, AB)", state.locationName, { state.locationName = it }, enabled, "campsiteLocationField")
+        FindOnMapButton(locationName = state.locationName, onFound = { state.setPoint(it) }, enabled = enabled)
+        Text("Move the map to put the pin on the campsite")
+        LocationPicker(
+            point = state.point(),
+            onPointPicked = { state.setPoint(it) },
+            onTouch = onMapTouch,
+            enabled = enabled
+        )
         FormField("Latitude", state.latitude, { state.latitude = it }, enabled, "campsiteLatitudeField", KeyboardType.Decimal)
         FormField("Longitude", state.longitude, { state.longitude = it }, enabled, "campsiteLongitudeField", KeyboardType.Decimal)
         FormField("Description", state.description, { state.description = it }, enabled, "campsiteDescriptionField", singleLine = false)
@@ -202,6 +230,63 @@ fun CampsiteFormFields(
         FormField("Rules (one per line)", state.rules, { state.rules = it }, enabled, "campsiteRulesField", singleLine = false)
         FormField("Policies, e.g. refunds (one per line)", state.policies, { state.policies = it }, enabled, "campsitePoliciesField", singleLine = false)
     }
+}
+
+/**
+ * Looks up the typed location name and passes its location up, or shows a message.
+ *
+ * @param locationName the name to look up
+ * @param onFound called with the location
+ * @param findPlace looks up a name, null if not found
+ */
+@Composable
+fun FindOnMapButton(
+    locationName: String,
+    onFound: (GeoPoint) -> Unit,
+    enabled: Boolean = true,
+    findPlace: suspend (String) -> GeoPoint? = placeFinder(),
+) {
+    val scope = rememberCoroutineScope()
+    var isSearching by remember { mutableStateOf(false) }
+    // cleared when the name changes
+    var message by remember(locationName) { mutableStateOf("") }
+
+    Column {
+        OutlinedButton(
+            onClick = {
+                isSearching = true
+                message = ""
+                scope.launch {
+                    try {
+                        val point = findPlace(locationName.trim())
+                        if (point != null) onFound(point) else message = "Location not found"
+                    } catch (e: IOException) {
+                        message = "Could not search for the location. Check your internet connection."
+                    } finally {
+                        isSearching = false
+                    }
+                }
+            },
+            enabled = enabled && !isSearching && locationName.isNotBlank(),
+            modifier = Modifier.testTag("findOnMapButton")
+        ) {
+            Text(if (isSearching) "Searching..." else "Find on map")
+        }
+        if (message.isNotEmpty()) {
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("findOnMapError")
+            )
+        }
+    }
+}
+
+/** Looks places up with the device's geocoder. */
+@Composable
+private fun placeFinder(): suspend (String) -> GeoPoint? {
+    val context = LocalContext.current
+    return { findPlace(context, it) }
 }
 
 /**

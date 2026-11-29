@@ -11,12 +11,14 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built
 2026-11-17  Madison     1.02     getList returns filtered results, case-insensitive, blank shows all
+2026-11-29  Nethmini    1.03     radius filter and nearest first
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
  */
 
 import com.example.cipherappproject.database.models.Campsite
+import com.example.cipherappproject.ui.map.GeoUtils
 import java.time.LocalDate
 
 /**
@@ -37,7 +39,15 @@ class CampsiteListFromFilters(
             matchesName(campsite) &&
                 matchesLocation(campsite) &&
                 matchesGuests(campsite) &&
-                matchesDates(campsite)
+                matchesDates(campsite) &&
+                matchesRadius(campsite)
+        }
+    }
+
+    /** @return the matching campsites, nearest to the origin first. Without an origin the order is unchanged. */
+    fun getListNearestFirst(): List<Campsite> {
+        return getList().sortedBy {
+            GeoUtils.distanceToCampsite(searchFilter.origin, it) ?: Double.MAX_VALUE
         }
     }
 
@@ -64,5 +74,13 @@ class CampsiteListFromFilters(
         val checkOut = searchFilter.checkOut ?: return true
         val freeDates = availableDates(campsite.campsiteId).toSet()
         return freeDates.containsAll(DateUtils.nightsBetween(checkIn, checkOut))
+    }
+
+    // campsites without a valid location never match
+    private fun matchesRadius(campsite: Campsite): Boolean {
+        val origin = searchFilter.origin ?: return true
+        val radiusKm = searchFilter.radiusKm ?: return true
+        val distance = GeoUtils.distanceToCampsite(origin, campsite) ?: return false
+        return distance <= radiusKm
     }
 }

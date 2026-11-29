@@ -12,6 +12,7 @@ Date        Person     CSR#     Description
 2026-11-02  Unknown     1.01     Lottery
 2026-11-18  Madison    1.02     Added campsite details
 2026-11-21  Nethmini   1.03     Lottery section lists open lotteries to join/leave
+2026-11-29  Nethmini   1.04     Map with marker and directions (Feature 7)
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -34,6 +35,8 @@ import com.example.cipherappproject.WaitlistController
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.ratings.CampsiteReviewsSection
+import com.example.cipherappproject.ui.map.CampsiteLocationMap
+import com.example.cipherappproject.ui.map.latLngOrNull
 import java.util.Locale
 
 @Composable
@@ -64,6 +67,15 @@ fun CampsiteDetailView(
             val longitude = campsite.mapLocation.getOrNull(1) ?: "?"
             val locationName = campsite.mapLocation.getOrNull(2).orEmpty()
             Text("Location: $locationName ($latitude, $longitude)")
+        }
+
+        // hidden if the coordinates are invalid
+        campsite.latLngOrNull()?.let { point ->
+            CampsiteLocationMap(
+                point = point,
+                title = campsite.campsiteName,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
 
         if (campsite.amenities.isNotEmpty()) {

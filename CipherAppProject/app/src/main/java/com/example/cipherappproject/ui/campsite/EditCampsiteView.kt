@@ -13,6 +13,7 @@ Date        Person     CSR#     Description
 2026-11-05  Hye Sung   1.01     Modifying to fit DB variables
 2026-11-20  Madison    1.02     Loads owner's campsite by id, shared form with location, shared repository, price fix
 2026-11-21  Nethmini   1.03     Saves rules and policies
+2026-11-29  Nethmini   1.04     Page stays still while the map is moved
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -76,11 +77,12 @@ fun EditCampsiteView(
 
     var errorMessage by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
+    var mapTouched by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState(), enabled = !mapTouched)
             .padding(20.dp)
             .testTag("editCampsiteView"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -90,7 +92,11 @@ fun EditCampsiteView(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        CampsiteFormFields(state = formState, enabled = !isSaving)
+        CampsiteFormFields(
+            state = formState,
+            enabled = !isSaving,
+            onMapTouch = { mapTouched = it }
+        )
 
         if (errorMessage.isNotEmpty()) {
             Text(
