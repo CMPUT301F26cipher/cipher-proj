@@ -13,6 +13,7 @@ Date        Person     CSR#     Description
 2026-11-21  Hye Sung   1.02     Booking period (US 02.01.02) set at registration, saved as availability
 2026-11-21  Nethmini   1.03     Saves rules and policies; checks details before booking period
 2026-11-29  Nethmini   1.04     Uploads the picked image
+2026-11-29  Nethmini   1.05     Page stays still while the map is moved
 --------------------------------------------------------------------------------------
 Future Enhancements
 qrCodeImagePath is saved empty, the QR code is made from the campsite id when shown.
@@ -66,11 +67,12 @@ fun RegisterCampsiteView(
 
     var errorMessage by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
+    var mapTouched by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState(), enabled = !mapTouched)
             .padding(20.dp)
             .testTag("registerCampsiteView"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -80,7 +82,11 @@ fun RegisterCampsiteView(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        CampsiteFormFields(state = formState, enabled = !isSaving)
+        CampsiteFormFields(
+            state = formState,
+            enabled = !isSaving,
+            onMapTouch = { mapTouched = it }
+        )
         BookingPeriodFields(state = formState, enabled = !isSaving)
 
         if (errorMessage.isNotEmpty()) {

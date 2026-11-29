@@ -13,7 +13,11 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -40,6 +44,8 @@ import com.example.cipherappproject.database.enums.ReservationStatus
 import com.example.cipherappproject.ratings.RatingRules
 import com.example.cipherappproject.reservations.ReservationList.Status
 import com.example.cipherappproject.ui.image.CampsiteThumbnail
+import com.example.cipherappproject.ui.map.latLngOrNull
+import com.example.cipherappproject.ui.map.openDirections
 import kotlinx.coroutines.delay
 import java.time.ZoneId
 import kotlin.time.Duration.Companion.milliseconds
@@ -59,6 +65,7 @@ Date        Person     CSR#     Description
 2026-11-05  Shira      1.01     Modifying to fit DB variables
 2026-11-21  Nethmini   1.02     Cancel only on active stays, rejected shown in cancelled tab
 2026-11-29  Nethmini   1.03     Shows campsite image
+2026-11-29  Nethmini   1.04     Directions on active reservations (entrants)
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -274,6 +281,8 @@ fun DisplayListContent(
             // goes through list of reservations that
             items(shown) { reservation ->
                 val helpers = remember(reservation) { ReservationListHelpers(reservation, isOwner) }
+                val campsite = RepositoryDatabase.campsiteRepository.getCampsiteFromListById(reservation.campsiteId)
+                val point = campsite?.latLngOrNull()
 
                 ReservationRow(
                     helpers.getCampsiteImg(),
@@ -304,7 +313,10 @@ fun DisplayListContent(
                             else -> "Rate"
                         }
                     } else null,
-                    onRateClick = { onRateClick(reservation) }
+                    onRateClick = { onRateClick(reservation) },
+                    onDirectionsClick = if (!isOwner && status == "active" && point != null) {
+                        { openDirections(context, point, campsite.campsiteName) }
+                    } else null
                 )
                 HorizontalDivider()
             }
@@ -394,6 +406,7 @@ fun ReservationDetail(
  * @param onCancelClick
  * @param rateLabel text of the rate button ("Rate"/"Edit Rating"), or null to hide it
  * @param onRateClick called when the rate button is pressed
+ * @param onDirectionsClick called when the directions button is pressed, or null to hide it
  */
 @Composable
 fun ReservationRow(
@@ -406,7 +419,8 @@ fun ReservationRow(
     showButton: Boolean = true,
     onClick: (() -> Unit)? = null,
     rateLabel: String? = null,
-    onRateClick: () -> Unit = {}) {
+    onRateClick: () -> Unit = {},
+    onDirectionsClick: (() -> Unit)? = null) {
 
     Row(
         modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable { onClick() } else it },
@@ -433,6 +447,12 @@ fun ReservationRow(
                 Text(rateLabel)
             }
             Spacer(modifier = Modifier.width(8.dp))
+        }
+
+        if (onDirectionsClick != null) {
+            IconButton(onClick = onDirectionsClick, modifier = Modifier.testTag("reservationDirections")) {
+                Icon(Icons.Default.Directions, contentDescription = "Get directions")
+            }
         }
 
         if (showButton) Button(onClick = { onCancelClick() }, modifier = Modifier.testTag("removeReservation")) {
