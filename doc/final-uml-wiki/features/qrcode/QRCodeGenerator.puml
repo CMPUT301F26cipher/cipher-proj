@@ -1,0 +1,8 @@
+@startuml
+!include ../../style.puml
+
+class QRCodeGeneratorView <<View>> {
+    +QRCodeGenerator(campsiteID: String)
+    +CampsiteQRSection(campsiteId: String, campsiteName: String, modifier: Modifier)
+}
+@enduml

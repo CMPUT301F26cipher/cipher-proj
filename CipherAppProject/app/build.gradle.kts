@@ -70,7 +70,5 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
 
     //scanner, ZXing
-    dependencies {
-        implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    }
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }

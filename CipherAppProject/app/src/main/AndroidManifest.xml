@@ -32,6 +32,26 @@
             android:name=".ui.conversation.preview.MessagingPreviewActivity"
             android:exported="true" />  <!-- no apps can run just Android Studio if false -->
 
+        <!-- qr scanner in portrait -->
+        <activity
+            android:name=".qrscanner.PortraitCaptureActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:stateNotNeeded="true"
+            android:theme="@style/zxing_CaptureTheme"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <!-- sharing qr codes -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
     </application>
 
 </manifest>

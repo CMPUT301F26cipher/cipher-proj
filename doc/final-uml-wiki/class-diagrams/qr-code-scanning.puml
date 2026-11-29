@@ -1,0 +1,24 @@
+@startuml qr-code-scanning
+!include ../style.puml
+
+!include_once ../features/qrcode/QRCodeExport.puml
+!include_once ../features/qrcode/QRCodeGenerator.puml
+!include_once ../features/qrcode/QRCodeScanner.puml
+!include_once ../features/qrcode/QRCodeView.puml
+
+!include_once ../database/models/Campsite.puml
+!include_once ../database/enums/CampsiteStatus.puml
+!include_once ../database/repositories/CampsiteRepository.puml
+
+QRCodeView -- QRCodeScanner
+QRCodeView -- PortraitCaptureActivity
+QRCodeScanner -- QRScanResult
+QRCodeGeneratorView -- QRCodeScanner
+QRCodeGeneratorView -- QRCodeExport
+QRCodeExport -- QRCodeScanner
+
+QRCodeScanner -- CampsiteRepository
+CampsiteRepository -- Campsite
+Campsite -- CampsiteStatus
+
+@enduml

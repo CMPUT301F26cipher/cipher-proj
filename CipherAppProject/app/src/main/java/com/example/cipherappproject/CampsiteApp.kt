@@ -18,6 +18,7 @@ Date        Person     CSR#     Description
 2026-11-24  Justin      1.05     Meeting rest of US 02.05.01, auto draw waits for profiles/campsites. Owner Received/Sent notification tabs.
 2026-11-27  Madison     1.06     integrated Admin
 2026-11-27  Madison     1.07    name in profile header, deletion and editing for profiles
+2026-11-29  Nethmini    1.08    QR scanner opens the scanned campsite
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -72,6 +73,7 @@ import com.example.cipherappproject.ui.lottery.EntrantLotteriesView
 import com.example.cipherappproject.ui.lottery.OwnerLotteriesView
 import com.example.cipherappproject.ui.lottery.lotteryScreens
 import com.example.cipherappproject.reservations.ReservationScreen
+import com.example.cipherappproject.ui.qrcodes.QRCodeView
 import com.example.cipherappproject.ui.registration.AccountErrorView
 import com.example.cipherappproject.ui.registration.Registration
 import com.example.cipherappproject.database.provider.RepositoryDatabase
@@ -297,7 +299,11 @@ fun CampsiteApp(){
                             )
                         }
                         composable(AppRoutes.SCAN_QR) {
-                            QRScanView()
+                            QRCodeView(
+                                onCampsiteFound = {
+                                    navController.navigate(AppRoutes.campsite(it)) { launchSingleTop = true }
+                                }
+                            )
                         }
 
                         // Owner

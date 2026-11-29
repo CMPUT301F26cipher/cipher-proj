@@ -1,0 +1,10 @@
+@startuml
+!include ../../style.puml
+
+object QRCodeExport {
+    +buildImage(campsiteId: String, campsiteName: String): Bitmap
+    +fileName(campsiteName: String): String
+    +save(context: Context, uri: Uri, campsiteId: String, campsiteName: String)
+    +shareIntent(context: Context, campsiteId: String, campsiteName: String): Intent
+}
+@enduml

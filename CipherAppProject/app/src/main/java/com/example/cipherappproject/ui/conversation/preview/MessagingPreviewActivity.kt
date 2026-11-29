@@ -1,4 +1,5 @@
 package com.example.cipherappproject.ui.conversation.preview
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -8,25 +9,28 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import com.example.cipherappproject.database.repositories.ImageRepository
+import com.example.cipherappproject.ui.conversation.ConversationScreen
+import com.example.cipherappproject.ui.conversation.ConversationsScreen
+import com.example.cipherappproject.ui.theme.CipherAppProjectTheme
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
-import coil3.compose.AsyncImage
-import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.UploadedImage
 import com.example.cipherappproject.database.provider.RepositoryDatabase
-import com.example.cipherappproject.ui.theme.CipherAppProjectTheme
-
+import com.example.cipherappproject.R
+import androidx.core.net.toUri
+import coil3.compose.AsyncImage
 class MessagingPreviewActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

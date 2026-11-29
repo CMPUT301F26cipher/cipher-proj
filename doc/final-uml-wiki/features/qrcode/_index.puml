@@ -1,1 +1,4 @@
+!include_once QRCodeExport.puml
 !include_once QRCodeGenerator.puml
+!include_once QRCodeScanner.puml
+!include_once QRCodeView.puml
