@@ -76,6 +76,14 @@ import com.example.cipherappproject.ui.registration.AccountErrorView
 import com.example.cipherappproject.ui.registration.Registration
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import androidx.compose.material3.Tab
+import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
+import com.example.cipherappproject.ui.admin.AdminCampsiteListView
+import com.example.cipherappproject.ui.admin.AdminHomeView
+import com.example.cipherappproject.ui.admin.AdminNotificationLogView
+import com.example.cipherappproject.ui.admin.AdminProfileListView
+import com.example.cipherappproject.ui.admin.AdminNotificationsView
+import com.example.cipherappproject.ui.admin.AdminProfileView
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampsiteApp(){
