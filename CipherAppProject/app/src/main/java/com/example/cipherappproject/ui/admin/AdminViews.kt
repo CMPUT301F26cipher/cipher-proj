@@ -6,7 +6,7 @@ Program Name: AdminViews.kt
 Date Written: Nov 27 2026
 Author: Madison
 Purpose: Screens for the admin nav-bar (Home | Profile).
-Admins have no registration: their profile is added to Firestore by hand
+Admins have no registration, their profile is added to Firestore by hand
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
