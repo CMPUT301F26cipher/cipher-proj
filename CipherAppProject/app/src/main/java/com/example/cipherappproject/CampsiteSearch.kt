@@ -12,6 +12,8 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built
 2026-11-17  Madison     1.02     made it run, added loading/empty messages, keeps search on back
+2026-11-27  Madison     1.03     hides campsites deleted by an admin
+2026-11-29  Nethmini    1.04     List/Map switch, near me, nearest first
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -35,6 +37,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.map.CampsiteListMapToggle
+import com.example.cipherappproject.ui.map.GeoUtils
 
 /**
  * Entrant home screen: search filters and the list of campsites that match them.
@@ -47,17 +51,21 @@ fun CampsiteSearch(
 ){
     val campsiteRepository = RepositoryDatabase.campsiteRepository
     val availabilityRepository = RepositoryDatabase.campsiteAvailabilityRepository
-    val allCampsites = campsiteRepository.campsites.value
+    // campsites deleted by an admin (INACTIVE) are hidden
+    val allCampsites = AdminDeletionController.visibleCampsites(campsiteRepository.campsites.value)
     var searchFilter by rememberSaveable { mutableStateOf(SearchFilter()) }
+    var nearestFirst by rememberSaveable { mutableStateOf(true) }
 
     val isLoading = !campsiteRepository.isCampsitesLoaded.value ||
         (searchFilter.checkIn != null && !availabilityRepository.isCampsiteAvailabilitiesLoaded.value)
 
-    val filteredCampsites = CampsiteListFromFilters(
+    val campsiteList = CampsiteListFromFilters(
         allCampsites,
         searchFilter,
         availabilityRepository::getAvailableBookingDates
-    ).getList()
+    )
+    val filteredCampsites =
+        if (nearestFirst) campsiteList.getListNearestFirst() else campsiteList.getList()
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -66,25 +74,37 @@ fun CampsiteSearch(
     ) {
         SearchFiltersView(
             searchFilter,
-            onSearch = { searchFilter = it }
+            onSearch = { searchFilter = it },
+            locationNames = allCampsites.map { it.mapLocation.getOrNull(2).orEmpty() },
+            nearestFirst = nearestFirst,
+            onNearestFirstChange = { nearestFirst = it }
         )
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("searchResults"),
+        CampsiteListMapToggle(
+            campsites = filteredCampsites,
+            onCampsiteClick = onNavigateToCampsite,
+            modifier = Modifier.weight(1f),
+            origin = searchFilter.origin,
+            radiusKm = searchFilter.radiusKm
         ) {
-            when {
-                isLoading -> item {
-                    Text("Loading campsites…", modifier = Modifier.padding(16.dp))
-                }
-                filteredCampsites.isEmpty() -> item {
-                    Text("No campsites match your search.", modifier = Modifier.padding(16.dp))
-                }
-                else -> items(filteredCampsites) { campsite ->
-                    CampsiteSummary(
-                        onClick = { onNavigateToCampsite(campsite) },
-                        campsite = campsite
-                    )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("searchResults"),
+            ) {
+                when {
+                    isLoading -> item {
+                        Text("Loading campsites…", modifier = Modifier.padding(16.dp))
+                    }
+                    filteredCampsites.isEmpty() -> item {
+                        Text("No campsites match your search.", modifier = Modifier.padding(16.dp))
+                    }
+                    else -> items(filteredCampsites) { campsite ->
+                        CampsiteSummary(
+                            onClick = { onNavigateToCampsite(campsite) },
+                            campsite = campsite,
+                            distanceKm = GeoUtils.distanceToCampsite(searchFilter.origin, campsite)
+                        )
+                    }
                 }
             }
         }
