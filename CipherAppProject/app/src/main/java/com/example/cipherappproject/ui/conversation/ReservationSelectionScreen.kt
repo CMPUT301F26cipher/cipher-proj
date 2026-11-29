@@ -29,6 +29,23 @@ import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.Reservation
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
 
 @Composable
 fun ReservationSelectionScreen(
@@ -36,31 +53,112 @@ fun ReservationSelectionScreen(
     onBackClick: () -> Unit,
     onReservationSelected: (Reservation, Campsite) -> Unit
 ) {
-    var selectedReservation by remember { mutableStateOf<Pair<Reservation, Campsite>?>(null) }
+    var selectedReservation by remember {
+        mutableStateOf<Pair<Reservation, Campsite>?>(null)
+    }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFEEF4FA))
     ) {
-        Text("Select Reservation")
-        LazyColumn(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items(
-                items = conversationCampsiteAndReservations,
-                key = { it.first.reservationId } // it.first is the Reservation and it.second is the Campsite.
-            ) { (reservation, campsite) ->
 
-                ConversationReservationsRow(
-                    reservation = reservation,
-                    campsite = campsite,
-                    onClick = {
-                        selectedReservation = reservation to campsite
-                    }
+        // Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFD9E8F7))
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Go back",
+                    tint = Color(0xFF24364B)
                 )
+            }
+
+            Column {
+                Text(
+                    text = "New Conversation",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color(0xFF24364B)
+                )
+
+                Text(
+                    text = "Select a reservation to message its owner",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF718096)
+                )
+            }
+        }
+
+        // Reservation list or empty state
+        if (conversationCampsiteAndReservations.isEmpty()) {
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CalendarMonth,
+                        contentDescription = null,
+                        tint = Color(0xFF416B96),
+                        modifier = Modifier.size(48.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "No available reservations",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color(0xFF24364B)
+                    )
+
+                    Text(
+                        text = "You don't have any reservations available to start a new conversation with.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF718096),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(
+                            horizontal = 32.dp,
+                            vertical = 8.dp
+                        )
+                    )
+                }
+            }
+
+        } else {
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(
+                    items = conversationCampsiteAndReservations,
+                    key = { it.first.reservationId }
+                ) { (reservation, campsite) ->
+
+                    ConversationReservationsRow(
+                        reservation = reservation,
+                        campsite = campsite,
+                        onClick = {
+                            selectedReservation = reservation to campsite
+                        }
+                    )
+                }
             }
         }
     }
 
+    // Confirmation dialog
     selectedReservation?.let { (reservation, campsite) ->
 
         AlertDialog(
@@ -72,20 +170,34 @@ fun ReservationSelectionScreen(
             },
             text = {
                 Column {
-                    Text(campsite.campsiteName)
-                    Text(reservation.bookStartDate)
-                    Text(reservation.bookEndDate)
+                    Text(
+                        text = "You are about to start a conversation with the owner of:"
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = campsite.campsiteName,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text(
+                        text = "${reservation.bookStartDate} - ${reservation.bookEndDate}",
+                        color = Color(0xFF718096)
+                    )
                 }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        // Start conversation
                         selectedReservation = null
                         onReservationSelected(reservation, campsite)
                     }
                 ) {
-                    Text("Continue")
+                    Text(
+                        text = "Continue",
+                        color = Color(0xFF416B96)
+                    )
                 }
             },
             dismissButton = {
@@ -94,12 +206,19 @@ fun ReservationSelectionScreen(
                         selectedReservation = null
                     }
                 ) {
-                    Text("Cancel")
+                    Text(
+                        text = "Cancel",
+                        color = Color(0xFF718096)
+                    )
                 }
-            }
+            },
+            shape = RoundedCornerShape(20.dp),
+            containerColor = Color.White
         )
     }
 }
+
+
 
 @Composable
 fun ConversationReservationsRow(
@@ -110,30 +229,59 @@ fun ConversationReservationsRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color.Black)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White)
             .clickable(onClick = onClick)
-            .padding(8.dp),
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
 
+        // Campsite image
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .align(Alignment.CenterVertically),
+            modifier = Modifier.size(72.dp),
             contentAlignment = Alignment.Center
-
         ) {
-            // NEED TO MODIFY WITH DATABASE AND URI
-            DisplayImage(R.drawable.campsite_default, "Campsite Image")
+            DisplayImage(
+                R.drawable.campsite_default,
+                "Campsite Image"
+            )
         }
 
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Reservation information
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            Text(campsite.campsiteName)
-            val reservationStartDate = reservation.bookStartDate
-            val reservationEndDate = reservation.bookEndDate
-            Text("$reservationStartDate - $reservationEndDate")
-            Text("Tap to select")
+            Text(
+                text = campsite.campsiteName,
+                style = MaterialTheme.typography.titleMedium,
+                color = Color(0xFF24364B),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "${reservation.bookStartDate} - ${reservation.bookEndDate}",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFF718096)
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Reservation",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF416B96)
+            )
         }
+
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = "Select reservation",
+            tint = Color(0xFF718096)
+        )
     }
 }
