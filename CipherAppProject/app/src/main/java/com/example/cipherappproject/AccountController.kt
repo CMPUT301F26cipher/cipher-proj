@@ -26,9 +26,13 @@ class AccountController {
         device.getDeviceId(result)
     }
 
-    /** The profile registered for [deviceId], or null (check [isProfilesLoaded] first). */
+    /**
+     * find profile by device id only if active (deleted profiles are skipped)
+     */
     fun findProfile(deviceId: String): Profile? {
-        return profileRepository.getProfileFromListByDeviceId(deviceId)
+        return profileRepository.profiles.value.find {
+            it.deviceId == deviceId && it.status != ProfileStatus.DELETED.name
+        }
     }
 
     /** Creates an ENTRANT profile for this device. The Result holds the new profile id. */
