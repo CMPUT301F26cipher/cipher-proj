@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.ui.admin.AdminSwitchViewButtons
 
 /** One row in the profile menu. */
 data class ProfileMenuItem(
@@ -52,6 +53,8 @@ fun profileMenuItemsFor(role: UserRole): List<ProfileMenuItem> {
             ProfileMenuItem("Sent Notifications", AppRoutes.OWNER_NOTIFICATIONS),
             ProfileMenuItem("Policy and Guidelines", AppRoutes.POLICY)
         )
+        // Admin has its own profile screen (AdminProfileView), so this menu is not used for admin
+        UserRole.ADMIN -> emptyList()
     }
 }
 
@@ -60,11 +63,15 @@ fun profileMenuItemsFor(role: UserRole): List<ProfileMenuItem> {
  *
  * @param role decides which rows are shown
  * @param onOpen called with the route of the tapped row
+ * @param onSwitchView admins only: called with the view to switch to. Null for everyone else, which hides the switch buttons
+ * @param userName the profile's name for the header
  */
 @Composable
 fun ProfileMenuView(
     role: UserRole,
-    onOpen: (String) -> Unit
+    onOpen: (String) -> Unit,
+    onSwitchView: ((UserRole) -> Unit)? = null,
+    userName: String = ""
 ) {
     Column(
         modifier = Modifier
@@ -85,8 +92,11 @@ fun ProfileMenuView(
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column {
-                // TODO(profile group): show the user's name once login exists
-                Text(text = "User Name", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = userName.ifBlank { "User Name" },
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("profileMenuName")
+                )
                 Text(
                     text = if (role == UserRole.ENTRANT) "Entrant" else "Campsite Owner",
                     style = MaterialTheme.typography.bodyMedium
@@ -108,13 +118,20 @@ fun ProfileMenuView(
             HorizontalDivider()
         }
 
+        // Admin only: switch back to admin or to the other view
+        onSwitchView?.let { AdminSwitchViewButtons(currentRole = role, onSwitchTo = it) }
+
+        // Opens Profile Settings, where the profile can be deleted after confirming.
+        // Hidden for admins (they get onSwitchView), who can't delete their profile.
+        if (onSwitchView == null) {
         TextButton(
-            onClick = { /* TODO(profile group): delete profile */ },
+            onClick = { onOpen(AppRoutes.PROFILE_SETTINGS) },
             modifier = Modifier
                 .padding(8.dp)
                 .testTag("deleteProfileButton")
         ) {
             Text("Delete Profile", color = MaterialTheme.colorScheme.error)
+        }
         }
     }
 }
