@@ -31,6 +31,9 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.R
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
+import com.example.cipherappproject.database.enums.ConversationStatus
+import com.example.cipherappproject.ui.conversation.ReservationSelectionScreen
+
 class MessagingPreviewActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,28 +45,30 @@ class MessagingPreviewActivity : ComponentActivity() {
                 //ImageUploadTestScreen()
 
                 // get the conversation id from conversations screen
-                var selectedConversationId by remember { mutableStateOf("")}
+                var selectedConversationId by remember { mutableStateOf("") }
+                var showReservationSelection by remember { mutableStateOf(false) }
 
                 // get the current user id
                 val currentUserIdDatabase = "kDrTERBuWvd7OIrk9cAu"
 
-                // initialize the repositories needed
+                // reference the repositories needed
                 val databaseConversationsRepository = RepositoryDatabase.conversationRepository
                 val databaseProfileRepository  = RepositoryDatabase.profileRepository
                 val databaseReservationRepository = RepositoryDatabase.reservationRepository
+                val databaseCampsiteRepository = RepositoryDatabase.campsiteRepository
 
 
                 // wait until the local lists are ready
                 if (!databaseConversationsRepository.isConversationsLoaded.value ||
                     !databaseProfileRepository.isProfilesLoaded.value ||
-                    !databaseReservationRepository.isReservationsLoaded.value){
+                    !databaseReservationRepository.isReservationsLoaded.value ||
+                    !databaseCampsiteRepository.isCampsitesLoaded.value){
                     Text("Data is loading....")
                     Log.d("MessageTest", "Conversations are loading")
 
                 } else {
                     // get conversations from current user
-                    val conversationsUser = databaseConversationsRepository
-                        .getConversationsFromListByUserIdSorted(currentUserIdDatabase)
+                    val conversationsUser = databaseConversationsRepository.getConversationsFromListByUserIdSorted(currentUserIdDatabase)
 
                     // get the current user profile object
                     val currentUserProfile = databaseProfileRepository.getProfileFromListById(currentUserIdDatabase)
@@ -83,9 +88,81 @@ class MessagingPreviewActivity : ComponentActivity() {
                         conversation.conversationId to databaseProfileRepository.getProfileFromListById(otherUserId)
                     }
 
+
+                    // get the reservations for the user that are available
+                    val reservationsUser = databaseReservationRepository.getReservationFromListByUserId(currentUserIdDatabase)
+
+
+                    /*Learned and taken from OpenAI, ChatGPT on 2026-11-28
+                    on "How can I compare two lists? using filter?"*/
+                    // get the reservations that are not already in conversations
+                    val availableReservations = reservationsUser.filter { reservation -> // for each reservation
+                        conversationsUser.none { conversation -> // if reservation id in conversation match with teh current reservation id in the outer loop do not add it
+                            conversation.reservationId == reservation.reservationId
+                        }
+                    }
+
+                    /*Learned and taken from OpenAI, ChatGPT on 2026-11-28
+                    on "how can I create a map that has reservation and campsite, can you do that?"*/
+                    // get the local cache list --> List<Pair<Reservation, Campsite>>
+                    val campsites = databaseCampsiteRepository.campsites.value
+
+                    // do a map with campsite and reservation
+                    val campsiteReservations = availableReservations.mapNotNull { reservation ->
+                        val campsite = campsites.find { campsite ->
+                            campsite.campsiteId == reservation.campsiteId
+                        }
+
+                        campsite?.let { reservation to it }
+                    }
+
                     // https://hugomartins.io/essays/2021/02/scope-functions-as-if-else-statements/
-                    // conversations screen
-                    if (selectedConversationId == ""){
+
+                    if (selectedConversationId != ""){
+                        // chat or conversation screen
+                        ConversationScreen(
+                            currentUserId = currentUserIdDatabase,
+                            currentUserProfile = currentUserProfile,
+                            conversationId = selectedConversationId,
+                            onBackClick = { selectedConversationId = "" }
+                        )
+
+
+                    } else if (showReservationSelection) {
+                        ReservationSelectionScreen(
+                            conversationCampsiteAndReservations = campsiteReservations,
+                            onBackClick = {
+                                showReservationSelection = false
+                            },
+                            onReservationSelected = { reservation, campsite ->
+
+                                databaseConversationsRepository.addConversation(
+                                    campsiteId = campsite.campsiteId,
+                                    reservationId = reservation.reservationId,
+                                    ownerId = campsite.ownerId,
+                                    userId = reservation.userId,
+                                    lastMessage = "",
+                                    status = ConversationStatus.OPEN.name
+                                ) { result ->
+
+                                    result.onSuccess { conversationId ->
+
+
+                                        selectedConversationId = conversationId
+                                        showReservationSelection = false
+
+                                        Log.d("MessageTest", "Created conversation: $conversationId")
+                                    }
+
+                                    result.onFailure { exception ->
+                                        Log.e("MessageTest", "Failed to create conversation", exception)
+                                    }
+                                }
+                            }
+                        )
+
+                    } else {
+                        // conversations screen
                         ConversationsScreen(
                             currentUserId = currentUserIdDatabase,
                             currentUserProfile = currentUserProfile,
@@ -96,14 +173,10 @@ class MessagingPreviewActivity : ComponentActivity() {
                                 Log.d("MessageTest", "Conversation Id: $conversationId")
                             },
 
-                            onBackClick = {selectedConversationId = ""}
-                        )
-                    } else {
-                        // chat or conversation screen
-                        ConversationScreen(
-                            currentUserId = currentUserIdDatabase,
-                            currentUserProfile = currentUserProfile,
-                            conversationId = selectedConversationId,
+                            onBackClick = { selectedConversationId = "" },
+                            onCreateConversationClick = {
+                                showReservationSelection = true
+                            }
                         )
                     }
                 }

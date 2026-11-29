@@ -1,31 +1,51 @@
 package com.example.cipherappproject.ui.conversation
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.models.Conversation
 import java.text.SimpleDateFormat
 import java.util.Locale
 import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
+import com.example.cipherappproject.database.models.Reservation
 
 
 @Composable
@@ -35,49 +55,93 @@ fun ConversationsScreen(
     userConversations: List<Conversation>,
     conversationProfiles: Map<String, Profile?>,
     onConversationClick: (String) -> Unit,
-    onBackClick: () -> Unit
-
+    onBackClick: () -> Unit,
+    onCreateConversationClick: () -> Unit
 ) {
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-
-    ) {
-        Text("All Conversations")
-
-        Button(onClick = onBackClick) {
-            Text("Back")
-        }
-
-        if (userConversations.isEmpty()) {
-            Text("No conversations yet")
-        } else {
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onCreateConversationClick
             ) {
-                items(
-                    items = userConversations,
-                    key = { conversation -> conversation.conversationId }
-                ) { conversation ->
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Start conversation"
+                )
+            }
+        }
+    ) { innerPadding ->
 
-                    val otherUserProfile = conversationProfiles[conversation.conversationId]
-
-                    ConversationRow(
-                        conversation = conversation,
-                        otherUserProfile = otherUserProfile,
-                        onClick = {
-                            onConversationClick(conversation.conversationId)
-                        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp)
+        ) {
+            // Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Go back"
                     )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = "Messages",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+
+            if (userConversations.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No conversations yet.\nStart a conversation!",
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(
+                        items = userConversations,
+                        key = { it.conversationId }
+                    ) { conversation ->
+
+                        val otherUserProfile = conversationProfiles[conversation.conversationId]
+
+                        ConversationRow(
+                            conversation = conversation,
+                            otherUserProfile = otherUserProfile,
+                            onClick = {
+                                onConversationClick(
+                                    conversation.conversationId
+                                )
+                            }
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+
 
 @Composable
 fun ConversationRow(
@@ -85,42 +149,65 @@ fun ConversationRow(
     otherUserProfile: Profile?,
     onClick: () -> Unit
 ) {
+    val date = conversation.updatedAt.toDate()
+    val formattedDate = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(date)
+
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color.Black)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFFF3F6FA))
             .clickable(onClick = onClick)
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top
+            .padding(12.dp),
+
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
 
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .align(Alignment.CenterVertically),
+            modifier = Modifier.size(52.dp),
             contentAlignment = Alignment.Center
 
         ) {
-            //Text("C")
+            // NEED TO MODIFY WITH DATABASE AND URI
             DisplayImage(R.drawable.default_profile_icon, "Profile Image")
         }
 
         Column(
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            otherUserProfile?.name?.let { Text(it) } ?: Text("Profile")
-            Text(conversation.lastMessage)
+
+            //otherUserProfile?.name?.let { Text(it) } ?: Text("Profile")
+            Text(
+                text = otherUserProfile?.name ?: "Profile",
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+
+            //Text(conversation.lastMessage)
+            Text(
+                text = conversation.lastMessage.ifBlank {
+                    "Start a conversation!"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
 
-        val date = conversation.updatedAt.toDate()
-        val formattedDate = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()).format(date)
+
+        //Text(text = formattedDate)
+        // Date
         Text(
             text = formattedDate,
-
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.Gray
         )
-
-
     }
 }
 
