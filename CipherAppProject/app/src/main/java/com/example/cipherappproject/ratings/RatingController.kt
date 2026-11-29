@@ -5,13 +5,14 @@ package com.example.cipherappproject.ratings
 Program Name: RatingController.kt
 Date Written: November 21, 2026
 Author: Nethmini Mackenzy
-Purpose: Saves an entrant's rating and review for a campsite they stayed at
-US: 01.13.01, 01.13.02
+Purpose: Saves an entrant's rating and review for a campsite they stayed at, and removes ones that violate app policy
+US: 01.13.01, 01.13.02, 03.09.01, 03.10.01
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-21  Nethmini   1.01     Built
+2026-11-29  Nethmini   1.02     Admin removes a rating
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -76,5 +77,17 @@ class RatingController {
                 existing.copy(rating = stars.toDouble(), review = text)
             ) { updated -> result(updated) }
         }
+    }
+
+    /**
+     * Removes [rating] (and its review) for violating app policy. It is kept in the database as
+     * REMOVED: no longer shown or counted in the average, and the entrant can't change it.
+     *
+     * @param result Result.success(Unit) when removed, or Result.failure with a readable message
+     */
+    fun removeRating(rating: Rating, result: (Result<Unit>) -> Unit) {
+        // latest copy, entrant may have edited
+        val latest = ratingRepository.getRatingFromListById(rating.ratingId) ?: rating
+        ratingRepository.updateRating(latest.copy(status = RatingStatus.REMOVED.name), result)
     }
 }

@@ -8,6 +8,7 @@ import com.example.cipherappproject.database.enums.LotteryStatus
 import com.example.cipherappproject.database.enums.NotificationEventType
 import com.example.cipherappproject.database.enums.ProfileRole
 import com.example.cipherappproject.database.enums.ProfileStatus
+import com.example.cipherappproject.database.enums.RatingStatus
 import com.example.cipherappproject.database.enums.ReservationStatus
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.CampsiteAvailability
@@ -15,6 +16,7 @@ import com.example.cipherappproject.database.models.Lottery
 import com.example.cipherappproject.database.models.LotteryEntry
 import com.example.cipherappproject.database.models.Notification
 import com.example.cipherappproject.database.models.Profile
+import com.example.cipherappproject.database.models.Rating
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.google.android.gms.tasks.Tasks
@@ -159,6 +161,24 @@ class AdminTestSeeder(private val rule: ComposeTestRule) {
             RepositoryDatabase.notificationRepository.getNotificationFromListById(notification.notificationId) != null
         }
         return notification
+    }
+
+    fun rating(
+        userId: String,
+        campsiteId: String,
+        stars: Double,
+        review: String = "",
+        status: RatingStatus = RatingStatus.ACTIVE,
+        reservationId: String = newId(),
+        createdAtSeconds: Long = 4_000_000_000L
+    ): Rating {
+        val rating = Rating(
+            ratingId = newId(), userId = userId, campsiteId = campsiteId, reservationId = reservationId,
+            review = review, rating = stars, status = status.name, createdAt = Timestamp(createdAtSeconds, 0)
+        )
+        put(db.collection("ratings").document(rating.ratingId), rating)
+        waitFor { RepositoryDatabase.ratingRepository.getRatingFromListById(rating.ratingId) != null }
+        return rating
     }
 
     /** Deletes everything written (children before parents) and notifications about seeded reservations. */

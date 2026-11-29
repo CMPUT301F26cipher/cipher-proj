@@ -20,6 +20,7 @@ Date        Person     CSR#     Description
 2026-11-27  Madison     1.07    name in profile header, deletion and editing for profiles
 2026-11-29  Nethmini    1.08    Admin images route, profile image in profile header
 2026-11-29  Nethmini    1.09    QR scanner opens the scanned campsite
+2026-11-29  Nethmini    1.10     Added admin Ratings & Reviews route
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -87,6 +88,7 @@ import com.example.cipherappproject.ui.admin.AdminNotificationLogView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileView
+import com.example.cipherappproject.ui.admin.AdminRatingListView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -392,6 +394,9 @@ fun CampsiteApp(){
                         }
                         composable(AppRoutes.ADMIN_IMAGES) {
                             AdminImageListView()
+                        }
+                        composable(AppRoutes.ADMIN_RATINGS) {
+                            AdminRatingListView()
                         }
                         composable(AppRoutes.ADMIN_PROFILE) {
                             AdminProfileView(
