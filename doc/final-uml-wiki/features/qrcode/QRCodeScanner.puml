@@ -1,6 +1,10 @@
 @startuml
 !include ../../style.puml
 
-class QRCodeScanner.puml {
-    
+class QRCodeScanner {
+    +campsiteRepo: CampsiteRepository
+    +validQR(qrContent: String, onResult: (Boolean) -> Unit)
+    +generateQR(campsiteID: String): Bitmap
 }
+
+@enduml
