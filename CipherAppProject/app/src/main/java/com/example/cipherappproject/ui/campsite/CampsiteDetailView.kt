@@ -12,7 +12,8 @@ Date        Person     CSR#     Description
 2026-11-02  Unknown     1.01     Lottery
 2026-11-18  Madison    1.02     Added campsite details
 2026-11-21  Nethmini   1.03     Lottery section lists open lotteries to join/leave
-2026-11-29  Nethmini   1.04     Map with marker and directions (Feature 7)
+2026-11-29  Nethmini   1.04     Shows the campsite image
+2026-11-29  Nethmini   1.05     Map with marker and directions (Feature 7)
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -37,6 +38,7 @@ import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.ratings.CampsiteReviewsSection
 import com.example.cipherappproject.ui.map.CampsiteLocationMap
 import com.example.cipherappproject.ui.map.latLngOrNull
+import com.example.cipherappproject.ui.image.CampsiteBanner
 import java.util.Locale
 
 @Composable
@@ -52,6 +54,8 @@ fun CampsiteDetailView(
             text = campsite.campsiteName,
             style = MaterialTheme.typography.headlineMedium
         )
+
+        CampsiteBanner(campsite.imagePath, modifier = Modifier.padding(vertical = 8.dp))
 
         Text(campsite.description)
 

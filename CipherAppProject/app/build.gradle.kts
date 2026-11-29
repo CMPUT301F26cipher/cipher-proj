@@ -79,4 +79,7 @@ dependencies {
 
     implementation("com.google.maps.android:maps-compose:8.3.0")
     implementation("com.google.android.gms:play-services-location:21.4.0")
+
+    //scanner, ZXing
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }

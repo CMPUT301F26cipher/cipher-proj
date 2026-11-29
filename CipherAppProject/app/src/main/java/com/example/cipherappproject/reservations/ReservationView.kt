@@ -43,6 +43,7 @@ import com.example.cipherappproject.DateUtils
 import com.example.cipherappproject.database.enums.ReservationStatus
 import com.example.cipherappproject.ratings.RatingRules
 import com.example.cipherappproject.reservations.ReservationList.Status
+import com.example.cipherappproject.ui.image.CampsiteThumbnail
 import com.example.cipherappproject.ui.map.latLngOrNull
 import com.example.cipherappproject.ui.map.openDirections
 import kotlinx.coroutines.delay
@@ -63,7 +64,8 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-05  Shira      1.01     Modifying to fit DB variables
 2026-11-21  Nethmini   1.02     Cancel only on active stays, rejected shown in cancelled tab
-2026-11-29  Nethmini   1.03     Directions on active reservations (entrants)
+2026-11-29  Nethmini   1.03     Shows campsite image
+2026-11-29  Nethmini   1.04     Directions on active reservations (entrants)
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -424,7 +426,7 @@ fun ReservationRow(
         modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable { onClick() } else it },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        //TODO: Display image of campsite
+        CampsiteThumbnail(imagePath)
 
         Spacer(modifier = Modifier.width(8.dp))
 

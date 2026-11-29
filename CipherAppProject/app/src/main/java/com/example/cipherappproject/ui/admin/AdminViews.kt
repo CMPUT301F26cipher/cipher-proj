@@ -12,9 +12,10 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-26  Madison     1.01     Built
+2026-11-29  Nethmini    1.02     Images row opens the admin images screen
 --------------------------------------------------------------------------------------
 Future Enhancements
-Images, Messages, Ratings & Reviews admin screens
+Messages, Ratings & Reviews admin screens
  */
 
 import androidx.compose.foundation.clickable
@@ -98,7 +99,7 @@ data class AdminHomeRow(val label: String, val route: String?)
 /** Admin Home rows. */
 val adminHomeRows = listOf(
     AdminHomeRow("CAMPSITES", AppRoutes.ADMIN_CAMPSITES),
-    AdminHomeRow("IMAGES", null), // TODO: admin images
+    AdminHomeRow("IMAGES", AppRoutes.ADMIN_IMAGES),
     AdminHomeRow("MESSAGES", null), // TODO: admin messages
     AdminHomeRow("NOTIFICATIONS", AppRoutes.ADMIN_NOTIFICATION_LOG),
     AdminHomeRow("PROFILES", AppRoutes.ADMIN_PROFILES),

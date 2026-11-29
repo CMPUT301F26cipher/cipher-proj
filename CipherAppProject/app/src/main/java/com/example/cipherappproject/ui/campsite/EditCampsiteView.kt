@@ -13,7 +13,8 @@ Date        Person     CSR#     Description
 2026-11-05  Hye Sung   1.01     Modifying to fit DB variables
 2026-11-20  Madison    1.02     Loads owner's campsite by id, shared form with location, shared repository, price fix
 2026-11-21  Nethmini   1.03     Saves rules and policies
-2026-11-29  Nethmini   1.04     Page stays still while the map is moved
+2026-11-29  Nethmini   1.04     Uploads the picked image
+2026-11-29  Nethmini   1.05     Page stays still while the map is moved
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -37,8 +38,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.image.ImageController
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.lottery.CenteredMessage
 import com.example.cipherappproject.ui.lottery.LoadingIndicator
@@ -74,6 +77,9 @@ fun EditCampsiteView(
 
     // Starts filled in with the campsite's current details
     val formState = rememberCampsiteFormState(campsite)
+
+    val context = LocalContext.current
+    val imageController = remember { ImageController() }
 
     var errorMessage by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
@@ -130,25 +136,34 @@ fun EditCampsiteView(
                         errorMessage = ""
                         isSaving = true
 
-                        val updatedCampsite = campsite.copy(
-                            campsiteName = input.campsiteName,
-                            mapLocation = input.mapLocation,
-                            description = input.description,
-                            amenities = input.amenities.toMutableList(),
-                            maxGuests = input.maxGuests,
-                            pricePerNight = input.pricePerNight,
-                            imagePath = input.imagePath,
-                            tags = input.tags.toMutableList(),
-                            rules = input.rules.toMutableList(),
-                            policies = input.policies.toMutableList()
-                        )
+                        formState.uploadPickedImage(imageController, context) { uploadResult ->
+                            if (uploadResult.isFailure) {
+                                isSaving = false
+                                errorMessage = uploadResult.exceptionOrNull()?.message ?: "Failed to upload the image."
+                                return@uploadPickedImage
+                            }
+                            // newest version, in case it changed during the upload
+                            val current = campsiteRepository.getCampsiteFromListById(campsiteId) ?: campsite
+                            val updatedCampsite = current.copy(
+                                campsiteName = input.campsiteName,
+                                mapLocation = input.mapLocation,
+                                description = input.description,
+                                amenities = input.amenities.toMutableList(),
+                                maxGuests = input.maxGuests,
+                                pricePerNight = input.pricePerNight,
+                                imagePath = formState.imagePathToSave(current.imagePath),
+                                tags = input.tags.toMutableList(),
+                                rules = input.rules.toMutableList(),
+                                policies = input.policies.toMutableList()
+                            )
 
-                        campsiteRepository.updateCampsite(updatedCampsite) { saveResult ->
-                            isSaving = false
-                            if (saveResult.isSuccess) {
-                                onSaveSuccess()
-                            } else {
-                                errorMessage = "Failed to save campsite changes."
+                            campsiteRepository.updateCampsite(updatedCampsite) { saveResult ->
+                                isSaving = false
+                                if (saveResult.isSuccess) {
+                                    onSaveSuccess()
+                                } else {
+                                    errorMessage = "Failed to save campsite changes."
+                                }
                             }
                         }
                     }
