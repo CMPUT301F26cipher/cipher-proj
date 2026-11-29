@@ -59,23 +59,24 @@ class AdminTestSeeder(private val rule: ComposeTestRule) {
         email: String = "test@example.com",
         phone: String = "780-555-0100",
         deviceId: String = newId(),
-        notificationsEnabled: Boolean = true
+        notificationsEnabled: Boolean = true,
+        imagePath: String = ""
     ): Profile {
         val profile = Profile(
             profileId = newId(), name = name, email = email, role = roles.map { it.name },
             deviceId = deviceId, status = status.name, phoneNumber = phone,
-            notificationsEnabled = notificationsEnabled
+            notificationsEnabled = notificationsEnabled, imageProfilePath = imagePath
         )
         put(db.collection("profiles").document(profile.profileId), profile)
         waitFor { RepositoryDatabase.profileRepository.getProfileFromListById(profile.profileId) != null }
         return profile
     }
 
-    fun campsite(name: String, ownerId: String = "test-owner", status: CampsiteStatus = CampsiteStatus.ACTIVE): Campsite {
+    fun campsite(name: String, ownerId: String = "test-owner", status: CampsiteStatus = CampsiteStatus.ACTIVE, imagePath: String = ""): Campsite {
         val campsite = Campsite(
             campsiteId = newId(), ownerId = ownerId, campsiteName = name,
             description = "Seeded description", mapLocation = listOf("52.87", "-118.08", "Jasper"),
-            maxGuests = 4, pricePerNight = 40.0, status = status.name
+            maxGuests = 4, pricePerNight = 40.0, status = status.name, imagePath = imagePath
         )
         put(db.collection("campsites").document(campsite.campsiteId), campsite)
         waitFor { RepositoryDatabase.campsiteRepository.getCampsiteFromListById(campsite.campsiteId) != null }

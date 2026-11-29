@@ -11,10 +11,12 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built (name only)
 2026-11-18  Madison     1.02     Added location, guests, dates and input validation
+2026-11-29  Nethmini    1.03     Added near me origin and radius
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.map.GeoPoint
 import java.io.Serializable
 import java.time.LocalDate
 /**
@@ -25,6 +27,8 @@ import java.time.LocalDate
  * @property guests the campsite must hold at least this many guests
  * @property checkIn first night of the stay
  * @property checkOut the day the entrant leaves (that night is not included)
+ * @property origin the entrant's location, if Near me is on. Never saved to the database
+ * @property radiusKm the campsite must be within this distance of the origin
  */
 data class SearchFilter(
     val name: String = "",
@@ -32,11 +36,13 @@ data class SearchFilter(
     val guests: Int? = null,
     val checkIn: LocalDate? = null,
     val checkOut: LocalDate? = null,
+    val origin: GeoPoint? = null,
+    val radiusKm: Double? = null,
 ) : Serializable {
 
     companion object {
         /**
-         * Builds a SearchFilter from the text the entrant typed.
+         * Builds a SearchFilter from the text the entrant typed, and the Near me choices.
          *
          * @throws SearchException with a message to show the entrant if any input is invalid
          */
@@ -45,7 +51,9 @@ data class SearchFilter(
             location: String,
             guests: String,
             checkIn: String,
-            checkOut: String
+            checkOut: String,
+            origin: GeoPoint? = null,
+            radiusKm: Double? = null
         ): SearchFilter {
             val guestCount = if (guests.isBlank()) {
                 null
@@ -75,7 +83,9 @@ data class SearchFilter(
                 throw SearchException("Check-out must be after check-in.")
             }
 
-            return SearchFilter(name.trim(), location.trim(), guestCount, checkInDate, checkOutDate)
+            return SearchFilter(
+                name.trim(), location.trim(), guestCount, checkInDate, checkOutDate, origin, radiusKm
+            )
         }
     }
 }

@@ -184,6 +184,8 @@ class ReservationListHelpers(
         return campsiteRepo.getCampsiteFromListById(reservation.campsiteId)?.campsiteName ?: "Unknown campsite"
     }
 
-    fun getCampsiteImg() = ""
+    fun getCampsiteImg(): String {
+        return campsiteRepo.getCampsiteFromListById(reservation.campsiteId)?.imagePath.orEmpty()
+    }
 
 }

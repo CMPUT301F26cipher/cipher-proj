@@ -42,6 +42,12 @@ Future Enhancements
 NA
  */
 
+/**
+ * Screen showing the live waiting list for a single lottery (US 02.09.01)
+ *
+ * @param lotteryId id of the lottery whose waiting list is displayed
+ * @param onBackClick for when the "Back" button is pressed
+ */
 @Composable
 fun WaitlistView(
     lotteryId: String,

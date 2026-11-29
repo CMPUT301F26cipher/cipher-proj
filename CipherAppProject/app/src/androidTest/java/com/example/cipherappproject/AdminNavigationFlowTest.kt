@@ -30,6 +30,7 @@ import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
 import com.example.cipherappproject.ui.admin.AdminCampsiteListView
 import com.example.cipherappproject.ui.admin.AdminHomeView
+import com.example.cipherappproject.ui.admin.AdminImageListView
 import com.example.cipherappproject.ui.admin.AdminNotificationLogView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
@@ -106,6 +107,7 @@ class AdminNavigationFlowTest {
                 }
                 composable(AppRoutes.ADMIN_NOTIFICATION_LOG) { AdminNotificationLogView() }
                 composable(AppRoutes.ADMIN_PROFILES) { AdminProfileListView() }
+                composable(AppRoutes.ADMIN_IMAGES) { AdminImageListView() }
                 composable(AppRoutes.ADMIN_RATINGS) { AdminRatingListView() }
                 composable(AppRoutes.ADMIN_PROFILE) {
                     AdminProfileView(onOpen = { nav.navigate(it) }, onSwitchTo = { switchedTo.add(it) })
@@ -195,6 +197,15 @@ class AdminNavigationFlowTest {
         assertEquals(AppRoutes.ADMIN_PROFILES, currentRoute())
     }
 
+    /** Home → Images. */
+    @Test
+    fun homeToImages() {
+        composeRule.setContent { AdminApp() }
+        composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
+        composeRule.onNodeWithTag("adminImageList").assertExists()
+        assertEquals(AppRoutes.ADMIN_IMAGES, currentRoute())
+    }
+
     /** Home → Ratings & Reviews → back to Home. */
     @Test
     fun homeToRatingsAndBack() {
@@ -210,7 +221,6 @@ class AdminNavigationFlowTest {
     @Test
     fun unbuiltRowsStayOnHome() {
         composeRule.setContent { AdminApp() }
-        composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
         assertEquals(AppRoutes.ADMIN_HOME, currentRoute())
     }

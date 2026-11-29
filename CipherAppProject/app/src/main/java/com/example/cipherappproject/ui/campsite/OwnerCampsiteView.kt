@@ -10,9 +10,10 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-20  Madison    1.01     Built
+2026-11-29  Nethmini   1.02     Shows the QR code
 --------------------------------------------------------------------------------------
 Future Enhancements
-Show campsite image (campsite.imagePath), show location on a map
+NA
  */
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.lottery.CenteredMessage
 import com.example.cipherappproject.ui.lottery.LoadingIndicator
+import com.example.cipherappproject.ui.qrcodes.CampsiteQRSection
 
 /**
  * Shows the details of one of the owner's campsites
@@ -93,5 +95,11 @@ fun OwnerCampsiteView(
                 Text("Lottery ${lottery.startDate} to ${lottery.endDate} - view waitlist")
             }
         }
+
+        CampsiteQRSection(
+            campsiteId = campsite.campsiteId,
+            campsiteName = campsite.campsiteName,
+            modifier = Modifier.padding(top = 16.dp)
+        )
     }
 }
