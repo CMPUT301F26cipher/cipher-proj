@@ -73,6 +73,20 @@ enum class BottomBarDestinations(
         "Reservations",
         icon = Icons.Default.DateRange,
         "View reservations for my campsites"
+    ),
+
+    // Admin
+    ADMIN_HOME(
+        AppRoutes.ADMIN_HOME,
+        "Home",
+        icon = Icons.Default.Home,
+        "View admin home"
+    ),
+    ADMIN_PROFILE(
+        AppRoutes.ADMIN_PROFILE,
+        "Profile",
+        icon = Icons.Default.Person,
+        "View admin profile"
     );
 
     companion object {
@@ -82,10 +96,14 @@ enum class BottomBarDestinations(
         /** Owner nav-bar: my campsites | my lotteries | reservations | profile */
         val ownerTabs = listOf(OWNER_CAMPSITES, OWNER_LOTTERIES, OWNER_RESERVATIONS, PROFILE)
 
+        /** Admin nav-bar: home | profile */
+        val adminTabs = listOf(ADMIN_HOME, ADMIN_PROFILE)
+
         fun tabsFor(role: UserRole): List<BottomBarDestinations> {
             return when (role) {
                 UserRole.ENTRANT -> entrantTabs
                 UserRole.OWNER -> ownerTabs
+                UserRole.ADMIN -> adminTabs
             }
         }
     }

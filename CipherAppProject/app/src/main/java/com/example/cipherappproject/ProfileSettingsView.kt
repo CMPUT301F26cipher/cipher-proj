@@ -16,15 +16,42 @@ import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
+/**
+ * Checks edited profile details, same rule as registration that name, email and phone can't be blank.
+ *
+ * @return an error message, or null if the details can be saved
+ */
+fun validateProfileEdits(name: String, email: String, phone: String): String? {
+    return when {
+        name.isBlank() -> "Name cannot be empty."
+        email.isBlank() -> "Email cannot be empty."
+        phone.isBlank() -> "Phone number cannot be empty."
+        else -> null
+    }
+}
 
 /**
  * Shows the profile settings screen. Also has a switch that turns notifications
  * on or off (US 01.10.01). The choice is saved onto the profile's notificationsEnabled field.
  *
  * @param currentUserId the signed-in user's profile id
+ * Name, email and phone number can be edited and saved. Ids, role, status and join date can't.
+ * Entrants and owners can also delete their own profile, admins can't.
+ *
+ * @param, currentUserId the signed-in user's profile id
+ * @param canDelete shows the Delete profile button (false for admins)
  */
 @Composable
-fun ProfileSettingsView(currentUserId: String) {
+fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
     val profileRepository = RepositoryDatabase.profileRepository
     val context = LocalContext.current
     val profile = profileRepository.getProfileFromListById(currentUserId)
@@ -36,6 +63,62 @@ fun ProfileSettingsView(currentUserId: String) {
         if (profile == null) {
             Text("Loading profile...")
             return@Column
+        }
+
+        // Edit profile: fields start from the saved profile
+        var name by remember(profile.profileId) { mutableStateOf(profile.name) }
+        var email by remember(profile.profileId) { mutableStateOf(profile.email) }
+        var phone by remember(profile.profileId) { mutableStateOf(profile.phoneNumber) }
+        var editError by remember { mutableStateOf<String?>(null) }
+        var saving by remember { mutableStateOf(false) }
+        val changed = name.trim() != profile.name || email.trim() != profile.email ||
+                phone.trim() != profile.phoneNumber
+
+        Text(
+            "Edit profile",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 24.dp)
+        )
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it; editError = null },
+            label = { Text("Name") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("editProfileName")
+        )
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it; editError = null },
+            label = { Text("Email") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("editProfileEmail")
+        )
+        OutlinedTextField(
+            value = phone,
+            onValueChange = { phone = it; editError = null },
+            label = { Text("Phone number") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("editProfilePhone")
+        )
+        editError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(
+            onClick = {
+                editError = validateProfileEdits(name, email, phone)
+                if (editError == null) {
+                    saving = true
+                    profileRepository.updateProfile(
+                        profile.copy(name = name.trim(), email = email.trim(), phoneNumber = phone.trim())
+                    ) { result ->
+                        saving = false
+                        val message = if (result.isSuccess) "Profile saved" else "Could not save profile"
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
+            enabled = changed && !saving,
+            modifier = Modifier.padding(top = 8.dp).testTag("saveProfileButton")
+        ) {
+            Text("Save changes")
         }
 
         Row(
@@ -55,6 +138,43 @@ fun ProfileSettingsView(currentUserId: String) {
                 },
                 modifier = Modifier.testTag("notificationsSwitch")
             )
+        }
+
+        // Delete own profile (entrants and owners only)
+        if (canDelete) {
+            var confirmingDelete by remember { mutableStateOf(false) }
+            var deleteError by remember { mutableStateOf<String?>(null) }
+            val deletionController = remember { AdminDeletionController() }
+
+            deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            TextButton(
+                onClick = { confirmingDelete = true },
+                modifier = Modifier.padding(top = 24.dp).testTag("deleteOwnProfileButton")
+            ) {
+                Text("Delete profile", color = MaterialTheme.colorScheme.error)
+            }
+
+            if (confirmingDelete) {
+                AlertDialog(
+                    onDismissRequest = { confirmingDelete = false },
+                    title = { Text("Delete your profile?") },
+                    text = { Text("This cancels your upcoming reservations and lottery spots and can't be undone.") },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                confirmingDelete = false
+                                deletionController.deleteProfile(profile) { result ->
+                                    result.onFailure { deleteError = it.message ?: "Could not delete your profile." }
+                                }
+                            },
+                            modifier = Modifier.testTag("confirmDeleteOwnProfile")
+                        ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
+                    }
+                )
+            }
         }
     }
 }

@@ -16,6 +16,8 @@ Date        Person     CSR#     Description
 2026-11-19  Justin      1.03     Added owner Notifications route
 2026-11-21  Nethmini    1.04     Re-tapping the current tab returns to its first screen
 2026-11-24  Justin      1.05     Meeting rest of US 02.05.01, auto draw waits for profiles/campsites. Owner Received/Sent notification tabs.
+2026-11-27  Madison     1.06     integrated Admin
+2026-11-27  Madison     1.07    name in profile header, deletion and editing for profiles
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -78,12 +80,14 @@ import androidx.compose.material3.Tab
 @Composable
 fun CampsiteApp(){
 
+
     val accountController = remember { AccountController() }
 
     var deviceId by remember { mutableStateOf<String?>(null) }
     var deviceError by remember { mutableStateOf(false) }
     var registrationError by remember { mutableStateOf<String?>(null) }
     var loadTimedOut by remember { mutableStateOf(false) }
+    var adminViewAs by remember { mutableStateOf<UserRole?>(null) }
 
     LaunchedEffect(Unit) {
         accountController.getAccountId { id ->
@@ -127,6 +131,13 @@ fun CampsiteApp(){
     val profile = deviceId?.takeIf { profilesLoaded }?.let { accountController.findProfile(it) }
     val currentUserId = profile?.profileId ?: ""
     val role = if (profile?.role?.contains(ProfileRole.OWNER.name) == true) UserRole.OWNER else UserRole.ENTRANT
+    // Admins are added to Firestore by hand and skip registration
+    val isAdmin = profile?.role?.contains(ProfileRole.ADMIN.name) == true
+    // An admin who switched views gets exactly that role's screens
+    val activeRole = if (isAdmin) (adminViewAs ?: UserRole.ADMIN) else role
+    val switchView: (UserRole) -> Unit = { target ->
+        adminViewAs = if (target == UserRole.ADMIN) null else target
+    }
     val needsRegistration = deviceId != null && profilesLoaded && profile == null
 
     when {
@@ -167,9 +178,9 @@ fun CampsiteApp(){
 
         currentUserId.isNotBlank() -> {
 
-            key(role) {
+            key(activeRole) {
                 val navController = rememberNavController()
-                val tabs = BottomBarDestinations.tabsFor(role)
+                val tabs = BottomBarDestinations.tabsFor(activeRole)
                 // First tab of the role, so owners do not start on the entrant-only Search screen
                 val startDestination = tabs.first()
                 val backStackEntry by navController.currentBackStackEntryAsState()
@@ -198,9 +209,11 @@ fun CampsiteApp(){
                             },
                             actions = {
                                 // Entrant: received notifications, Owner: sent notifications
+                                // Admin: no bell, notifications are opened from the admin profile
+                                if (activeRole != UserRole.ADMIN) {
                                 IconButton(
                                     onClick = {
-                                        navController.navigate(AppRoutes.notificationsFor(role)) {
+                                        navController.navigate(AppRoutes.notificationsFor(activeRole)) {
                                             launchSingleTop = true
                                         }
                                     },
@@ -210,6 +223,7 @@ fun CampsiteApp(){
                                         Icons.Default.Notifications,
                                         contentDescription = "Notifications"
                                     )
+                                }
                                 }
                             }
                         )
@@ -309,20 +323,22 @@ fun CampsiteApp(){
                             }
                         }
                         composable(AppRoutes.PROFILE_SETTINGS) { // profile settings, including the notifications on/off switch
-                            ProfileSettingsView(currentUserId)
+                            ProfileSettingsView(currentUserId, canDelete = !isAdmin)
                         }
 
                         // Shared
                         composable(AppRoutes.PROFILE) {
                             ProfileMenuView(
-                                role = role,
+                                role = activeRole,
                                 onOpen = { route ->
                                     if (tabs.any { it.route == route }) {
                                         navigateToTab(navController, route, tabs.map { it.route })
                                     } else {
                                         navController.navigate(route)
                                     }
-                                }
+                                },
+                                onSwitchView = if (isAdmin) switchView else null,
+                                userName = profile?.name.orEmpty()
                             )
                         }
                         composable(AppRoutes.POLICY) {
@@ -335,7 +351,41 @@ fun CampsiteApp(){
                         ownerCampsiteScreens(navController = navController, currentUserId = currentUserId)
                         ratingScreens(navController = navController, currentUserId = currentUserId)
 
-                        //TODO: implement Admin navigation
+                        // Admin
+                        composable(AppRoutes.ADMIN_HOME) {
+                            AdminHomeView(onOpen = { route -> navController.navigate(route) })
+                        }
+                        composable(AppRoutes.ADMIN_CAMPSITES) {
+                            AdminCampsiteListView(
+                                onCampsiteClick = { navController.navigate(AppRoutes.adminCampsite(it)) }
+                            )
+                        }
+                        composable(AppRoutes.ADMIN_CAMPSITE) { backStackEntry ->
+                            val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
+                            AdminCampsiteDetailView(
+                                campsiteId = campsiteId,
+                                onDeleted = { navController.popBackStack() }
+                            )
+                        }
+                        composable(AppRoutes.ADMIN_NOTIFICATION_LOG) {
+                            AdminNotificationLogView()
+                        }
+                        composable(AppRoutes.ADMIN_PROFILES) {
+                            AdminProfileListView()
+                        }
+                        composable(AppRoutes.ADMIN_PROFILE) {
+                            AdminProfileView(
+                                onOpen = { route -> navController.navigate(route) },
+                                onSwitchTo = switchView
+                            )
+                        }
+                        composable(AppRoutes.ADMIN_PROFILE_SETTINGS) {
+                            // same profile as the owner/entrant views; admins can't delete themselves
+                            ProfileSettingsView(currentUserId, canDelete = false)
+                        }
+                        composable(AppRoutes.ADMIN_NOTIFICATIONS) {
+                            AdminNotificationsView(currentUserId)
+                        }
                     }
                 }
             }

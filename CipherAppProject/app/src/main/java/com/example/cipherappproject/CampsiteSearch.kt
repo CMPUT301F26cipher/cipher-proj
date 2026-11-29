@@ -12,6 +12,7 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built
 2026-11-17  Madison     1.02     made it run, added loading/empty messages, keeps search on back
+2026-11-27  Madison     1.03     hides campsites deleted by an admin
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -47,7 +48,8 @@ fun CampsiteSearch(
 ){
     val campsiteRepository = RepositoryDatabase.campsiteRepository
     val availabilityRepository = RepositoryDatabase.campsiteAvailabilityRepository
-    val allCampsites = campsiteRepository.campsites.value
+    // campsites deleted by an admin (INACTIVE) are hidden
+    val allCampsites = AdminDeletionController.visibleCampsites(campsiteRepository.campsites.value)
     var searchFilter by rememberSaveable { mutableStateOf(SearchFilter()) }
 
     val isLoading = !campsiteRepository.isCampsitesLoaded.value ||
