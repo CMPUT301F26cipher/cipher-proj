@@ -18,6 +18,7 @@ Date        Person     CSR#     Description
 2026-11-24  Justin      1.05     Meeting rest of US 02.05.01, auto draw waits for profiles/campsites. Owner Received/Sent notification tabs.
 2026-11-27  Madison     1.06     integrated Admin
 2026-11-27  Madison     1.07    name in profile header, deletion and editing for profiles
+2026-11-29  Nethmini    1.08     Added admin Ratings & Reviews route
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -83,6 +84,7 @@ import com.example.cipherappproject.ui.admin.AdminNotificationLogView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileView
+import com.example.cipherappproject.ui.admin.AdminRatingListView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -380,6 +382,9 @@ fun CampsiteApp(){
                         }
                         composable(AppRoutes.ADMIN_PROFILES) {
                             AdminProfileListView()
+                        }
+                        composable(AppRoutes.ADMIN_RATINGS) {
+                            AdminRatingListView()
                         }
                         composable(AppRoutes.ADMIN_PROFILE) {
                             AdminProfileView(

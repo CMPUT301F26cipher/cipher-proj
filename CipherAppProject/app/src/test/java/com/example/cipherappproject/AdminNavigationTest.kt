@@ -62,9 +62,9 @@ class AdminNavigationTest {
         assertEquals(AppRoutes.ADMIN_CAMPSITES, routes["CAMPSITES"])
         assertEquals(AppRoutes.ADMIN_NOTIFICATION_LOG, routes["NOTIFICATIONS"])
         assertEquals(AppRoutes.ADMIN_PROFILES, routes["PROFILES"])
+        assertEquals(AppRoutes.ADMIN_RATINGS, routes["RATINGS & REVIEWS"])
         assertNull(routes["IMAGES"])
         assertNull(routes["MESSAGES"])
-        assertNull(routes["RATINGS & REVIEWS"])
     }
 
     /** An admin can switch to every view except the one they are in. */

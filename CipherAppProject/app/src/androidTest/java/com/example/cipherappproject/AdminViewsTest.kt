@@ -49,9 +49,13 @@ class AdminViewsTest {
         composeRule.onNodeWithTag("adminHome:CAMPSITES").performClick()
         composeRule.onNodeWithTag("adminHome:NOTIFICATIONS").performClick()
         composeRule.onNodeWithTag("adminHome:PROFILES").performClick()
+        composeRule.onNodeWithTag("adminHome:RATINGS & REVIEWS").performClick()
         composeRule.runOnIdle {
             assertEquals(
-                listOf(AppRoutes.ADMIN_CAMPSITES, AppRoutes.ADMIN_NOTIFICATION_LOG, AppRoutes.ADMIN_PROFILES),
+                listOf(
+                    AppRoutes.ADMIN_CAMPSITES, AppRoutes.ADMIN_NOTIFICATION_LOG,
+                    AppRoutes.ADMIN_PROFILES, AppRoutes.ADMIN_RATINGS
+                ),
                 opened
             )
         }
@@ -64,7 +68,6 @@ class AdminViewsTest {
         composeRule.setContent { AdminHomeView(onOpen = { opened.add(it) }) }
         composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
-        composeRule.onNodeWithTag("adminHome:RATINGS & REVIEWS").performClick()
         composeRule.runOnIdle { assertTrue(opened.isEmpty()) }
     }
 
