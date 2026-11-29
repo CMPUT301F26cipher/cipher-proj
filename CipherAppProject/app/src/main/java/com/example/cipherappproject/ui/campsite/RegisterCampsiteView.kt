@@ -14,7 +14,7 @@ Date        Person     CSR#     Description
 2026-11-21  Nethmini   1.03     Saves rules and policies; checks details before booking period
 --------------------------------------------------------------------------------------
 Future Enhancements
-QR code has not been fully added. addCampsite requires it, so it is saved empty until
+QR code has not been fully added. addCampsite requires it, so its saved empty until
 that feature is built.
  */
 
