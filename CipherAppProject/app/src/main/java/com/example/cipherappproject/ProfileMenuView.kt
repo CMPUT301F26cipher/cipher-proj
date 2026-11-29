@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -24,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.ui.admin.AdminSwitchViewButtons
+import com.example.cipherappproject.ui.image.ProfileImage
 
 /** One row in the profile menu. */
 data class ProfileMenuItem(
@@ -52,6 +52,8 @@ fun profileMenuItemsFor(role: UserRole): List<ProfileMenuItem> {
             ProfileMenuItem("Sent Notifications", AppRoutes.OWNER_NOTIFICATIONS),
             ProfileMenuItem("Policy and Guidelines", AppRoutes.POLICY)
         )
+        // Admin has its own profile screen (AdminProfileView), so this menu is not used for admin
+        UserRole.ADMIN -> emptyList()
     }
 }
 
@@ -60,11 +62,17 @@ fun profileMenuItemsFor(role: UserRole): List<ProfileMenuItem> {
  *
  * @param role decides which rows are shown
  * @param onOpen called with the route of the tapped row
+ * @param onSwitchView admins only: called with the view to switch to. Null for everyone else, which hides the switch buttons
+ * @param userName the profile's name for the header
+ * @param imagePath the profile's image for the header
  */
 @Composable
 fun ProfileMenuView(
     role: UserRole,
-    onOpen: (String) -> Unit
+    onOpen: (String) -> Unit,
+    onSwitchView: ((UserRole) -> Unit)? = null,
+    userName: String = "",
+    imagePath: String = ""
 ) {
     Column(
         modifier = Modifier
@@ -77,16 +85,14 @@ fun ProfileMenuView(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // TODO(profile group): show the user's profile picture
-            Icon(
-                Icons.Default.AccountCircle,
-                contentDescription = "Profile picture",
-                modifier = Modifier.size(72.dp)
-            )
+            ProfileImage(imagePath, size = 72.dp)
             Spacer(modifier = Modifier.width(16.dp))
             Column {
-                // TODO(profile group): show the user's name once login exists
-                Text(text = "User Name", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = userName.ifBlank { "User Name" },
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("profileMenuName")
+                )
                 Text(
                     text = if (role == UserRole.ENTRANT) "Entrant" else "Campsite Owner",
                     style = MaterialTheme.typography.bodyMedium
@@ -108,13 +114,20 @@ fun ProfileMenuView(
             HorizontalDivider()
         }
 
+        // Admin only: switch back to admin or to the other view
+        onSwitchView?.let { AdminSwitchViewButtons(currentRole = role, onSwitchTo = it) }
+
+        // Opens Profile Settings, where the profile can be deleted after confirming.
+        // Hidden for admins (they get onSwitchView), who can't delete their profile.
+        if (onSwitchView == null) {
         TextButton(
-            onClick = { /* TODO(profile group): delete profile */ },
+            onClick = { onOpen(AppRoutes.PROFILE_SETTINGS) },
             modifier = Modifier
                 .padding(8.dp)
                 .testTag("deleteProfileButton")
         ) {
             Text("Delete Profile", color = MaterialTheme.colorScheme.error)
+        }
         }
     }
 }
