@@ -6,7 +6,10 @@ Program Name: QRCodeGenerator.kt
 Date Written: November 29, 2026
 Author: Shira Li
 Purpose: For displaying generated QR Code
-US:
+[US 01.12.01] As an entrant, I want to view campsite details by scanning the
+promotional QR code
+[US 02.02.01] As a campsite owner, I want the system to generate a unique QR code that
+links to the campsite details.
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------

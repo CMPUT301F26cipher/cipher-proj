@@ -23,7 +23,10 @@ Program Name: QRCodeView.kt
 Date Written: November 28, 2026
 Author: Shira Li
 Purpose: For displaying QR Code Scanner view
-US:
+[US 01.12.01] As an entrant, I want to view campsite details by scanning the
+promotional QR code
+[US 02.02.01] As a campsite owner, I want the system to generate a unique QR code that
+links to the campsite details.
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
