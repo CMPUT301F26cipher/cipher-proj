@@ -1,4 +1,4 @@
-package com.example.cipherappproject.ui
+package com.example.cipherappproject.ui.qrcodes
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.qrscanner.QRCodeScanner
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 
@@ -38,12 +36,21 @@ NA
 
 @Composable
 fun QRCodeView() {
-    // stores QR decoded text
-    var scanned by remember { mutableStateOf("") }
+    val controller = remember { QRCodeScanner() }
+
     val scannerLauncher = rememberLauncherForActivityResult(
         contract = ScanContract()
     ) { result ->
-        scanned = result.contents ?: "Scan cancelled"
+        result.contents?.let { qrContent ->
+            controller.validQR(qrContent) { isValid ->
+                if (isValid) {
+                    //nav to valid campsite
+                } else {
+                    //display invalid campsite QR code
+                    //Text("Not a valid campsite QR")
+                }
+            }
+        }
     }
 
     Column(

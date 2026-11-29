@@ -1,0 +1,61 @@
+package com.example.cipherappproject.qrscanner
+
+import coil3.Bitmap
+import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
+import com.journeyapps.barcodescanner.BarcodeEncoder
+
+/*
+--------------------------------------------------------------------------------------
+Program Name: QRCodeView.kt
+Date Written: November 28, 2026
+Author: Shira Li
+Purpose: For managing the logic behind QR codes
+US:
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-28  Shira      1.01     Added Skeleton Code
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+class QRCodeScanner {
+    private val campsiteRepo get() = RepositoryDatabase.campsiteRepository
+
+    /**
+     * checks whether the qr contents matches an existing campsite id
+     *
+     * @param qrContent
+     * @param onResult
+     */
+    fun validQR(
+        qrContent: String,
+        onResult: (Boolean) -> Unit
+    ) {
+        campsiteRepo.getCampsiteById(qrContent) { result ->
+            result.onSuccess { onResult(true) }
+                .onFailure { onResult(false) }
+        }
+    }
+
+    /**
+     * genereates a QR code using ZXing library
+     *
+     * @param campsiteID campsite firebase id
+     */
+    fun generateQR(campsiteID: String): Bitmap {
+        val bitMatrix = MultiFormatWriter().encode(
+            campsiteID,
+            BarcodeFormat.QR_CODE,
+            400,
+            400
+        )
+
+        return BarcodeEncoder().createBitmap(bitMatrix)
+    }
+
+}
