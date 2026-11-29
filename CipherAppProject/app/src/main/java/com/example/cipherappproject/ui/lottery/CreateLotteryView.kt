@@ -1,5 +1,6 @@
 package com.example.cipherappproject.ui.lottery
 
+import com.example.cipherappproject.popFrom
 import android.R.id.input
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ fun CreateLotteryView(
     navController: NavController,
     ownerId: String
 ) {
+    val entry = remember { navController.currentBackStackEntry }
     val controller = remember { LotteryController() }
     // Shared repository; its list is Compose State, so this recomposes once Firestore has loaded
     var input by remember { mutableStateOf(LotteryFormInput()) }
@@ -59,7 +61,7 @@ fun CreateLotteryView(
             // overwrite errorMessage when there is a validation error
             val validationError = controller.createFromForm(ownerId, input) { saveResult ->
                 saveResult
-                    .onSuccess { navController.popBackStack() }
+                    .onSuccess { entry?.let { navController.popFrom(it) } }
                     .onFailure {
                         isSaving = false
                         errorMessage = it.message ?: "Could not save lottery. Please try again."

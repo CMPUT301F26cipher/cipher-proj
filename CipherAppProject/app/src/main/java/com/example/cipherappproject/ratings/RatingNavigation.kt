@@ -16,6 +16,7 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.popFrom
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -37,7 +38,7 @@ fun NavGraphBuilder.ratingScreens(
         RateCampsiteView(
             reservationId = reservationId,
             userId = currentUserId,
-            onDone = { navController.popBackStack() }
+            onDone = { navController.popFrom(backStackEntry) }
         )
     }
 }

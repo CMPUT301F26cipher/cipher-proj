@@ -1,5 +1,6 @@
 package com.example.cipherappproject.ui.lottery
 
+import com.example.cipherappproject.popFrom
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +26,7 @@ fun EditLotteryView(
     ownerId: String,
     lotteryId: String
 ) {
+    val entry = remember { navController.currentBackStackEntry }
     val controller = remember { LotteryController() }
 
     var original by remember { mutableStateOf<Lottery?>(null) }
@@ -82,7 +84,7 @@ fun EditLotteryView(
                 errorMessage = null
                 val validationError = controller.updateLottery(lottery, input) { updateResult ->
                     updateResult
-                        .onSuccess { navController.popBackStack() }
+                        .onSuccess { entry?.let { navController.popFrom(it) } }
                         .onFailure {
                             isSaving = false
                             errorMessage = it.message ?: "Could not save changes. Please try again."

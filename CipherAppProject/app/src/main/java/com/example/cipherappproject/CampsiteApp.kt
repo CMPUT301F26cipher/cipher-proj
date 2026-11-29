@@ -21,6 +21,7 @@ Date        Person     CSR#     Description
 2026-11-29  Nethmini    1.08    Admin images route, profile image in profile header
 2026-11-29  Nethmini    1.09    QR scanner opens the scanned campsite
 2026-11-29  Nethmini    1.10     Added admin Ratings & Reviews route
+2026-11-29  Nethmini    1.11     Fixed tab highlight, back and notification navigation
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -48,6 +49,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -97,11 +99,11 @@ fun CampsiteApp(){
 
     val accountController = remember { AccountController() }
 
-    var deviceId by remember { mutableStateOf<String?>(null) }
+    var deviceId by rememberSaveable { mutableStateOf<String?>(null) }
     var deviceError by remember { mutableStateOf(false) }
     var registrationError by remember { mutableStateOf<String?>(null) }
     var loadTimedOut by remember { mutableStateOf(false) }
-    var adminViewAs by remember { mutableStateOf<UserRole?>(null) }
+    var adminViewAs by rememberSaveable { mutableStateOf<UserRole?>(null) }
 
     LaunchedEffect(Unit) {
         accountController.getAccountId { id ->
@@ -200,7 +202,10 @@ fun CampsiteApp(){
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 val showBackArrow = currentRoute != null && tabs.none { it.route == currentRoute }
-//      var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+                val tabRoutes = tabs.map { it.route }
+                // the tab the current screen was opened from
+                val stack by navController.currentBackStack.collectAsState()
+                val currentTab = stack.lastOrNull { it.destination.route in tabRoutes }?.destination?.route
 
                 Scaffold(
                     topBar = {
@@ -250,9 +255,8 @@ fun CampsiteApp(){
                         ) {
                             tabs.forEach { destination ->
                                 NavigationBarItem(
-                                    // startsWith so e.g. "owner/lotteries/create" still highlights Lotteries
-                                    selected = currentRoute?.startsWith(destination.route) == true,
-                                    onClick = { navigateToTab(navController, destination.route, tabs.map { it.route }) },
+                                    selected = currentTab == destination.route,
+                                    onClick = { navigateToTab(navController, destination.route, tabRoutes) },
                                     icon = {
                                         Icon(
                                             destination.icon,
@@ -299,7 +303,12 @@ fun CampsiteApp(){
                         composable(AppRoutes.ENTRANT_NOTIFICATIONS) {
                             NotificationView(
                                 currentUserId,
-                                onViewReservations = { navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS) }
+                                onViewReservations = {
+                                    // close notifications first, or its tab would reopen on it
+                                    navController.popBackStack()
+                                    navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS, tabRoutes)
+                                    navController.popBackStack(AppRoutes.ENTRANT_RESERVATIONS, inclusive = false)
+                                }
                             )
                         }
                         composable(AppRoutes.SCAN_QR) {
@@ -328,9 +337,11 @@ fun CampsiteApp(){
                         // Owner notifications (US 02.05.01, 02.10.02):
                         // "Received" shows what was sent to the owner, e.g. "Lottery Drawn" results.
                         // "Sent" shows the waitlist messages this owner has broadcast.
-                        composable(AppRoutes.OWNER_NOTIFICATIONS) {
+                        composable(AppRoutes.OWNER_NOTIFICATIONS) { entry ->
                             // Now, owners should receive draw results and cancellations. And also see what they send
-                            var showSent by rememberSaveable { mutableStateOf(false) }
+                            var showSent by rememberSaveable {
+                                mutableStateOf(entry.savedStateHandle.get<Boolean>("sent") == true)
+                            }
                             Column {
                                 TabRow(selectedTabIndex = if (showSent) 1 else 0) {
                                     Tab(selected = !showSent, onClick = { showSent = false }, text = {Text("Received") })
@@ -352,7 +363,11 @@ fun CampsiteApp(){
                                     if (tabs.any { it.route == route }) {
                                         navigateToTab(navController, route, tabs.map { it.route })
                                     } else {
-                                        navController.navigate(route)
+                                        navController.navigate(route) { launchSingleTop = true }
+                                        // "Sent Notifications" opens on the Sent tab
+                                        if (route == AppRoutes.OWNER_NOTIFICATIONS) {
+                                            navController.currentBackStackEntry?.savedStateHandle?.set("sent", true)
+                                        }
                                     }
                                 },
                                 onSwitchView = if (isAdmin) switchView else null,
@@ -383,7 +398,7 @@ fun CampsiteApp(){
                             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
                             AdminCampsiteDetailView(
                                 campsiteId = campsiteId,
-                                onDeleted = { navController.popBackStack() }
+                                onDeleted = { navController.popFrom(backStackEntry) }
                             )
                         }
                         composable(AppRoutes.ADMIN_NOTIFICATION_LOG) {

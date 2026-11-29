@@ -1,5 +1,6 @@
 package com.example.cipherappproject.ui.lottery
 
+import com.example.cipherappproject.popFrom
 import com.example.cipherappproject.waitlist.WaitlistView
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -41,7 +42,7 @@ fun NavGraphBuilder.lotteryScreens(
     }
     composable(LotteryRoutes.WAITLIST) { backStackEntry ->
         val lotteryId = backStackEntry.arguments?.getString("lotteryId") ?: ""
-        WaitlistView(lotteryId = lotteryId, onBackClick = { navController.popBackStack() })
+        WaitlistView(lotteryId = lotteryId, onBackClick = { navController.popFrom(backStackEntry) })
     }
     composable(LotteryRoutes.RESULT) { backStackEntry ->
         val lotteryId = backStackEntry.arguments?.getString("lotteryId") ?: ""

@@ -1,5 +1,6 @@
 package com.example.cipherappproject.ui.lottery
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,6 +165,7 @@ fun LotteryWinView(
     var showRules by remember { mutableStateOf(false) }
 
     if (showRules) {
+        BackHandler { if (!isWorking) showRules = false }
         RulesAcceptanceView(
             rules = campsiteRules,
             policies = campsitePolicies,
