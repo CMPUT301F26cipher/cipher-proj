@@ -13,7 +13,7 @@ Date        Person     CSR#     Description
 2026-11-29  Nethmini   1.02     Shows the QR code
 --------------------------------------------------------------------------------------
 Future Enhancements
-Show campsite image (campsite.imagePath), show location on a map
+Show location on a map
  */
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

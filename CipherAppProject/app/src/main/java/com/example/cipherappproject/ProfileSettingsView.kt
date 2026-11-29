@@ -12,10 +12,13 @@ import androidx.compose.ui.unit.dp
 import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.image.ProfileImageEditor
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
@@ -56,7 +59,7 @@ fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
     val context = LocalContext.current
     val profile = profileRepository.getProfileFromListById(currentUserId)
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp).testTag("profileSettingsView")
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).testTag("profileSettingsView")
     ) {
         Text("Profile Settings", style = MaterialTheme.typography.headlineMedium)
 
@@ -64,6 +67,9 @@ fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
             Text("Loading profile...")
             return@Column
         }
+
+        // add, update or remove the profile image (US 01.08.02)
+        ProfileImageEditor(profile)
 
         // Edit profile: fields start from the saved profile
         var name by remember(profile.profileId) { mutableStateOf(profile.name) }

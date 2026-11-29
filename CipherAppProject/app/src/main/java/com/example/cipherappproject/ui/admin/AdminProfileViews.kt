@@ -12,9 +12,10 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-27  Madison     1.01     Built
+2026-11-29  Nethmini    1.02     Shows the profile image
 --------------------------------------------------------------------------------------
 Future Enhancements
-Show the profile picture (imageProfilePath)
+NA
  */
 
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import com.example.cipherappproject.AdminDeletionController
 import com.example.cipherappproject.database.enums.ProfileRole
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.image.ProfileImage
 import java.text.DateFormat
 
 /** The two lists on the admin Profiles screen. */
@@ -154,7 +156,11 @@ fun ProfileSummary(profile: Profile, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().testTag("profileSummary_${profile.profileId}")) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 48.dp)) {
-                Text(profile.name.ifBlank { "Unnamed profile" }, style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProfileImage(profile.imageProfilePath, size = 48.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(profile.name.ifBlank { "Unnamed profile" }, style = MaterialTheme.typography.titleMedium)
+                }
 
 
                 Row {

@@ -62,7 +62,6 @@ class AdminViewsTest {
     fun homeUnbuiltRowsDoNothing() {
         val opened = mutableListOf<String>()
         composeRule.setContent { AdminHomeView(onOpen = { opened.add(it) }) }
-        composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
         composeRule.onNodeWithTag("adminHome:RATINGS & REVIEWS").performClick()
         composeRule.runOnIdle { assertTrue(opened.isEmpty()) }

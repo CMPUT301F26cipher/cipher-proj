@@ -181,7 +181,6 @@ class OwnerCampsiteFlowTest {
         type("campsiteAmenitiesField", "Fire pit, Toilets")
         type("campsiteMaxGuestsField", "6")
         type("campsitePriceField", "45.50")
-        type("campsiteImageField", "img/owl.jpg")
         type("campsiteTagsField", "lake, quiet")
         type("campsiteRulesField", "No smoking\nQuiet after 10pm, please")
         type("campsitePoliciesField", "No refunds after check-in")
@@ -199,7 +198,7 @@ class OwnerCampsiteFlowTest {
         assertEquals(listOf("Fire pit", "Toilets"), campsite.amenities)
         assertEquals(6, campsite.maxGuests)
         assertEquals(45.5, campsite.pricePerNight, 0.0)
-        assertEquals("img/owl.jpg", campsite.imagePath)
+        assertEquals("", campsite.imagePath)
         assertEquals(listOf("lake", "quiet"), campsite.tags)
         // US 02.11.01: one rule/policy per line, commas kept
         assertEquals(listOf("No smoking", "Quiet after 10pm, please"), campsite.rules)

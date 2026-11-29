@@ -13,9 +13,10 @@ Date        Person     CSR#     Description
 2026-11-02  Bailey      1.01     Built
 2026-11-18  Madison     1.02     made it run
 2026-11-20  Madison     1.03     shows the campsite's average rating
+2026-11-29  Nethmini    1.04     shows the campsite's image
 --------------------------------------------------------------------------------------
 Future Enhancements
-Show campsite image (campsite.imagePath)
+NA
  */
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,6 +36,7 @@ import com.example.cipherappproject.database.enums.RatingStatus
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.Rating
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.image.CampsiteBanner
 import java.util.Locale
 
 /**
@@ -78,7 +80,7 @@ fun CampsiteSummary(
             .testTag("campsiteSummary")
     ) {
         Column {
-            // TODO: add image here (campsite.imagePath)
+            CampsiteBanner(campsite.imagePath, height = 140.dp)
             Text(
                 text = campsite.campsiteName,
                 style = MaterialTheme.typography.titleLarge,
