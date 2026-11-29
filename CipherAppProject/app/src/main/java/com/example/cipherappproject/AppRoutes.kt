@@ -52,6 +52,7 @@ object AppRoutes {
     fun adminCampsite(campsiteId: String) = "admin/home/campsites/$campsiteId"
     const val ADMIN_NOTIFICATION_LOG = "admin/home/notifications"
     const val ADMIN_PROFILES = "admin/home/profiles"
+    const val ADMIN_IMAGES = "admin/home/images"
 
     // Shared
     const val PROFILE = "profile"

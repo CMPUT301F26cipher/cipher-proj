@@ -18,6 +18,7 @@ Date        Person     CSR#     Description
 2026-11-24  Justin      1.05     Meeting rest of US 02.05.01, auto draw waits for profiles/campsites. Owner Received/Sent notification tabs.
 2026-11-27  Madison     1.06     integrated Admin
 2026-11-27  Madison     1.07    name in profile header, deletion and editing for profiles
+2026-11-29  Nethmini    1.08    Admin images route, profile image in profile header
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -79,6 +80,7 @@ import androidx.compose.material3.Tab
 import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
 import com.example.cipherappproject.ui.admin.AdminCampsiteListView
 import com.example.cipherappproject.ui.admin.AdminHomeView
+import com.example.cipherappproject.ui.admin.AdminImageListView
 import com.example.cipherappproject.ui.admin.AdminNotificationLogView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
@@ -346,7 +348,8 @@ fun CampsiteApp(){
                                     }
                                 },
                                 onSwitchView = if (isAdmin) switchView else null,
-                                userName = profile?.name.orEmpty()
+                                userName = profile?.name.orEmpty(),
+                                imagePath = profile?.imageProfilePath.orEmpty()
                             )
                         }
                         composable(AppRoutes.POLICY) {
@@ -380,6 +383,9 @@ fun CampsiteApp(){
                         }
                         composable(AppRoutes.ADMIN_PROFILES) {
                             AdminProfileListView()
+                        }
+                        composable(AppRoutes.ADMIN_IMAGES) {
+                            AdminImageListView()
                         }
                         composable(AppRoutes.ADMIN_PROFILE) {
                             AdminProfileView(

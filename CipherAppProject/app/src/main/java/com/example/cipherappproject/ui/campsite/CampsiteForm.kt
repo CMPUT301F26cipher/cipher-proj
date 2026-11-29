@@ -11,11 +11,13 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-20  Madison    1.01     Built
 2026-11-21  Nethmini   1.02     Rules and policies fields (US 02.11.01)
+2026-11-29  Nethmini   1.03     Image is picked from the device
 --------------------------------------------------------------------------------------
 Future Enhancements
-Pick an image from the device instead of typing a path (needs image storage)
 Pick the map location on a map instead of typing latitude/longitude
  */
+import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.ImageController
 import com.example.cipherappproject.database.models.Campsite
+import com.example.cipherappproject.ui.image.CampsiteImageField
 import java.time.LocalDate
 
 /**
@@ -153,6 +157,9 @@ class CampsiteFormState(campsite: Campsite? = null) {
     var maxGuests by mutableStateOf(campsite?.maxGuests?.toString() ?: "")
     var pricePerNight by mutableStateOf(campsite?.pricePerNight?.toString() ?: "")
     var imagePath by mutableStateOf(campsite?.imagePath ?: "")
+    // picked image, uploaded when the form is saved
+    var pickedImage by mutableStateOf<Uri?>(null)
+    var imageChanged by mutableStateOf(false)
     var tags by mutableStateOf(campsite?.tags?.joinToString(", ") ?: "")
     var rules by mutableStateOf(campsite?.rules?.joinToString("\n") ?: "")
     var policies by mutableStateOf(campsite?.policies?.joinToString("\n") ?: "")
@@ -160,6 +167,39 @@ class CampsiteFormState(campsite: Campsite? = null) {
     // booking period is only asked for when registering a campsite
     var bookingStart by mutableStateOf("")
     var bookingEnd by mutableStateOf("")
+
+    fun pickImage(uri: Uri) {
+        pickedImage = uri
+        imageChanged = true
+    }
+
+    fun removeImage() {
+        pickedImage = null
+        imagePath = ""
+        imageChanged = true
+    }
+
+    /**
+     * Uploads the picked image, if there is one, and keeps its URL in imagePath.
+     * A retry after a failed save doesn't upload it again.
+     */
+    fun uploadPickedImage(controller: ImageController, context: Context, onResult: (Result<Unit>) -> Unit) {
+        val uri = pickedImage
+        if (uri == null) {
+            onResult(Result.success(Unit))
+            return
+        }
+        controller.uploadImage(context, uri) { result ->
+            result.onSuccess {
+                imagePath = it
+                pickedImage = null
+            }
+            onResult(result.map { })
+        }
+    }
+
+    /** Image to save: the saved one unless the owner changed it, so one an admin removed meanwhile stays removed. */
+    fun imagePathToSave(savedPath: String): String = if (imageChanged) imagePath else savedPath
 
     fun toBookingPeriod(): BookingPeriod = BookingPeriod.fromText(bookingStart, bookingEnd)
 
@@ -196,7 +236,13 @@ fun CampsiteFormFields(
         FormField("Amenities (comma separated)", state.amenities, { state.amenities = it }, enabled, "campsiteAmenitiesField")
         FormField("Maximum Guests", state.maxGuests, { state.maxGuests = it }, enabled, "campsiteMaxGuestsField", KeyboardType.Number)
         FormField("Price Per Night", state.pricePerNight, { state.pricePerNight = it }, enabled, "campsitePriceField", KeyboardType.Decimal)
-        FormField("Image Path (optional)", state.imagePath, { state.imagePath = it }, enabled, "campsiteImageField")
+        CampsiteImageField(
+            imagePath = state.imagePath,
+            pickedImage = state.pickedImage,
+            onPicked = { state.pickImage(it) },
+            onRemove = { state.removeImage() },
+            enabled = enabled
+        )
         FormField("Tags (comma separated)", state.tags, { state.tags = it }, enabled, "campsiteTagsField")
         // entrants must confirm these before reserving (US 02.11.01)
         FormField("Rules (one per line)", state.rules, { state.rules = it }, enabled, "campsiteRulesField", singleLine = false)

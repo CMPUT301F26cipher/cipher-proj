@@ -12,6 +12,7 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-21  Nethmini   1.01     Built
+2026-11-29  Nethmini   1.02     Shows the reviewer's image
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -19,17 +20,22 @@ NA
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ratingText
+import com.example.cipherappproject.ui.image.ProfileImage
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -57,13 +63,17 @@ fun CampsiteReviewsSection(campsiteId: String) {
             Text("No reviews yet")
         }
         reviews.forEach { review ->
-            val name = RepositoryDatabase.profileRepository
-                .getProfileFromListById(review.userId)?.name ?: "Anonymous"
+            val reviewer = RepositoryDatabase.profileRepository.getProfileFromListById(review.userId)
+            val name = reviewer?.name ?: "Anonymous"
             HorizontalDivider()
             Column(modifier = Modifier.testTag("reviewItem")) {
                 Text(RatingRules.stars(review.rating), color = MaterialTheme.colorScheme.primary)
-                Text("$name · ${dateFormat.format(review.createdAt.toDate())}",
-                    style = MaterialTheme.typography.labelMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProfileImage(reviewer?.imageProfilePath.orEmpty(), size = 24.dp, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("$name · ${dateFormat.format(review.createdAt.toDate())}",
+                        style = MaterialTheme.typography.labelMedium)
+                }
                 Text(review.review)
             }
         }
