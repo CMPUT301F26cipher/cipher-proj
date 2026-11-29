@@ -12,6 +12,7 @@ Date        Person     CSR#     Description
 2026-11-20  Madison    1.01     Built
 2026-11-21  Hye Sung   1.02     Booking period (US 02.01.02) set at registration, saved as availability
 2026-11-21  Nethmini   1.03     Saves rules and policies; checks details before booking period
+2026-11-29  Nethmini   1.04     Uploads the picked image
 --------------------------------------------------------------------------------------
 Future Enhancements
 QR code has not been fully added. addCampsite requires it, so it is saved empty until
@@ -36,8 +37,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.image.ImageController
 import com.example.cipherappproject.database.enums.CampsiteAvailabilityStatus
 import com.example.cipherappproject.database.enums.CampsiteStatus
 import com.example.cipherappproject.database.provider.RepositoryDatabase
@@ -58,6 +61,9 @@ fun RegisterCampsiteView(
     val campsiteRepository = RepositoryDatabase.campsiteRepository
     val availabilityRepository = RepositoryDatabase.campsiteAvailabilityRepository
     val formState = rememberCampsiteFormState()
+
+    val context = LocalContext.current
+    val imageController = remember { ImageController() }
 
     var errorMessage by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
@@ -114,40 +120,47 @@ fun RegisterCampsiteView(
                         errorMessage = ""
                         isSaving = true
 
-                        campsiteRepository.addCampsite(
-                            ownerId = ownerId,
-                            campsiteName = input.campsiteName,
-                            mapLocation = input.mapLocation,
-                            description = input.description,
-                            amenities = input.amenities.toMutableList(),
-                            maxGuests = input.maxGuests,
-                            pricePerNight = input.pricePerNight,
-                            imagePath = input.imagePath,
-                            tags = input.tags.toMutableList(),
-                            // required by addCampsite, but not yet built. saved empty (the Campsite defaults) until built
-                            qrCodeImagePath = "",
-                            status = CampsiteStatus.ACTIVE.name,
-                            rules = input.rules.toMutableList(),
-                            policies = input.policies.toMutableList()
-                        ) { result ->
-                            val campsiteId = result.getOrNull()
-                            if (campsiteId == null) {
+                        formState.uploadPickedImage(imageController, context) { uploadResult ->
+                            if (uploadResult.isFailure) {
                                 isSaving = false
-                                errorMessage = "Failed to register campsite. Please try again."
-                            } else {
-                                // the booking period is stored as an ACTIVE availability for the new campsite
-                                availabilityRepository.createCampsiteAvailability(
-                                    campsiteId = campsiteId,
-                                    startDate = bookingPeriod.startDate,
-                                    endDate = bookingPeriod.endDate,
-                                    status = CampsiteAvailabilityStatus.ACTIVE.name
-                                ) { availabilityResult ->
+                                errorMessage = uploadResult.exceptionOrNull()?.message ?: "Failed to upload the image."
+                                return@uploadPickedImage
+                            }
+                            campsiteRepository.addCampsite(
+                                ownerId = ownerId,
+                                campsiteName = input.campsiteName,
+                                mapLocation = input.mapLocation,
+                                description = input.description,
+                                amenities = input.amenities.toMutableList(),
+                                maxGuests = input.maxGuests,
+                                pricePerNight = input.pricePerNight,
+                                imagePath = formState.imagePath,
+                                tags = input.tags.toMutableList(),
+                                // required by addCampsite, but not yet built. saved empty (the Campsite defaults) until built
+                                qrCodeImagePath = "",
+                                status = CampsiteStatus.ACTIVE.name,
+                                rules = input.rules.toMutableList(),
+                                policies = input.policies.toMutableList()
+                            ) { result ->
+                                val campsiteId = result.getOrNull()
+                                if (campsiteId == null) {
                                     isSaving = false
-                                    if (availabilityResult.isSuccess) {
-                                        onSaveSuccess()
-                                    } else {
-                                        errorMessage = "Campsite saved, but its booking period could not be saved: " +
-                                            (availabilityResult.exceptionOrNull()?.message ?: "unknown error")
+                                    errorMessage = "Failed to register campsite. Please try again."
+                                } else {
+                                    // the booking period is stored as an ACTIVE availability for the new campsite
+                                    availabilityRepository.createCampsiteAvailability(
+                                        campsiteId = campsiteId,
+                                        startDate = bookingPeriod.startDate,
+                                        endDate = bookingPeriod.endDate,
+                                        status = CampsiteAvailabilityStatus.ACTIVE.name
+                                    ) { availabilityResult ->
+                                        isSaving = false
+                                        if (availabilityResult.isSuccess) {
+                                            onSaveSuccess()
+                                        } else {
+                                            errorMessage = "Campsite saved, but its booking period could not be saved: " +
+                                                (availabilityResult.exceptionOrNull()?.message ?: "unknown error")
+                                        }
                                     }
                                 }
                             }
