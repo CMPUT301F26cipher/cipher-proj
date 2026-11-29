@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,10 +20,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.cipherappproject.R
 import com.example.cipherappproject.database.enums.MessageStatus
 import com.example.cipherappproject.database.exceptions.DataConversionException
@@ -44,6 +50,7 @@ import com.example.cipherappproject.database.models.Conversation
 import com.example.cipherappproject.database.models.Message
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
 @Composable
@@ -100,20 +107,23 @@ fun ConversationScreen(
     if (errorMessage.isNotEmpty()) {
         Text(errorMessage)
     } else if (conversation == null) {
-        Text("Loading conversation...")
+
+        LoadingScreen("Loading messages...")
+
     } else {
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFE3F2FD))
         ) {
             // Header
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .background(Color(0xFFD9E8F7))
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFFE3F2FD))
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -156,7 +166,13 @@ fun ConversationScreen(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Start the conversation!")
+                        Text(
+                            text = "Start the conversation!",
+                            fontSize = 18.sp,
+                            fontStyle = FontStyle.Italic,
+                            color = Color(0xFF718096),
+                            textAlign = TextAlign.Center
+                        )
                     }
                 } else {
                     LazyColumn(
@@ -181,7 +197,8 @@ fun ConversationScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
                     value = newMessage,
@@ -189,6 +206,13 @@ fun ConversationScreen(
                     placeholder = {
                         Text("Type your message...")
                     },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White, // focusedContainerColor: background color when the user taps the field and starts typing.
+                        unfocusedContainerColor = Color.White, // unfocusedContainerColor: background color when the field isn't selected.
+                        focusedBorderColor = Color(0xFF416B96),
+                        unfocusedBorderColor = Color(0xFFD9E8F7)
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 10.dp)
@@ -216,11 +240,17 @@ fun ConversationScreen(
                             }
                         }
                     },
+                    modifier = Modifier
+                        .background(
+                            Color(0xFF416B96),
+                            CircleShape
+                        ),
                     enabled = newMessage.isNotBlank()
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send message"
+                        contentDescription = "Send message",
+                        tint = Color.White // color of the symbol!
                     )
                 }
             }
@@ -259,14 +289,14 @@ fun MessageBubble(
     Box(
         modifier = Modifier
             .background(
-                color = if (isMyMessage) Color(0xFFD7EAFE) else Color.LightGray,
+                color = if (isMyMessage) Color(0xFF416B96) else Color.White,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(12.dp)
     ) {
         Text(
             text = message.message,
-            color = Color.Black
+            color = if (isMyMessage) Color.White else Color(0xFF24364B)
         )
     }
 }

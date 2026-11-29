@@ -75,6 +75,7 @@ fun ConversationsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFEEF4FA))
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
@@ -157,7 +158,7 @@ fun ConversationRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFF3F6FA))
+            .background(Color.White)
             .clickable(onClick = onClick)
             .padding(12.dp),
 

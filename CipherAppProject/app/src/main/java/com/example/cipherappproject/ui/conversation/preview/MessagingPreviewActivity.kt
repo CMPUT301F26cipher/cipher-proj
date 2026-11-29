@@ -33,6 +33,7 @@ import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.example.cipherappproject.database.enums.ConversationStatus
 import com.example.cipherappproject.ui.conversation.ReservationSelectionScreen
+import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 
 class MessagingPreviewActivity : ComponentActivity() {
 
@@ -63,7 +64,9 @@ class MessagingPreviewActivity : ComponentActivity() {
                     !databaseProfileRepository.isProfilesLoaded.value ||
                     !databaseReservationRepository.isReservationsLoaded.value ||
                     !databaseCampsiteRepository.isCampsitesLoaded.value){
-                    Text("Data is loading....")
+
+                    LoadingScreen()
+
                     Log.d("MessageTest", "Conversations are loading")
 
                 } else {
