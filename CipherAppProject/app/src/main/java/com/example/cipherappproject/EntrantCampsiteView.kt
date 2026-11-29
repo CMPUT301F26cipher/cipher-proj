@@ -10,6 +10,7 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-18  Madison     1.02    Replaced placeholder
+2026-11-29  Nethmini    1.03    Deleted campsites are not shown
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.WaitlistController
+import com.example.cipherappproject.database.enums.CampsiteStatus
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.lottery.CenteredMessage
 import com.example.cipherappproject.ui.lottery.LoadingIndicator
@@ -46,7 +48,7 @@ fun EntrantCampsiteView(campsiteId: String, entrantId: String) {
     }
 
     val campsite = campsiteRepository.getCampsiteFromListById(campsiteId)
-    if (campsite == null) {
+    if (campsite == null || campsite.status == CampsiteStatus.INACTIVE.name) {
         CenteredMessage("This campsite could not be found.")
         return
     }

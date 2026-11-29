@@ -15,8 +15,7 @@ Date        Person     CSR#     Description
 2026-11-29  Nethmini   1.04     Uploads the picked image
 --------------------------------------------------------------------------------------
 Future Enhancements
-QR code has not been fully added. addCampsite requires it, so it is saved empty until
-that feature is built.
+qrCodeImagePath is saved empty, the QR code is made from the campsite id when shown.
  */
 
 import androidx.compose.foundation.layout.Arrangement

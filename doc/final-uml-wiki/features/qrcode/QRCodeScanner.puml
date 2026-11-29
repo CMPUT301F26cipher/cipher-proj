@@ -1,0 +1,9 @@
+@startuml
+!include ../../style.puml
+
+class QRCodeScanner <<Controller>> {
+    +validQR(qrContent: String, onResult: (Boolean) -> Unit)
+    +generateQR(campsiteID: String): Bitmap
+}
+
+@enduml
