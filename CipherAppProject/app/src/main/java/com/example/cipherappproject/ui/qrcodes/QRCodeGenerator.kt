@@ -30,6 +30,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.qrscanner.QRCodeScanner
 
+/*
+ * Used OpenAI ChatGPT Think, to understand how QR codes encode campsite IDs and how the generated
+ * QR code can be used to identify a campsite, 2026-11-28
+ */
+
 @Composable
 fun QRCodeGenerator(campsiteID: String) {
     val controller = remember { QRCodeScanner() }

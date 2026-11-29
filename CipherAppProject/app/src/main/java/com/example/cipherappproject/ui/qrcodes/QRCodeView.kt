@@ -37,6 +37,10 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used OpenAI ChatGPT Think, for guidance on integrating the ZXing scanner with Jetpack Compose and
+ * connecting scanned QR contents to the controller, 2026-11-28
+ */
 @Composable
 fun QRCodeView() {
     val controller = remember { QRCodeScanner() }

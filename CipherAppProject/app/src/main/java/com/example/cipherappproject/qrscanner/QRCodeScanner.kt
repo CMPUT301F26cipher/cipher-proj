@@ -26,6 +26,11 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used OpenAI ChatGPT Think, for guidance on validating scanned campsite IDs through the campsite
+ * repository and understanding QR code generation using the ZXing library, 2026-11-28
+ */
+
 class QRCodeScanner {
     private val campsiteRepo get() = RepositoryDatabase.campsiteRepository
 
