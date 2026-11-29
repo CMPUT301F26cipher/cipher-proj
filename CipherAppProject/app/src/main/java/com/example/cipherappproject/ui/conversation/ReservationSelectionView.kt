@@ -102,9 +102,5 @@ fun ReservationSelectionView(
             }
 
         )
-
     }
-    // ---------------------------------------- get information for the screens ----------------------------------------
-
-
 }
