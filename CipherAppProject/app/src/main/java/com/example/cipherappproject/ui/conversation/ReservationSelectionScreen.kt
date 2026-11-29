@@ -47,6 +47,32 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ReservationSelectionScreen.kt
+Date Written: November 27, 2026
+Author: Sofia Arturo Gomez
+Purpose: Logic and UI for conversations
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-25  Sofia      1.01     added skeleton
+2026-11-29  Sofia      1.02     improved UI design
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/**
+ * Screen that display a circular progress indicator
+ *
+ * @param currentUserId
+ *
+ * @return Unit
+ */
+
+
 @Composable
 fun ReservationSelectionScreen(
     conversationCampsiteAndReservations: List<Pair<Reservation, Campsite>>,

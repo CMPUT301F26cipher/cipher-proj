@@ -47,6 +47,30 @@ import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ConversationsScreen.kt
+Date Written: November 25, 2026
+Author: Sofia Arturo Gomez
+Purpose: Logic and UI for conversations
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-25  Sofia      1.01     added skeleton
+2026-11-28  Sofia      1.02     improved UI design
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/**
+ * Screen that display a circular progress indicator
+ *
+ * @param currentUserId
+ *
+ * @return Unit
+ */
 
 @Composable
 fun ConversationsScreen(

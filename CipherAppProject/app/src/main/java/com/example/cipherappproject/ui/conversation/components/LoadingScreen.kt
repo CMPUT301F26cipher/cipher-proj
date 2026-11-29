@@ -13,6 +13,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+/*
+--------------------------------------------------------------------------------------
+Program Name: LoadingScreen.kt
+Date Written: November 28, 2026
+Author: Sofia Arturo Gomez
+Purpose: Loading screen
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Sofia      1.01     added skeleton
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/**
+ * Screen that display a circular progress indicator
+ *
+ * @param message the text that will be display in the screen while waiting
+ *
+ * @return Unit
+ */
 
 @Composable
 fun LoadingScreen(
