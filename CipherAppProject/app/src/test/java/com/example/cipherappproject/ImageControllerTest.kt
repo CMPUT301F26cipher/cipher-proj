@@ -4,6 +4,8 @@ import com.example.cipherappproject.database.enums.CampsiteStatus
 import com.example.cipherappproject.database.enums.ProfileStatus
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.Profile
+import com.example.cipherappproject.image.ImageController
+import com.example.cipherappproject.image.ImageOwnerType
 import com.example.cipherappproject.ui.campsite.CampsiteFormState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

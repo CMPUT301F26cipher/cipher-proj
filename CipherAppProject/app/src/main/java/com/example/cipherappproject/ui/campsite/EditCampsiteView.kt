@@ -40,7 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.example.cipherappproject.ImageController
+import com.example.cipherappproject.image.ImageController
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.lottery.CenteredMessage
 import com.example.cipherappproject.ui.lottery.LoadingIndicator

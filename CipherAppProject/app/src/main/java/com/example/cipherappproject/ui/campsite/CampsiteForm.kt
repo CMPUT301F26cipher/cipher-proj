@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.cipherappproject.ImageController
+import com.example.cipherappproject.image.ImageController
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.ui.image.CampsiteImageField
 import java.time.LocalDate

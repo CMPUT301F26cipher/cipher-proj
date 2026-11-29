@@ -1,17 +1,20 @@
-package com.example.cipherappproject
+package com.example.cipherappproject.image
 
 /*
 --------------------------------------------------------------------------------------
-Program Name: ImageController.kt
-Date Written: November 29, 2026
-Author: Nethmini Mackenzy
-Purpose: Logic for uploading, saving and removing profile and campsite images
+Program Name: ImageController
+Date Written: November 5, 2026
+Author: Shira Li
+Purpose: Handles the app's image uploading, saving and removing logic
 US: 01.08.02, 02.01.02, 03.03.01, 03.06.01
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
-2026-11-29  Nethmini   1.01     Built
+2026-11-25  Shira      1.01     Added Skeleton Code
+2026-11-27  Shira      1.02     Added
+2026-11-28  Shira      1.02     Added exceptions
+2026-11-29  Nethmini   1.03     Added image integration code
 --------------------------------------------------------------------------------------
 Future Enhancements
 Delete the file from Cloudinary when an image is removed (needs the API secret, so a server)
@@ -33,6 +36,7 @@ import com.example.cipherappproject.database.exceptions.ImageUploadException
 import com.example.cipherappproject.database.exceptions.NotFoundException
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.Profile
+import com.example.cipherappproject.database.models.UploadedImage
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import java.io.File
 import java.io.IOException
@@ -111,6 +115,23 @@ class ImageController {
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
     /**
+     * uploads a single image to Cloudiary
+     *
+     * @ imageUri
+     * @ result
+     */
+    fun uploadImage(
+        imageUri: Uri,
+        result: (Result<UploadedImage>) -> Unit
+    ) {
+        imageRepository.uploadImage(imageUri, result)
+    }
+
+    fun getImageUri(publicID: String): String {
+        return imageRepository.getImageUrl(publicID)
+    }
+
+    /**
      * Shrinks the picked image to a JPEG and uploads it.
      *
      * @param uri image picked from the device
@@ -152,7 +173,7 @@ class ImageController {
             }
         }, file, android.os.SystemClock.uptimeMillis() + UPLOAD_TIMEOUT_MS)
 
-        imageRepository.uploadImage(Uri.fromFile(file)) { result ->
+        uploadImage(Uri.fromFile(file)) { result ->
             result
                 .onSuccess {
                     // useful for cleaning up cloudinary

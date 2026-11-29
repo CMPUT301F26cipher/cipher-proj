@@ -49,9 +49,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.cipherappproject.AdminImage
-import com.example.cipherappproject.ImageController
-import com.example.cipherappproject.ImageOwnerType
+import com.example.cipherappproject.image.AdminImage
+import com.example.cipherappproject.image.ImageController
+import com.example.cipherappproject.image.ImageOwnerType
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.image.ImageOrIcon
 

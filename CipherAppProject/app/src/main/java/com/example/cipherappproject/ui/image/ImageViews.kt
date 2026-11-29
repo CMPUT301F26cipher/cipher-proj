@@ -54,7 +54,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.example.cipherappproject.ImageController
+import com.example.cipherappproject.image.ImageController
 
 /**
  * Shows an image, or an icon if there is none or it can't be loaded.
