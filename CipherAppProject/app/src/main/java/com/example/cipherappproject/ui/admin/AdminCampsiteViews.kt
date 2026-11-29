@@ -11,6 +11,7 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-27  Madison    1.01    Built
+2026-11-29  Nethmini   1.02    List/Map switch
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -45,6 +46,7 @@ import com.example.cipherappproject.AdminDeletionController
 import com.example.cipherappproject.CampsiteSummary
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.campsite.CampsiteDetailView
+import com.example.cipherappproject.ui.map.CampsiteListMapToggle
 
 /**
  * Confirmation shown before an admin deletes something for violating app policy.
@@ -80,7 +82,7 @@ fun PolicyDeleteDialog(
 }
 
 /**
- * Lists every campsite that has not been deleted, sorted by name
+ * Lists every campsite that has not been deleted, sorted by name, or shows them on a map
  *
  * @param onCampsiteClick called with the tapped campsite's id
  */
@@ -91,19 +93,25 @@ fun AdminCampsiteListView(onCampsiteClick: (String) -> Unit) {
     val campsites = AdminDeletionController.visibleCampsites(campsiteRepository.campsites.value)
         .sortedBy { it.campsiteName.lowercase() }
 
-    LazyColumn(modifier = Modifier.fillMaxSize().testTag("adminCampsiteList")) {
-        item {
-            Text(
-                "Campsites",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(16.dp)
-            )
-        }
-        when {
-            !isLoaded -> item { Text("Loading campsites…", modifier = Modifier.padding(16.dp)) }
-            campsites.isEmpty() -> item { Text("No campsites", modifier = Modifier.padding(16.dp)) }
-            else -> items(campsites, key = { it.campsiteId }) { campsite ->
-                CampsiteSummary(onClick = { onCampsiteClick(campsite.campsiteId) }, campsite = campsite)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            "Campsites",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(16.dp)
+        )
+        CampsiteListMapToggle(
+            campsites = campsites,
+            onCampsiteClick = { onCampsiteClick(it.campsiteId) },
+            modifier = Modifier.weight(1f)
+        ) {
+            LazyColumn(modifier = Modifier.fillMaxSize().testTag("adminCampsiteList")) {
+                when {
+                    !isLoaded -> item { Text("Loading campsites…", modifier = Modifier.padding(16.dp)) }
+                    campsites.isEmpty() -> item { Text("No campsites", modifier = Modifier.padding(16.dp)) }
+                    else -> items(campsites, key = { it.campsiteId }) { campsite ->
+                        CampsiteSummary(onClick = { onCampsiteClick(campsite.campsiteId) }, campsite = campsite)
+                    }
+                }
             }
         }
     }

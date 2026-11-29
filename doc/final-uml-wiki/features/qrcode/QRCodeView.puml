@@ -1,0 +1,8 @@
+@startuml
+!include ../../style.puml
+
+class QRCodeView <<View>> {
+    
+}
+
+@enduml

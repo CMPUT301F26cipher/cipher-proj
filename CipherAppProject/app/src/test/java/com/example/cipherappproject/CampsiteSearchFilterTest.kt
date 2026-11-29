@@ -1,11 +1,17 @@
 package com.example.cipherappproject
 
 import com.example.cipherappproject.database.models.Campsite
+import com.example.cipherappproject.ui.map.GeoPoint
+import com.example.cipherappproject.ui.map.GeoUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
 import java.time.LocalDate
 
 /**
@@ -141,5 +147,66 @@ class CampsiteSearchFilterTest {
         val free = mapOf("1" to days, "3" to days)
         val filter = SearchFilter(guests = 7, checkIn = LocalDate.of(2026, 12, 2), checkOut = LocalDate.of(2026, 12, 5))
         assertEquals(listOf("1"), search(filter, free))
+    }
+
+    // ---------- near me (WOW 3) ----------
+
+    private val edmonton = GeoPoint(53.5461, -113.4938)
+    private val elkIsland = pine.copy(campsiteId = "near", mapLocation = listOf("53.585", "-112.94", "Elk Island, AB"))
+    private val jasper = pine.copy(campsiteId = "far", mapLocation = listOf("52.873", "-118.082", "Jasper, AB"))
+    private val noPlace = pine.copy(campsiteId = "none", mapLocation = listOf("?", "?", "Jasper, AB"))
+    private val mapped = listOf(noPlace, jasper, elkIsland)
+
+    private fun near(filter: SearchFilter) = CampsiteListFromFilters(mapped, filter) { emptyList() }
+    private fun ids(list: List<Campsite>) = list.map { it.campsiteId }
+
+    @Test
+    fun radius_keepsOnlyCampsitesWithin() {
+        assertEquals(listOf("near"), ids(near(SearchFilter(origin = edmonton, radiusKm = 50.0)).getList()))
+        assertEquals(listOf("far", "near"), ids(near(SearchFilter(origin = edmonton, radiusKm = 500.0)).getList()))
+        assertTrue(near(SearchFilter(origin = edmonton, radiusKm = 25.0)).getList().isEmpty())
+    }
+
+    @Test
+    fun radius_needsBothOriginAndRadius() {
+        assertEquals(3, near(SearchFilter(origin = edmonton)).getList().size)
+        assertEquals(3, near(SearchFilter(radiusKm = 1.0)).getList().size)
+    }
+
+    @Test
+    fun radius_edgeIsIncluded() {
+        val exact = GeoUtils.distanceToCampsite(edmonton, elkIsland)!!
+        assertEquals(listOf("near"), ids(near(SearchFilter(origin = edmonton, radiusKm = exact)).getList()))
+    }
+
+    @Test
+    fun radius_combinesWithOtherFilters() {
+        val filter = SearchFilter(origin = edmonton, radiusKm = 500.0)
+        assertEquals(listOf("far"), ids(near(filter.copy(location = "jasper")).getList()))
+        assertTrue(near(filter.copy(location = "jasper", radiusKm = 50.0)).getList().isEmpty())
+    }
+
+    @Test
+    fun nearestFirst_sortsByDistanceWithUnknownLast() {
+        assertEquals(listOf("near", "far", "none"), ids(near(SearchFilter(origin = edmonton)).getListNearestFirst()))
+    }
+
+    @Test
+    fun nearestFirst_withoutOriginKeepsOrder() {
+        assertEquals(listOf("none", "far", "near"), ids(near(SearchFilter()).getListNearestFirst()))
+    }
+
+    @Test
+    fun fromInput_keepsNearMe() {
+        val filter = SearchFilter.fromInput("", "", "", "", "", edmonton, 100.0)
+        assertEquals(edmonton, filter.origin)
+        assertEquals(100.0, filter.radiusKm!!, 0.0)
+    }
+
+    @Test
+    fun filterWithNearMe_canBeSavedAndRestored() {
+        val filter = SearchFilter(name = "a", origin = edmonton, radiusKm = 50.0)
+        val bytes = ByteArrayOutputStream().also { ObjectOutputStream(it).writeObject(filter) }.toByteArray()
+        assertEquals(filter, ObjectInputStream(ByteArrayInputStream(bytes)).readObject())
     }
 }

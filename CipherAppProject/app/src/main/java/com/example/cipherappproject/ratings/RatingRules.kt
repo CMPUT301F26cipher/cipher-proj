@@ -6,12 +6,13 @@ Program Name: RatingRules.kt
 Date Written: November 21, 2026
 Author: Nethmini Mackenzy
 Purpose: Rules for who can rate a campsite and what a valid rating/review is
-US: 01.13.01, 01.13.02
+US: 01.13.01, 01.13.02, 03.09.01, 03.10.01
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-21  Nethmini   1.01     Built
+2026-11-29  Nethmini   1.02     Ratings an admin can remove
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -69,6 +70,12 @@ object RatingRules {
     fun visibleReviews(ratings: List<Rating>): List<Rating> =
         ratings
             .filter { it.status == RatingStatus.ACTIVE.name && it.review.isNotBlank() }
+            .sortedByDescending { it.createdAt }
+
+    /** Ratings an admin can remove (with or without a review, not already removed), newest first. */
+    fun removableRatings(ratings: List<Rating>): List<Rating> =
+        ratings
+            .filter { it.status != RatingStatus.REMOVED.name }
             .sortedByDescending { it.createdAt }
 
     /** Star string for a rating, e.g. 4.0 -> "★★★★☆" */

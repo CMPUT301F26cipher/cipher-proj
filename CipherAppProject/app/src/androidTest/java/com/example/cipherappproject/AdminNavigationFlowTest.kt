@@ -30,10 +30,12 @@ import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
 import com.example.cipherappproject.ui.admin.AdminCampsiteListView
 import com.example.cipherappproject.ui.admin.AdminHomeView
+import com.example.cipherappproject.ui.admin.AdminImageListView
 import com.example.cipherappproject.ui.admin.AdminNotificationLogView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminProfileView
+import com.example.cipherappproject.ui.admin.AdminRatingListView
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -105,6 +107,8 @@ class AdminNavigationFlowTest {
                 }
                 composable(AppRoutes.ADMIN_NOTIFICATION_LOG) { AdminNotificationLogView() }
                 composable(AppRoutes.ADMIN_PROFILES) { AdminProfileListView() }
+                composable(AppRoutes.ADMIN_IMAGES) { AdminImageListView() }
+                composable(AppRoutes.ADMIN_RATINGS) { AdminRatingListView() }
                 composable(AppRoutes.ADMIN_PROFILE) {
                     AdminProfileView(onOpen = { nav.navigate(it) }, onSwitchTo = { switchedTo.add(it) })
                 }
@@ -193,13 +197,31 @@ class AdminNavigationFlowTest {
         assertEquals(AppRoutes.ADMIN_PROFILES, currentRoute())
     }
 
+    /** Home → Images. */
+    @Test
+    fun homeToImages() {
+        composeRule.setContent { AdminApp() }
+        composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
+        composeRule.onNodeWithTag("adminImageList").assertExists()
+        assertEquals(AppRoutes.ADMIN_IMAGES, currentRoute())
+    }
+
+    /** Home → Ratings & Reviews → back to Home. */
+    @Test
+    fun homeToRatingsAndBack() {
+        composeRule.setContent { AdminApp() }
+        composeRule.onNodeWithTag("adminHome:RATINGS & REVIEWS").performClick()
+        composeRule.onNodeWithTag("adminRatingList").assertExists()
+        assertEquals(AppRoutes.ADMIN_RATINGS, currentRoute())
+        goBack()
+        composeRule.onNodeWithTag("adminHome").assertExists()
+    }
+
     /** Unbuilt Home rows keep the admin on Home. */
     @Test
     fun unbuiltRowsStayOnHome() {
         composeRule.setContent { AdminApp() }
-        composeRule.onNodeWithTag("adminHome:IMAGES").performClick()
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
-        composeRule.onNodeWithTag("adminHome:RATINGS & REVIEWS").performClick()
         assertEquals(AppRoutes.ADMIN_HOME, currentRoute())
     }
 

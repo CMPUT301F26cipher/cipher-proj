@@ -19,6 +19,7 @@ import com.example.cipherappproject.AdminDeletionController
 import com.example.cipherappproject.CampsiteSummary
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.map.CampsiteListMapToggle
 
 /*
 --------------------------------------------------------------------------------------
@@ -34,6 +35,7 @@ Date        Person     CSR#     Description
 2026-11-05  Hye Sung   1.01     Removed dummy list, added DB integration
 2026-11-20  Madison    1.02     Added register/campsite clicks, loading and empty messages, and campsite summaries
 2026-11-27  Madison    1.03     Hides campsites deleted by an admin
+2026-11-29  Nethmini   1.04     List/Map switch
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -79,26 +81,32 @@ fun OwnerOverview(
             Text("Register a Campsite")
         }
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("ownerCampsiteList")
+        CampsiteListMapToggle(
+            campsites = campsites,
+            onCampsiteClick = onCampsiteClick,
+            modifier = Modifier.fillMaxWidth().weight(1f)
         ) {
-            when {
-                !isLoaded -> item {
-                    Text("Loading campsites…", modifier = Modifier.padding(16.dp))
-                }
-                campsites.isEmpty() -> item {
-                    Text(
-                        "You have no campsites yet. Press Register a Campsite to add one.",
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-                else -> items(campsites) { campsite ->
-                    CampsiteSummary(
-                        onClick = { onCampsiteClick(campsite) },
-                        campsite = campsite
-                    )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("ownerCampsiteList")
+            ) {
+                when {
+                    !isLoaded -> item {
+                        Text("Loading campsites…", modifier = Modifier.padding(16.dp))
+                    }
+                    campsites.isEmpty() -> item {
+                        Text(
+                            "You have no campsites yet. Press Register a Campsite to add one.",
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                    else -> items(campsites) { campsite ->
+                        CampsiteSummary(
+                            onClick = { onCampsiteClick(campsite) },
+                            campsite = campsite
+                        )
+                    }
                 }
             }
         }
