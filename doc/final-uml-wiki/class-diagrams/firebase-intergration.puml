@@ -1,0 +1,30 @@
+@startuml firebase-integration
+' Utilize Firebase for storing campsite details, reservation lists, and real-time status updates.
+!include ../style.puml
+
+!include ../database/models/_index.puml
+!include ../database/repositories/_index.puml
+
+RepositoryDatabase "1" --> "1" ProfileRepository
+RepositoryDatabase "1" --> "1" CampsiteRepository
+RepositoryDatabase "1" --> "1" LotteryEntryRepository
+RepositoryDatabase "1" --> "1" LotteryRepository
+RepositoryDatabase "1" --> "1" CampsiteAvailabilityRepository
+RepositoryDatabase "1" --> "1" RatingRepository
+RepositoryDatabase "1" --> "1" MessageRepository
+RepositoryDatabase "1" --> "1" ConversationRepository
+RepositoryDatabase "1" --> "1" ImageRepository
+RepositoryDatabase "1" --> "1" ProfileDeletion
+
+CampsiteRepository "1" *-- "0..*" Campsite
+LotteryRepository "1" *-- "0..*" Lottery 
+RatingRepository "1" *-- "0..*" Rating
+LotteryEntryRepository "1" *-- "0..*" LotteryEntry
+ProfileRepository "1" *-- "0..*" Profile 
+MessageRepository "1" *-- "0..*" Message 
+CampsiteAvailabilityRepository "1" *-- "0..*" CampsiteAvailability 
+ReservationRepository "1" *-- "0..*" Reservation
+ConversationRepository "1" *-- "0..*" Conversation
+NotificationRepository "1" *-- "0..*" Notification
+
+@enduml

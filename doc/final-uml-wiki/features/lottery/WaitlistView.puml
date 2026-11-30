@@ -1,7 +1,7 @@
 @startuml
 !include ../../style.puml
 
-class WaitlistView {
+class WaitlistView <<View>> {
     +WaitlistView(lotteryId: String, onBackClick: () -> Unit)
 }
 @enduml

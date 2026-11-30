@@ -1,0 +1,52 @@
+@startuml availiablity-scheduling
+' A calendar view of availability set by a campsite owner for their campsite.
+' Used by entrants to reserve on a first-come first-served basis.
+!include ../style.puml
+
+' Campsite
+!include_once ../features/campsite/_index.puml
+!include_once ../features/reservation/_index.puml
+!include_once ../features/lottery/LotteryBookingController.puml
+
+hide CampsiteReviewsSectionView
+hide CampsiteSearchView
+hide ReservationCsv
+
+' BookingCalendar
+BookingCalendar "1" --> "1" CampsiteRepository
+BookingCalendar "1" --> "1" reservationRepository
+
+BookingCalendarView "1" o-- "1" BookingCalendar
+
+' CampsiteListFromFilters
+
+' CampsiteSearch
+CampsiteSearch "1" --> "1" CampsiteRepository
+CampsiteSearch "1" --> "1" CampsiteAvailabilityRepository
+
+' CampsiteSummary
+CampsiteSummary "1" --> "1" RatingRepository
+
+CampsiteSummaryView "1" o-- "1" CampsiteSummary
+
+' EntrantCampsiteView
+EntrantCampsiteView "1" --> "1" CampsiteRepository
+
+' OwnerOverviewView
+OwnerOverviewView "1" --> "1" campsiteRepository
+
+' LotteryBookingController
+LotteryBookingController "1" --> "1" CampsiteAvailabilityRepository
+LotteryBookingController "1" --> "1" ReservationRepository
+LotteryBookingController "1" --> "1" CampsiteRepository
+LotteryBookingController "1" --> "1" EntryRepository
+LotteryBookingController "1" --> "1" NotificationController
+
+ReservationConfirmationView "1" .. "1" ReservationListHelpers
+ReservationConfirmationView "1" .. "1" ReservationList
+
+ReservationConfirmationView "1" --> "1" ReservationRepository
+ReservationConfirmationView "1" o-- "1" ReservationConfirmation 
+ReservationView "1" --> "1" ReservationController
+
+@enduml

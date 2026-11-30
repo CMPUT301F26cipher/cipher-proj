@@ -67,6 +67,12 @@ class OperationException(message: String) : Exception(message)
 class ImageUploadException(message: String) : Exception(message)
 
 // maybe but a bit complicated but can be useful
+/**
+ * A general database failure.
+ *
+ * @param message describes what went wrong
+ * @param cause the underlying exception, if any
+ */
 class DatabaseException(
     message: String,
     cause: Throwable? = null

@@ -1,4 +1,4 @@
-@startuml qrcode
+@startuml qr-code-scanner
 !include ../style.puml
 ' Entrants can scan QR promotional code to view details about the campsite and also join the waiting list for an active lottery.
 ' following 02-MVC-Andriod-2026 slides, accessed Nov 29

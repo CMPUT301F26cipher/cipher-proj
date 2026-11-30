@@ -37,6 +37,7 @@ import com.cloudinary.android.callback.ErrorInfo
 import com.example.cipherappproject.database.exceptions.DataConversionException
 import com.example.cipherappproject.database.exceptions.ImageUploadException
 
+/** Uploads images to Cloudinary and builds their URLs. */
 class ImageRepository {
 
     /*Learn and taken from OpenAI, ChatGPT on 2026-11-26

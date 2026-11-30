@@ -2,7 +2,7 @@
 !include ../../style.puml
 
 class LotteryController {
-    +createLottery(ownerId: String, campsiteIds: List<String>, startDate: String, endDate: String, numberOfWinners: Int, capacity: Int): Lottery
+    +createLottery(ownerId: String, campsiteIds: List<String>, startDate: String, endDate: String, numberOfWinners: Int, capacity: Int, coOwnerIds: List<String>): Lottery
     +createAndSaveLottery(ownerId: String, input: LotteryFormInput, onSuccess: (String) -> Unit, onFailure: (String) -> Unit)
     +isValidRegistrationPeriod(startDate: String, endDate: String): Boolean
     +isValidWinnerCount(numberOfWinners: Int): Boolean
@@ -13,15 +13,25 @@ class LotteryController {
     +toFormInput(lottery: Lottery): LotteryFormInput
     +applyChanges(original: Lottery, input: LotteryFormInput): Lottery
     +loadLottery(lotteryId: String, onResult: (Result<Lottery>) -> Unit)
-    +checkCampsiteOwnership(ownerId: String, campsiteIds: Collection<String>): Result<Unit>
+    +campsitesForOwners(ownerId: String, coOwnerIds: Collection<String>, campsitesOf: (String) -> List<Campsite>): List<Campsite>
+    +addCoOwner(input: LotteryFormInput, email: String, ownerId: String, findByEmail: (String) -> Profile): Result<LotteryFormInput>
+    +removeCoOwner(input: LotteryFormInput, coOwnerId: String, campsitesOf: (String) -> List<Campsite>): LotteryFormInput
+    +ownsAll(ownerId: String, campsiteIds: Collection<String>, coOwnerIds: Collection<String>, ownerOf: (String) -> String): Boolean
+    +checkCampsiteOwnership(ownerId: String, campsiteIds: Collection<String>, coOwnerIds: Collection<String>): Result<Unit>
     +saveNewLottery(lottery: Lottery, onResult: (Result<String>) -> Unit)
     +createFromForm(ownerId: String, input: LotteryFormInput, onResult: (Result<String>) -> Unit): String
     +updateLottery(original: Lottery, input: LotteryFormInput, onResult: (Result<Unit>) -> Unit): String
+
+    '  ------------------------- Waitlist capacity (US 02.04.07) -------------------------
+
     +getWaitlistSize(lotteryId: String): Int
     +isFull(capacity: Int, waitlistSize: Int): Boolean
     +isWaitlistFull(lottery: Lottery): Boolean
     +checkCapacityFitsWaitlist(lotteryId: String, capacity: Int): String
     +capacityBelowWaitlistError(capacity: Int, waitlistSize: Int): String
+
+    ' ------------------------- Viewing / filtering (owner list) -------------------------
+
     +filterByStatus(lotteries: List<Lottery>, status: String): List<Lottery>
     +statusText(status: String): String
 }

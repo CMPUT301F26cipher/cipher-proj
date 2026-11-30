@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
+/**
+ * Screen that displays the app's policy text in a scrollable column.
+ */
 @Composable
 fun PolicyView() {
     Column(

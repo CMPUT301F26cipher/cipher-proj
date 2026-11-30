@@ -29,6 +29,7 @@ Future Enhancements
 NA
  */
 
+/** Holds the single shared instance of each repository so the whole app uses the same data. */
 object RepositoryDatabase {
     val profileRepository = ProfileRepository()
 

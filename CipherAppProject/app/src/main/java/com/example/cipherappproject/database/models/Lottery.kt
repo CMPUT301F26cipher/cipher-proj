@@ -55,10 +55,20 @@ data class Lottery (
     val createdAt: Timestamp = Timestamp.now()
 ) {
 
+    /**
+     * Adds a campsite to the lottery.
+     *
+     * @param campsiteId the ID of the campsite to add
+     */
     fun addCampsiteIds(campsiteId: String) {
         campsiteIds.add(campsiteId)
     }
 
+    /**
+     * Removes a campsite from the lottery.
+     *
+     * @param campsiteId the ID of the campsite to remove
+     */
     fun removeCampsiteIds(campsiteId: String) {
         campsiteIds.remove(campsiteId)
     }

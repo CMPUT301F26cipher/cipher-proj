@@ -28,6 +28,10 @@ Future Enhancements
 NA
  */
 
+/**
+ * Reads and writes documents in Firestore and keeps a local list in sync with them
+ * through a snapshot listener.
+ */
 class ConversationRepository {
     private val db = Firebase.firestore
     private val conversationsRef = db.collection("conversations")

@@ -1,20 +1,18 @@
 
 <!-- images:start -->
 
-![campsite.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/campsite.png)
+![availiablity-scheduling.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/availiablity-scheduling.png)
 
-![lottery.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/lottery.png)
+![firebase-integration.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/firebase-integration.png)
 
-![navigation.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/navigation.png)
+![geolocation-support.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/geolocation-support.png)
 
-![notification.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/notification.png)
+![image-upload.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/image-upload.png)
 
-![profile.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/profile.png)
+![multi-user-intergration.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/multi-user-intergration.png)
 
-![rating.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/rating.png)
+![pooling-system.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/pooling-system.png)
 
-![reservations.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/reservations.png)
-
-![search.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-uml/doc/final-uml-wiki/class-diagrams-imgs/search.png)
+![qr-code-scanner.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-final-uml/doc/final-uml-wiki/class-diagrams-imgs/qr-code-scanner.png)
 <!-- images:end -->
 

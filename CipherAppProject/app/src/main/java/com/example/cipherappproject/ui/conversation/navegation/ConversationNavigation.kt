@@ -17,12 +17,21 @@ NA
  */
 
 
+/**
+ * Navigation route names and route builders for the messaging screens.
+ */
 object ConversationRoutes {
 
     const val RESERVATION_SELECTION = "messages/reservations"
 
     const val CONVERSATION = "messages/conversation/{conversationId}"
 
+    /**
+     * Builds the route for one conversation.
+     *
+     * @param conversationId id of the conversation
+     * @return the route string
+     */
     fun conversation(conversationId: String): String {
         return "messages/conversation/$conversationId"
     }
@@ -31,6 +40,12 @@ object ConversationRoutes {
 
     const val ADMIN_CONVERSATION = "admin/messages/conversation/{conversationId}"
 
+    /**
+     * Builds the admin route for one conversation's log.
+     *
+     * @param conversationId id of the conversation
+     * @return the route string
+     */
     fun adminConversation(conversationId: String): String {
         return "admin/messages/conversation/$conversationId"
     }

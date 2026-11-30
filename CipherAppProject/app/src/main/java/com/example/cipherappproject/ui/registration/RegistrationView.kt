@@ -8,12 +8,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
+/** The screens of the registration flow. */
 enum class RegistrationStep {
     USER_SELECTION,
     ENTRANT_PROFILE,
     OWNER_PROFILE
 }
 
+/**
+ * Registration flow: choose a role, then fill in the matching profile form.
+ *
+ * @param onEntrantRegistration called with the details of a new entrant
+ * @param onOwnerRegistration called with the details of a new owner
+ * @param modifier modifier applied to the flow
+ */
 @Composable
 fun Registration(
     onEntrantRegistration: (EntrantDetails) -> Unit,

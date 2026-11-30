@@ -248,6 +248,14 @@ fun ReservationSelectionScreenOwner(
 
 
 
+/**
+ * Row for one reservation in the owner's reservation list, showing the campsite and the entrant.
+ *
+ * @param reservation the reservation to show
+ * @param campsite the reserved campsite
+ * @param entrantProfile profile of the entrant who booked, or null if not loaded
+ * @param onClick called when the row is tapped
+ */
 @Composable
 fun ConversationReservationsRowOwner(
     reservation: Reservation,

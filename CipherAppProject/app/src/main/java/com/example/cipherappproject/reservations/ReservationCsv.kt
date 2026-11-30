@@ -29,11 +29,13 @@ object ReservationCsv {
         "Status", "Price per night", "Total price"
     )
 
+    // turn reservations into CSV text: a header row, and then one row per reservation
     /**
-     * Turns reservations into CSV text: a header row, then one row per reservation (US 01.05.02, 01.07.02).
+     * Builds a CSV of reservations.
+     *
      * @param reservations the reservations to include
-     * @param campsiteName looks up a campsite's name from its id
-     * @return the CSV text
+     * @param campsiteName looks up a campsite's name from its ID
+     * @return the CSV text, with a header row
      */
     fun build(reservations: List<Reservation>, campsiteName: (String) -> String): String {
         val rows = reservations.map { r ->
@@ -52,11 +54,10 @@ object ReservationCsv {
     }
 }
 
+    // Wrap a value in quotes if it contains comma, quote or newline. Ensure csv stays valid.
     /**
-     * Wraps a value in quotes if it contains a comma, quote or newline, doubling any quotes inside,
-     * so the CSV stays valid.
-     * @param value one cell's text
-     * @return the escaped cell
+     * @param value the text of one CSV cell
+     * @return [value], quoted and escaped if it contains a comma, quote or newline
      */
     fun escape(value: String): String {
         // CSV rule: a quote inside a quoted value is written as two quotes ("")

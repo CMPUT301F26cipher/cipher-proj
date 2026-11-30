@@ -182,16 +182,27 @@ class CampsiteFormState(campsite: Campsite? = null) {
     /** The typed coordinates, or null if they are blank or invalid. */
     fun point(): GeoPoint? = GeoUtils.parse(latitude, longitude)
 
+    /**
+     * Fills the latitude and longitude fields from a point picked on the map.
+     *
+     * @param point the picked location
+     */
     fun setPoint(point: GeoPoint) {
         latitude = GeoUtils.coordinateText(point.latitude)
         longitude = GeoUtils.coordinateText(point.longitude)
     }
 
+    /**
+     * Remembers a newly picked image to upload when the form is saved.
+     *
+     * @param uri the picked image
+     */
     fun pickImage(uri: Uri) {
         pickedImage = uri
         imageChanged = true
     }
 
+    /** Removes the campsite's image; the removal is applied when the form is saved. */
     fun removeImage() {
         pickedImage = null
         imagePath = ""
@@ -220,8 +231,10 @@ class CampsiteFormState(campsite: Campsite? = null) {
     /** Image to save: the saved one unless the owner changed it, so one an admin removed meanwhile stays removed. */
     fun imagePathToSave(savedPath: String): String = if (imageChanged) imagePath else savedPath
 
+    /** @return the booking period entered on the form */
     fun toBookingPeriod(): BookingPeriod = BookingPeriod.fromText(bookingStart, bookingEnd)
 
+    /** @return the form's text fields converted into a validated [CampsiteInput] */
     fun toInput(): CampsiteInput {
         return CampsiteInput.fromText(
             campsiteName, locationName, latitude, longitude, description,

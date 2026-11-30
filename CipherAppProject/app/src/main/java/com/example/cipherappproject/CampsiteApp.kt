@@ -289,9 +289,8 @@ fun CampsiteApp(){
                             {
                                 tabs.forEach { destination ->
                                     NavigationBarItem(
-                                        // startsWith so e.g. "owner/lotteries/create" still highlights Lotteries
-                                        selected = currentRoute?.startsWith(destination.route) == true,
-                                        onClick = { navigateToTab(navController, destination.route, tabs.map { it.route }) },
+                                        selected = currentTab == destination.route,
+                                        onClick = { navigateToTab(navController, destination.route, tabRoutes) },
                                         icon = {
                                             Icon(
                                                 destination.icon,
@@ -406,58 +405,6 @@ fun CampsiteApp(){
                         }
 
                         // Owner
-                        composable(AppRoutes.MESSAGES) {
-                            ConversationView(
-                                navController = navController,
-                                currentUserId = currentUserId,
-                                role = role
-                            )
-                        }
-                        composable(ConversationRoutes.RESERVATION_SELECTION) {
-                            ReservationSelectionView(
-                                navController = navController,
-                                currentUserId = currentUserId,
-                                role = activeRole
-                            )
-                        }
-                        /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
-                        on "how can I use arguments for navegation?"*/
-                        composable(
-                            route = ConversationRoutes.CONVERSATION, // "messages/conversation/{conversationId}"
-                            arguments = listOf(
-                                navArgument("conversationId") {
-                                    type = NavType.StringType // specify that conversationId is type string
-                                }
-                            )
-                        )
-                        { entry -> // conversationId
-
-                            // get conversation id
-                            val conversationId = entry.arguments?.getString("conversationId")
-
-                            // load profile repository
-                            val databaseProfileRepository = RepositoryDatabase.profileRepository
-
-                            if (!databaseProfileRepository.isProfilesLoaded.value) {
-                                LoadingScreen()
-                            } else {
-                                // get current user profile
-                                val currentUserProfile =
-                                    databaseProfileRepository.getProfileFromListById(currentUserId)
-
-                                // display ConversationScreen
-                                if (conversationId != null) {
-                                    ConversationScreen(
-                                        currentUserId = currentUserId,
-                                        currentUserProfile = currentUserProfile,
-                                        conversationId = conversationId,
-                                        onBackClick = {
-                                            navController.popBackStack()
-                                        }
-                                    )
-                                }
-                            }
-                        }
                         composable(AppRoutes.OWNER_CAMPSITES) {
                             OwnerOverview(
                                 ownerId = currentUserId,
