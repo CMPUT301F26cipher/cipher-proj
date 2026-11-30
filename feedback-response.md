@@ -66,7 +66,7 @@ Feedback received from the TA on Mon, Nov 23. Each item below states what was sa
 **Feedback:** Two team members did not attend the demo. The demo showed little integration.
 
 **Response:**
-- **Open:** demo now shows proper integration of all files so the integration between the screens, controllers and database is visible.
+- Demo now shows proper integration of all files so the integration between the screens, controllers and database is visible.
 
 ## 10. Tool Use
 **Feedback:** Issues were not tracked, the backlog was not updated, and commit messages were a mix of useful and generic. Branches were used. Track issues in progress and have teammates review work.
