@@ -7,23 +7,36 @@
 
 ' notif
 !include_once ../features/notification/_index.puml
-' msg
-!include_once ../features/messages/_index.puml
 
-ProfileMenuView -left- ProfileMenuItem
-ProfileMenuView -- ProfileSettingsView
-ProfileSettingsView -- AccountController
+AccountController "1" --> "1" ProfileRepository
 
-Profile -- ProfileRole
-Profile "1" -- "1" ProfileStatus
-Profile "1" -- "1" Device
+' AdminDeletionController
+AdminDeletionController "1" --> "1" CampsiteRepository
+AdminDeletionController "1" --> "1" ProfileRepository
+AdminDeletionController "1" --> "1" ReservationRepository
+AdminDeletionController "1" --> "1" LotteryRepository
+AdminDeletionController "1" --> "1" EntryRepository
+AdminDeletionController "1" --> "1" CampsiteAvailabilityRepository
+AdminDeletionController "1" --> "1" NotificationRepository
 
-ProfileRepository "1" <-- "1" Profile
+' ProfileMenuView
+ProfileMenuView "1" .. "1" UserRole
 
-AccountController -- Profile
-AccountController -- ProfileRepository
-AccountController -- Device
-ProfileMenuView -- Profile
-ProfileSettingsView -- Profile
+' ProfileSettingsView
+ProfileSettingsView "1" --> "1" ProfileRepository
+
+' NotificiationController
+NotificationController  "1" --> "1" SentNotificationGroup
+NotificationController "1" --> "1" NotificationRepository
+NotificationController "1" --> "1" ProfileRepository
+NotificationController "1" --> "1" EntryRepository
+NotificationController "1" --> "1" CampsiteRepository
+
+' NotificationView
+NotificationView "1" o-- "1" NotificationController
+
+' ProfileMenuView
+ProfileMenuView "1" .. "1" UserRole
+ProfileMenuView "1" .. "1" ProfileMenuItem
 
 @enduml
