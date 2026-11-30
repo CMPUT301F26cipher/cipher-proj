@@ -94,3 +94,5 @@ Anthropic, Claude Sonnet 5.5, used to create BookingCalendarTest, BookingPeriodT
 Anthropic, Claude Sonnet 5.5, used to generate KDoc documentation to each source file that still needed it. No actual changes to code, 2026-11-28
 
 Anthropic, Claude Sonnet 5.5, used to generate OwnerBookingCalendar for reservation, 2026-11-21
+
+Anthropic, Claude Opus 5.5, used to help resolve merge conflicts with new UI, new AI additions/changes were made to the tests, 2026-11-30
