@@ -36,6 +36,8 @@ import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminProfileView
 import com.example.cipherappproject.ui.admin.AdminRatingListView
+import com.example.cipherappproject.ui.conversation.admin.AdminMessageLogsView
+import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -109,6 +111,9 @@ class AdminNavigationFlowTest {
                 composable(AppRoutes.ADMIN_PROFILES) { AdminProfileListView() }
                 composable(AppRoutes.ADMIN_IMAGES) { AdminImageListView() }
                 composable(AppRoutes.ADMIN_RATINGS) { AdminRatingListView() }
+                composable(ConversationRoutes.ADMIN_MESSAGES) {
+                    AdminMessageLogsView(navController = nav, currentUserId = admin.profileId)
+                }
                 composable(AppRoutes.ADMIN_PROFILE) {
                     AdminProfileView(onOpen = { nav.navigate(it) }, onSwitchTo = { switchedTo.add(it) })
                 }
@@ -217,12 +222,12 @@ class AdminNavigationFlowTest {
         composeRule.onNodeWithTag("adminHome").assertExists()
     }
 
-    /** Unbuilt Home rows keep the admin on Home. */
+    /** Home → Messages opens the admin message logs. */
     @Test
-    fun unbuiltRowsStayOnHome() {
+    fun messagesRowOpensMessageLogs() {
         composeRule.setContent { AdminApp() }
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
-        assertEquals(AppRoutes.ADMIN_HOME, currentRoute())
+        assertEquals(ConversationRoutes.ADMIN_MESSAGES, currentRoute())
     }
 
     /** Profile → Profile Settings: the admin can edit but has no delete button. */

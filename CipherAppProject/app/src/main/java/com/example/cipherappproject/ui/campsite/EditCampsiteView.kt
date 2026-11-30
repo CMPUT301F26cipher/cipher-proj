@@ -24,6 +24,8 @@ NA
  * Used Anthropic Claude Sonnet 5.5 to update this file to work with the new database API (commit f1ca6fb), 2026-11-19
  */
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,9 +34,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -93,7 +93,7 @@ fun EditCampsiteView(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState(), enabled = !mapTouched)
-            .padding(20.dp)
+            .padding(16.dp)
             .testTag("editCampsiteView"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -120,7 +120,7 @@ fun EditCampsiteView(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = onCancel,
                 enabled = !isSaving,
                 modifier = Modifier.weight(1f)
@@ -128,7 +128,7 @@ fun EditCampsiteView(
                 Text("Cancel")
             }
 
-            Button(
+            StarlitButton(
                 onClick = {
                     val input = try {
                         formState.toInput()

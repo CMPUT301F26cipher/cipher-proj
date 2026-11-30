@@ -17,6 +17,10 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,8 +36,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,7 +71,7 @@ fun AdminImageListView() {
     val images = ImageController.uploadedImages(profileRepository.profiles.value, campsiteRepository.campsites.value)
         .filter { filter == null || it.type == filter }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp).testTag("adminImageList")) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("adminImageList")) {
         Text(
             "Images",
             style = MaterialTheme.typography.headlineMedium,
@@ -77,7 +79,7 @@ fun AdminImageListView() {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (option in listOf(null) + ImageOwnerType.entries) {
-                FilterChip(
+                StarlitChip(
                     selected = filter == option,
                     onClick = { filter = option },
                     label = { Text(option?.let { "${it.label}s" } ?: "All") },
@@ -90,13 +92,13 @@ fun AdminImageListView() {
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize()
         ) {
             when {
-                !isLoaded -> item(span = { GridItemSpan(maxLineSpan) }) { Text("Loading images…") }
-                images.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) { Text("No uploaded images.") }
+                !isLoaded -> item(span = { GridItemSpan(maxLineSpan) }) { LoadingMessage("Loading images…") }
+                images.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) { EmptyState("No uploaded images.") }
                 else -> items(images, key = { "${it.type}_${it.ownerId}" }) { image ->
                     AdminImageCard(image, onRemove = { toRemove = image })
                 }
@@ -127,7 +129,7 @@ fun AdminImageListView() {
  */
 @Composable
 fun AdminImageCard(image: AdminImage, onRemove: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().testTag("adminImage_${image.ownerId}")) {
+    StarlitCard(modifier = Modifier.fillMaxWidth().testTag("adminImage_${image.ownerId}")) {
         Column {
             Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f)) {
                 ImageOrIcon(

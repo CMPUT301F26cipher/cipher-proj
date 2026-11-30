@@ -18,6 +18,10 @@ NA
 /*
  * Used Anthropic Claude Opus 5.5 heavily for Google Maps and location API interaction, 2026-11-29
  */
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.toArgb
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.theme.White
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -31,12 +35,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -128,6 +130,10 @@ fun CampsiteMap(
     var fittedTo by rememberSaveable { mutableStateOf("") }
     val fitKey = "${markers.map { it.point }}|$origin|$radiusKm"
 
+    val accent = MaterialTheme.colorScheme.primary
+    val markerHue = hueOf(MaterialTheme.colorScheme.secondary)
+    val selectedHue = hueOf(MaterialTheme.colorScheme.tertiary)
+
     BoxWithConstraints(modifier = modifier) {
         val widthPx = constraints.maxWidth
         val heightPx = constraints.maxHeight
@@ -177,8 +183,8 @@ fun CampsiteMap(
                         state = rememberUpdatedMarkerState(position = marker.point.toLatLng()),
                         title = marker.title,
                         icon = BitmapDescriptorFactory.defaultMarker(
-                            if (marker.point == selected) BitmapDescriptorFactory.HUE_GREEN
-                            else BitmapDescriptorFactory.HUE_RED
+                            if (marker.point == selected) selectedHue
+                            else markerHue
                         ),
                         // above the location dot
                         zIndex = if (marker.point == selected) 2f else 1f,
@@ -194,15 +200,15 @@ fun CampsiteMap(
                 Marker(
                     state = rememberUpdatedMarkerState(position = origin.toLatLng()),
                     title = "You are here",
-                    icon = remember { locationDot() },
+                    icon = remember { locationDot(accent.toArgb()) },
                     anchor = Offset(0.5f, 0.5f)
                 )
                 if (radiusKm != null) {
                     Circle(
                         center = origin.toLatLng(),
                         radius = radiusKm * 1000,
-                        fillColor = Color(0x221E88E5),
-                        strokeColor = Color(0xFF1E88E5),
+                        fillColor = accent.copy(alpha = 0.13f),
+                        strokeColor = accent,
                         strokeWidth = 4f
                     )
                 }
@@ -212,16 +218,22 @@ fun CampsiteMap(
 }
 
 /** Blue dot with a white edge. */
-private fun locationDot(): BitmapDescriptor {
+private fun locationDot(color: Int): BitmapDescriptor {
     val size = 56
     val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = android.graphics.Color.WHITE
+    paint.color = White.toArgb()
     canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-    paint.color = android.graphics.Color.rgb(30, 136, 229)
+    paint.color = color
     canvas.drawCircle(size / 2f, size / 2f, size / 2f - 8, paint)
     return BitmapDescriptorFactory.fromBitmap(bitmap)
+}
+
+private fun hueOf(color: Color): Float {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+    return hsv[0]
 }
 
 /** Points at the edges of the radius circle, so the whole circle can be kept in view. */
@@ -261,14 +273,14 @@ fun CampsiteLocationMap(point: GeoPoint, title: String, modifier: Modifier = Mod
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .testTag("campsiteLocationMap"),
             onMapClick = { expanded = true },
             scrollEnabled = false
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             DirectionsButton(point = point, label = title)
-            TextButton(
+            StarlitTextButton(
                 onClick = { expanded = true },
                 modifier = Modifier.testTag("expandMapButton")
             ) { Text("View larger map") }

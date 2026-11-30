@@ -3,8 +3,8 @@ package com.example.cipherappproject
 import com.example.cipherappproject.ui.admin.adminHomeRows
 import com.example.cipherappproject.ui.admin.adminSwitchLabel
 import com.example.cipherappproject.ui.admin.adminSwitchTargets
+import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,7 +64,7 @@ class AdminNavigationTest {
         assertEquals(AppRoutes.ADMIN_PROFILES, routes["PROFILES"])
         assertEquals(AppRoutes.ADMIN_IMAGES, routes["IMAGES"])
         assertEquals(AppRoutes.ADMIN_RATINGS, routes["RATINGS & REVIEWS"])
-        assertNull(routes["MESSAGES"])
+        assertEquals(ConversationRoutes.ADMIN_MESSAGES, routes["MESSAGES"])
     }
 
     /** An admin can switch to every view except the one they are in. */
@@ -102,7 +102,8 @@ class AdminNavigationTest {
         assertEquals(
             listOf(
                 AppRoutes.PROFILE_SETTINGS, AppRoutes.OWNER_CAMPSITES, AppRoutes.OWNER_LOTTERIES,
-                AppRoutes.OWNER_RESERVATIONS, AppRoutes.OWNER_NOTIFICATIONS, AppRoutes.POLICY
+                AppRoutes.OWNER_RESERVATIONS, AppRoutes.OWNER_NOTIFICATIONS, AppRoutes.MESSAGES,
+                AppRoutes.POLICY
             ),
             profileMenuItemsFor(UserRole.OWNER).map { it.route }
         )

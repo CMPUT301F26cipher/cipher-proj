@@ -12,8 +12,8 @@ import com.example.cipherappproject.ui.admin.AdminProfileView
 import com.example.cipherappproject.ui.admin.AdminSwitchViewButtons
 import com.example.cipherappproject.ui.admin.PolicyDeleteDialog
 import com.example.cipherappproject.ui.admin.adminHomeRows
+import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,13 +61,13 @@ class AdminViewsTest {
         }
     }
 
-    /** Rows that are not built yet do nothing. */
+    /** The Messages row opens the admin message logs. */
     @Test
-    fun homeUnbuiltRowsDoNothing() {
+    fun homeMessagesRowOpensMessageLogs() {
         val opened = mutableListOf<String>()
         composeRule.setContent { AdminHomeView(onOpen = { opened.add(it) }) }
         composeRule.onNodeWithTag("adminHome:MESSAGES").performClick()
-        composeRule.runOnIdle { assertTrue(opened.isEmpty()) }
+        composeRule.runOnIdle { assertEquals(listOf(ConversationRoutes.ADMIN_MESSAGES), opened) }
     }
 
     /** Admin Profile rows open Profile Settings and Notifications. */

@@ -17,6 +17,10 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTextField
+import com.example.cipherappproject.ui.theme.StarlitColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,11 +29,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,7 +42,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.lottery.CenteredMessage
 import com.example.cipherappproject.ui.lottery.LoadingIndicator
@@ -100,7 +100,7 @@ fun RateCampsiteView(reservationId: String, userId: String, onDone: () -> Unit) 
 
         StarPicker(selected = stars, onSelect = { stars = it; error = null })
 
-        OutlinedTextField(
+        StarlitTextField(
             value = review,
             onValueChange = { review = it; error = null },
             label = { Text("Review (optional)") },
@@ -116,7 +116,7 @@ fun RateCampsiteView(reservationId: String, userId: String, onDone: () -> Unit) 
             Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ratingError"))
         }
 
-        Button(
+        StarlitButton(
             enabled = !saving,
             onClick = {
                 saving = true
@@ -127,7 +127,7 @@ fun RateCampsiteView(reservationId: String, userId: String, onDone: () -> Unit) 
                         .onFailure { error = it.message ?: "Could not save your rating." }
                 }
             },
-            modifier = Modifier.testTag("submitRatingButton")
+            modifier = Modifier.fillMaxWidth().testTag("submitRatingButton")
         ) {
             Text(if (existing == null) "Submit" else "Update")
         }
@@ -139,7 +139,7 @@ fun RateCampsiteView(reservationId: String, userId: String, onDone: () -> Unit) 
 fun StarPicker(selected: Int, onSelect: (Int) -> Unit) {
     Row {
         for (i in RatingRules.MIN_STARS..RatingRules.MAX_STARS) {
-            TextButton(
+            StarlitTextButton(
                 onClick = { onSelect(i) },
                 modifier = Modifier
                     .testTag("star$i")
@@ -147,8 +147,8 @@ fun StarPicker(selected: Int, onSelect: (Int) -> Unit) {
             ) {
                 Text(
                     if (i <= selected) "★" else "☆",
-                    fontSize = 32.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = StarlitColors.star
                 )
             }
         }

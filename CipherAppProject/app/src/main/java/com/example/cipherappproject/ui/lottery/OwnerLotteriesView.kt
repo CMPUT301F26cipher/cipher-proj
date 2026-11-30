@@ -21,6 +21,13 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
  */
 
+import androidx.compose.ui.Alignment
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitChip
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTonalButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,14 +36,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,7 +92,7 @@ fun OwnerLotteriesView(
     ) {
         Text(text = "My Lotteries", style = MaterialTheme.typography.headlineMedium)
 
-        Button(
+        StarlitButton(
             onClick = { navController.navigate(LotteryRoutes.CREATE) },
             modifier = Modifier
                 .fillMaxWidth()
@@ -104,11 +107,11 @@ fun OwnerLotteriesView(
             statusText = controller::statusText
         )
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (allMyLotteries.isEmpty()) {
-                item { Text("You haven't created any lotteries yet.") }
+                item { EmptyState("You haven't created any lotteries yet.") }
             } else if (myLotteries.isEmpty()) {
-                item { Text("No lotteries with this status.") }
+                item { EmptyState("No lotteries with this status.") }
             }
             items(myLotteries, key = { it.lotteryId }) { lottery ->
                 val campsiteNames = lottery.campsiteIds.map { id ->
@@ -143,26 +146,33 @@ private fun LotteryRow(
     onEdit: () -> Unit,
     onNotify: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    StarlitCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = campsiteNames.joinToString(", "),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge
             )
-            Text("Registration: ${lottery.startDate} to ${lottery.endDate}")
-            Text("Winners: ${lottery.numWinners}    Status: $statusText")
-            Text("Waitlist capacity: ${capacityText(lottery.maxParticipants)}")
+            val detail = MaterialTheme.typography.bodyMedium
+            val detailColor = MaterialTheme.colorScheme.onSurfaceVariant
+            Text("Registration: ${lottery.startDate} to ${lottery.endDate}", style = detail, color = detailColor)
+            Text("Winners: ${lottery.numWinners}    Status: $statusText", style = detail, color = detailColor)
+            Text("Waitlist capacity: ${capacityText(lottery.maxParticipants)}", style = detail, color = detailColor)
 
-            if (canEdit) {
-                TextButton(
-                    onClick = onEdit,
-                    modifier = Modifier.testTag("editLottery_${lottery.lotteryId}")
-                ) { Text("Edit") }
+            Row(
+                modifier = Modifier.align(Alignment.End),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (canEdit) {
+                    StarlitTextButton(
+                        onClick = onEdit,
+                        modifier = Modifier.testTag("editLottery_${lottery.lotteryId}")
+                    ) { Text("Edit") }
+                }
+                StarlitTonalButton(
+                    onClick = onNotify,
+                    modifier = Modifier.testTag("notifyLottery_${lottery.lotteryId}")
+                ) { Text("Notify Waitlist")}
             }
-            TextButton(
-                onClick = onNotify,
-                modifier = Modifier.testTag("notifyLottery_${lottery.lotteryId}")
-            ) { Text("Notify Waitlist")}
         }
     }
 }
@@ -197,7 +207,7 @@ private fun StatusFilterChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { status ->
-            FilterChip(
+            StarlitChip(
                 selected = status == selected,
                 onClick = { onSelected(status) },
                 label = { Text(if (status == null) "All" else statusText(status)) },

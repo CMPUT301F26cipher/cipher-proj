@@ -14,6 +14,8 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.components.SegmentedTabs
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,15 +24,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -70,26 +66,14 @@ fun CampsiteListMapToggle(
     var showMap by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier) {
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp)
-        ) {
-            SegmentedButton(
-                selected = !showMap,
-                onClick = { showMap = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                modifier = Modifier.testTag("listViewButton")
-            ) { Text("List") }
-            SegmentedButton(
-                selected = showMap,
-                onClick = { showMap = true },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = { Icon(Icons.Default.Map, contentDescription = null) },
-                modifier = Modifier.testTag("mapViewButton")
-            ) { Text("Map") }
-        }
+        SegmentedTabs(
+            options = listOf(false, true),
+            selected = showMap,
+            onSelected = { showMap = it },
+            label = { if (it) "Map" else "List" },
+            modifier = Modifier.padding(horizontal = 16.dp),
+            optionModifier = { Modifier.testTag(if (it) "mapViewButton" else "listViewButton") }
+        )
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (showMap) CampsitesOnMap(campsites, onCampsiteClick, origin, radiusKm)
@@ -172,6 +156,7 @@ fun SelectedCampsiteCards(
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
+        shape = MaterialTheme.shapes.large,
         modifier = modifier
             .fillMaxWidth()
             .padding(8.dp)
@@ -181,7 +166,8 @@ fun SelectedCampsiteCards(
             modifier = Modifier
                 .heightIn(max = 190.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 5.dp)
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (campsites.size > 1) {
                 Text(
@@ -194,7 +180,8 @@ fun SelectedCampsiteCards(
                 CampsiteSummary(
                     onClick = { onCampsiteClick(campsite) },
                     campsite = campsite,
-                    distanceKm = GeoUtils.distanceToCampsite(origin, campsite)
+                    distanceKm = GeoUtils.distanceToCampsite(origin, campsite),
+                    showPlaceholder = false
                 )
             }
         }

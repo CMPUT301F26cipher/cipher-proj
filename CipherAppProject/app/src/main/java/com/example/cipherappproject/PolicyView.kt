@@ -46,12 +46,12 @@ fun PolicyView() {
         Text(text =
             "Last updated: November 29, 2026\n" +
                     "\n" +
-                    "Welcome to the Cipher campsite app. This page explains how the app works, what we expect from everyone who uses it, and how your information is handled. Please read it before joining a lottery or listing a campsite.\n" +
+                    "Welcome to the Starlit campsite app. This page explains how the app works, what we expect from everyone who uses it, and how your information is handled. Please read it before joining a lottery or listing a campsite.\n" +
                     "\n" +
                     "\n" +
                     "1. ABOUT THE APP\n" +
                     "\n" +
-                    "Cipher connects campsite owners with people who want to camp. Popular campsites are booked through a fair lottery instead of first come, first served. Owners create lotteries for their campsites, entrants join the waitlist, winners are drawn at random, and winners then choose their dates.\n" +
+                    "Starlit connects campsite owners with people who want to camp. Popular campsites are booked through a fair lottery instead of first come, first served. Owners create lotteries for their campsites, entrants join the waitlist, winners are drawn at random, and winners then choose their dates.\n" +
                     "\n" +
                     "There are three kinds of profiles:\n" +
                     "- Entrants search for campsites, join lotteries, make reservations and leave ratings.\n" +

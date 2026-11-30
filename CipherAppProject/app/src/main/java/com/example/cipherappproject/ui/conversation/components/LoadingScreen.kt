@@ -1,17 +1,16 @@
 package com.example.cipherappproject.ui.conversation.components
 
+import com.example.cipherappproject.ui.components.StarlitSpinner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 /*
 --------------------------------------------------------------------------------------
@@ -46,15 +45,13 @@ fun LoadingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        CircularProgressIndicator(
-            color = Color(0xFF416B96)
-        )
+        StarlitSpinner()
 
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
             text = message,
-            color = Color(0xFF718096),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium
         )
     }

@@ -18,6 +18,7 @@ NA
 /*
  * Used Anthropic Claude Opus 5.5 heavily for Google Maps and location API interaction, 2026-11-29
  */
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Icon
@@ -39,7 +39,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -127,7 +126,7 @@ fun LocationPicker(
         modifier = modifier
             .fillMaxWidth()
             .height(280.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.medium)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -162,7 +161,7 @@ fun LocationPicker(
         Icon(
             Icons.Default.LocationOn,
             contentDescription = "Campsite pin",
-            tint = Color.Red,
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier
                 .size(48.dp)
                 .offset(y = (-20).dp)

@@ -17,6 +17,13 @@ Future Enhancements
 NA
  */
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitDialog
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +34,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,22 +66,16 @@ fun PolicyDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    StarlitDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete $itemName?") },
+        title = "Delete $itemName?",
         text = { Text("Do you wish to delete this $itemType due to violation of app policy?") },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                modifier = Modifier.testTag("confirmPolicyDelete")
-            ) { Text("Confirm", color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.testTag("cancelPolicyDelete")
-            ) { Text("Cancel") }
-        },
+        confirmText = "Confirm",
+        onConfirm = onConfirm,
+        confirmModifier = Modifier.testTag("confirmPolicyDelete"),
+        dismissText = "Cancel",
+        dismissModifier = Modifier.testTag("cancelPolicyDelete"),
+        destructive = true,
         modifier = Modifier.testTag("policyDeleteDialog")
     )
 }
@@ -104,10 +103,14 @@ fun AdminCampsiteListView(onCampsiteClick: (String) -> Unit) {
             onCampsiteClick = { onCampsiteClick(it.campsiteId) },
             modifier = Modifier.weight(1f)
         ) {
-            LazyColumn(modifier = Modifier.fillMaxSize().testTag("adminCampsiteList")) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().testTag("adminCampsiteList"),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 when {
-                    !isLoaded -> item { Text("Loading campsites…", modifier = Modifier.padding(16.dp)) }
-                    campsites.isEmpty() -> item { Text("No campsites", modifier = Modifier.padding(16.dp)) }
+                    !isLoaded -> item { LoadingMessage("Loading campsites…") }
+                    campsites.isEmpty() -> item { EmptyState("No campsites") }
                     else -> items(campsites, key = { it.campsiteId }) { campsite ->
                         CampsiteSummary(onClick = { onCampsiteClick(campsite.campsiteId) }, campsite = campsite)
                     }
@@ -137,7 +140,7 @@ fun AdminCampsiteDetailView(campsiteId: String, onDeleted: () -> Unit) {
     }
 
     Box(modifier = Modifier.fillMaxSize().testTag("adminCampsiteDetail")) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
             }
@@ -149,6 +152,8 @@ fun AdminCampsiteDetailView(campsiteId: String, onDeleted: () -> Unit) {
             enabled = !working,
             modifier = Modifier
                 .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .background(MaterialTheme.colorScheme.errorContainer, CircleShape)
                 .testTag("adminDeleteCampsite")
         ) {
             Icon(

@@ -17,6 +17,10 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StarlitSpinner
+import com.example.cipherappproject.ui.components.StarlitTextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,12 +28,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,11 +72,11 @@ fun ProfileImageEditor(profile: Profile) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             ProfileImage(profile.imageProfilePath, size = 96.dp)
-            if (working) CircularProgressIndicator(modifier = Modifier.testTag("profileImageProgress"))
+            if (working) StarlitSpinner(modifier = Modifier.testTag("profileImageProgress"))
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = openPicker,
                 enabled = !working,
                 modifier = Modifier.testTag("changeProfileImage")
@@ -84,12 +84,13 @@ fun ProfileImageEditor(profile: Profile) {
                 Text(if (hasImage) "Change photo" else "Add photo")
             }
             if (hasImage) {
-                TextButton(
+                StarlitTextButton(
+                    destructive = true,
                     onClick = { confirmingRemove = true },
                     enabled = !working,
                     modifier = Modifier.testTag("removeProfileImage")
                 ) {
-                    Text("Remove photo", color = MaterialTheme.colorScheme.error)
+                    Text("Remove photo")
                 }
             }
         }
@@ -99,26 +100,22 @@ fun ProfileImageEditor(profile: Profile) {
     }
 
     if (confirmingRemove) {
-        AlertDialog(
+        StarlitDialog(
             onDismissRequest = { confirmingRemove = false },
-            title = { Text("Remove your photo?") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmingRemove = false
-                        working = true
-                        error = null
-                        controller.removeProfileImage(profile.profileId) { result ->
-                            working = false
-                            result.onFailure { error = it.message ?: "Could not remove your image." }
-                        }
-                    },
-                    modifier = Modifier.testTag("confirmRemoveProfileImage")
-                ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+            title = "Remove your photo?",
+            destructive = true,
+            confirmText = "Remove",
+            onConfirm = {
+                confirmingRemove = false
+                working = true
+                error = null
+                controller.removeProfileImage(profile.profileId) { result ->
+                    working = false
+                    result.onFailure { error = it.message ?: "Could not remove your image." }
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { confirmingRemove = false }) { Text("Cancel") }
-            }
+            confirmModifier = Modifier.testTag("confirmRemoveProfileImage"),
+            dismissText = "Cancel"
         )
     }
 }

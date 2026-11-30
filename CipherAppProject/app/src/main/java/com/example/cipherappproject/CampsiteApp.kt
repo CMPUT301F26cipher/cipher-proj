@@ -32,26 +32,29 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
  */
 
+import com.example.cipherappproject.ui.components.SegmentedTabs
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitBottomBar
+import com.example.cipherappproject.ui.components.StarlitSpinner
+import com.example.cipherappproject.ui.components.StarlitTopBar
+import com.example.cipherappproject.ui.components.starlitNavItemColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -86,7 +89,6 @@ import com.example.cipherappproject.ui.qrcodes.QRCodeView
 import com.example.cipherappproject.ui.registration.AccountErrorView
 import com.example.cipherappproject.ui.registration.Registration
 import com.example.cipherappproject.database.provider.RepositoryDatabase
-import androidx.compose.material3.Tab
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
@@ -182,7 +184,13 @@ fun CampsiteApp(){
 
         needsRegistration -> {
           Column {
-            registrationError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            registrationError?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.statusBarsPadding().padding(horizontal = 16.dp)
+                )
+            }
             Registration(
 
                 onEntrantRegistration = { entrantDetails ->
@@ -238,13 +246,8 @@ fun CampsiteApp(){
                     topBar = {
                         /*Allow the UI messages have their own UI*/
                         if (!isMessagingScreen) {
-                            TopAppBar(
-                                modifier = Modifier,
-                                colors = topAppBarColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    titleContentColor = MaterialTheme.colorScheme.primary,
-                                ),
-                                title = { Text(text = "Cipher App") },
+                            StarlitTopBar(
+                                title = "Starlit",
                                 navigationIcon = {
                                     if (showBackArrow) {
                                         IconButton(onClick = { navController.navigateUp() }) {
@@ -268,7 +271,7 @@ fun CampsiteApp(){
                                             modifier = Modifier.testTag("notificationsButton")
                                         ) {
                                             Icon(
-                                                Icons.Default.Notifications,
+                                                Icons.Outlined.Notifications,
                                                 contentDescription = "Notifications"
                                             )
                                         }
@@ -281,12 +284,7 @@ fun CampsiteApp(){
                     bottomBar = {
                         /*Allow the UI messages have their own UI*/
                         if (!isMessagingScreen) {
-                            NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.primary,
-                                windowInsets = NavigationBarDefaults.windowInsets
-                            )
-                            {
+                            StarlitBottomBar {
                                 tabs.forEach { destination ->
                                     NavigationBarItem(
                                         selected = currentTab == destination.route,
@@ -297,7 +295,8 @@ fun CampsiteApp(){
                                                 contentDescription = destination.contentDescription
                                             )
                                         },
-                                        label = { Text(destination.label) },
+                                        label = { Text(destination.label, maxLines = 1) },
+                                        colors = starlitNavItemColors(),
                                         modifier = Modifier.testTag(destination.route)
                                     )
                                 }
@@ -337,7 +336,7 @@ fun CampsiteApp(){
                             ConversationView(
                                 navController = navController,
                                 currentUserId = currentUserId,
-                                role = role
+                                role = activeRole
                             )
                         }
                         composable(ConversationRoutes.RESERVATION_SELECTION) {
@@ -393,6 +392,10 @@ fun CampsiteApp(){
                                     navController.popBackStack()
                                     navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS, tabRoutes)
                                     navController.popBackStack(AppRoutes.ENTRANT_RESERVATIONS, inclusive = false)
+                                },
+                                onViewLotteries = {
+                                    navController.popBackStack()
+                                    navController.navigate(AppRoutes.ENTRANT_LOTTERIES) { launchSingleTop = true }
                                 }
                             )
                         }
@@ -405,6 +408,58 @@ fun CampsiteApp(){
                         }
 
                         // Owner
+                        composable(AppRoutes.MESSAGES) {
+                            ConversationView(
+                                navController = navController,
+                                currentUserId = currentUserId,
+                                role = activeRole
+                            )
+                        }
+                        composable(ConversationRoutes.RESERVATION_SELECTION) {
+                            ReservationSelectionView(
+                                navController = navController,
+                                currentUserId = currentUserId,
+                                role = activeRole
+                            )
+                        }
+                        /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
+                        on "how can I use arguments for navegation?"*/
+                        composable(
+                            route = ConversationRoutes.CONVERSATION, // "messages/conversation/{conversationId}"
+                            arguments = listOf(
+                                navArgument("conversationId") {
+                                    type = NavType.StringType // specify that conversationId is type string
+                                }
+                            )
+                        )
+                        { entry -> // conversationId
+
+                            // get conversation id
+                            val conversationId = entry.arguments?.getString("conversationId")
+
+                            // load profile repository
+                            val databaseProfileRepository = RepositoryDatabase.profileRepository
+
+                            if (!databaseProfileRepository.isProfilesLoaded.value) {
+                                LoadingScreen()
+                            } else {
+                                // get current user profile
+                                val currentUserProfile =
+                                    databaseProfileRepository.getProfileFromListById(currentUserId)
+
+                                // display ConversationScreen
+                                if (conversationId != null) {
+                                    ConversationScreen(
+                                        currentUserId = currentUserId,
+                                        currentUserProfile = currentUserProfile,
+                                        conversationId = conversationId,
+                                        onBackClick = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                                }
+                            }
+                        }
                         composable(AppRoutes.OWNER_CAMPSITES) {
                             OwnerOverview(
                                 ownerId = currentUserId,
@@ -428,10 +483,13 @@ fun CampsiteApp(){
                                 mutableStateOf(entry.savedStateHandle.get<Boolean>("sent") == true)
                             }
                             Column {
-                                TabRow(selectedTabIndex = if (showSent) 1 else 0) {
-                                    Tab(selected = !showSent, onClick = { showSent = false }, text = {Text("Received") })
-                                    Tab(selected = showSent, onClick = { showSent = true}, text = { Text("Sent")})
-                                }
+                                SegmentedTabs(
+                                    options = listOf(false, true),
+                                    selected = showSent,
+                                    onSelected = { showSent = it },
+                                    label = { if (it) "Sent" else "Received" },
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                )
                                 if (showSent) SentNotificationView(currentUserId)
                                 else NotificationView(currentUserId)
                             }
@@ -548,11 +606,11 @@ fun CampsiteApp(){
         else -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (loadTimedOut) {
-                    Text(
+                    EmptyState(
                         "Could not load your account. Check your internet connection and the database permissions, then restart the app."
                     )
                 } else {
-                    CircularProgressIndicator()
+                    StarlitSpinner()
                 }
             }
         }

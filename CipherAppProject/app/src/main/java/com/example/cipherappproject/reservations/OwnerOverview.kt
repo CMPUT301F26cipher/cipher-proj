@@ -1,5 +1,9 @@
 package com.example.cipherappproject.reservations
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,20 +69,21 @@ fun OwnerOverview(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(top = 16.dp)
             .testTag("ownerOverview"),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = "My Campsites",
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Button(
+        StarlitButton(
             onClick = onRegisterClick,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .testTag("openRegisterCampsiteButton")
         ) {
             Text("Register a Campsite")
@@ -93,17 +97,16 @@ fun OwnerOverview(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("ownerCampsiteList")
+                    .testTag("ownerCampsiteList"),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 when {
                     !isLoaded -> item {
-                        Text("Loading campsites…", modifier = Modifier.padding(16.dp))
+                        LoadingMessage("Loading campsites…")
                     }
                     campsites.isEmpty() -> item {
-                        Text(
-                            "You have no campsites yet. Press Register a Campsite to add one.",
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        EmptyState("You have no campsites yet. Press Register a Campsite to add one.")
                     }
                     else -> items(campsites) { campsite ->
                         CampsiteSummary(

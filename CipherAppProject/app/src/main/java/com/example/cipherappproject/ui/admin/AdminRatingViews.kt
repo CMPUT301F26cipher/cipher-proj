@@ -17,6 +17,11 @@ Future Enhancements
 NA
  */
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.theme.StarlitColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +32,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,9 +96,10 @@ fun AdminRatingListView() {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .testTag("adminRatingList"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Text("Ratings & Reviews", style = MaterialTheme.typography.headlineMedium) }
         error?.let {
@@ -103,8 +108,8 @@ fun AdminRatingListView() {
             }
         }
         when {
-            !ratingRepository.isRatingsLoaded.value -> item { Text("Loading ratings…") }
-            entries.isEmpty() -> item { Text("No ratings") }
+            !ratingRepository.isRatingsLoaded.value -> item { LoadingMessage("Loading ratings…") }
+            entries.isEmpty() -> item { EmptyState("No ratings") }
             else -> items(entries, key = { it.rating.ratingId }) { entry ->
                 AdminRatingCard(entry = entry, onDelete = { toRemove = entry })
             }
@@ -137,11 +142,11 @@ fun AdminRatingCard(entry: AdminRatingEntry, onDelete: () -> Unit) {
     val rating = entry.rating
     val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(rating.createdAt.toDate())
 
-    Card(modifier = Modifier.fillMaxWidth().testTag("adminRating_${rating.ratingId}")) {
+    StarlitCard(modifier = Modifier.fillMaxWidth().testTag("adminRating_${rating.ratingId}")) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 48.dp)) {
                 Text(entry.campsiteName, style = MaterialTheme.typography.titleMedium)
-                Text(RatingRules.stars(rating.rating), color = MaterialTheme.colorScheme.primary)
+                Text(RatingRules.stars(rating.rating), color = StarlitColors.star)
                 Text(
                     rating.review.ifBlank { "No written review" },
                     style = MaterialTheme.typography.bodyMedium

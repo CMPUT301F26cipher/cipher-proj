@@ -1,5 +1,10 @@
 package com.example.cipherappproject
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,10 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.image.ProfileImageEditor
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,29 +90,29 @@ fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(top = 24.dp)
         )
-        OutlinedTextField(
+        StarlitTextField(
             value = name,
             onValueChange = { name = it; editError = null },
             label = { Text("Name") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag("editProfileName")
         )
-        OutlinedTextField(
+        StarlitTextField(
             value = email,
             onValueChange = { email = it; editError = null },
             label = { Text("Email") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("editProfileEmail")
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("editProfileEmail")
         )
-        OutlinedTextField(
+        StarlitTextField(
             value = phone,
             onValueChange = { phone = it; editError = null },
             label = { Text("Phone number") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("editProfilePhone")
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("editProfilePhone")
         )
         editError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Button(
+        StarlitButton(
             onClick = {
                 editError = validateProfileEdits(name, email, phone)
                 if (editError == null) {
@@ -126,28 +127,30 @@ fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
                 }
             },
             enabled = changed && !saving,
-            modifier = Modifier.padding(top = 8.dp).testTag("saveProfileButton")
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("saveProfileButton")
         ) {
             Text("Save changes")
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Notifications", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        StarlitCard(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Notifications", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
 
-            Switch(
-                checked = profile.notificationsEnabled,
-                onCheckedChange = {enabled ->
-                    profileRepository.updateProfile(profile.copy(notificationsEnabled = enabled)) { result ->
-                        result.onFailure {
-                            Toast.makeText(context, "Could not save setting", Toast.LENGTH_SHORT).show()
+                Switch(
+                    checked = profile.notificationsEnabled,
+                    onCheckedChange = {enabled ->
+                        profileRepository.updateProfile(profile.copy(notificationsEnabled = enabled)) { result ->
+                            result.onFailure {
+                                Toast.makeText(context, "Could not save setting", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                },
-                modifier = Modifier.testTag("notificationsSwitch")
-            )
+                    },
+                    modifier = Modifier.testTag("notificationsSwitch")
+                )
+            }
         }
 
         // Delete own profile (entrants and owners only)
@@ -157,32 +160,32 @@ fun ProfileSettingsView(currentUserId: String, canDelete: Boolean = true) {
             val deletionController = remember { AdminDeletionController() }
 
             deleteError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            TextButton(
+            StarlitTextButton(
+                destructive = true,
                 onClick = { confirmingDelete = true },
-                modifier = Modifier.padding(top = 24.dp).testTag("deleteOwnProfileButton")
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .testTag("deleteOwnProfileButton")
             ) {
-                Text("Delete profile", color = MaterialTheme.colorScheme.error)
+                Text("Delete profile")
             }
 
             if (confirmingDelete) {
-                AlertDialog(
+                StarlitDialog(
                     onDismissRequest = { confirmingDelete = false },
-                    title = { Text("Delete your profile?") },
+                    title = "Delete your profile?",
                     text = { Text("This cancels your upcoming reservations and lottery spots and can't be undone.") },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                confirmingDelete = false
-                                deletionController.deleteProfile(profile) { result ->
-                                    result.onFailure { deleteError = it.message ?: "Could not delete your profile." }
-                                }
-                            },
-                            modifier = Modifier.testTag("confirmDeleteOwnProfile")
-                        ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    destructive = true,
+                    confirmText = "Delete",
+                    onConfirm = {
+                        confirmingDelete = false
+                        deletionController.deleteProfile(profile) { result ->
+                            result.onFailure { deleteError = it.message ?: "Could not delete your profile." }
+                        }
                     },
-                    dismissButton = {
-                        TextButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
-                    }
+                    confirmModifier = Modifier.testTag("confirmDeleteOwnProfile"),
+                    dismissText = "Cancel"
                 )
             }
         }
