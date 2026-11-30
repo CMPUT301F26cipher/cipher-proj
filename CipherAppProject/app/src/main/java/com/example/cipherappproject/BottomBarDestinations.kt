@@ -18,12 +18,12 @@ NA
  */
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -48,13 +48,13 @@ enum class BottomBarDestinations(
     SEARCH(
         AppRoutes.SEARCH,
         "Search",
-        icon = Icons.Default.Search,
+        icon = Icons.Outlined.Search,
         "Search for a campsite"
     ),
     PROFILE(
         AppRoutes.PROFILE,
         "Profile",
-        icon = Icons.Default.Person,
+        icon = Icons.Outlined.Person,
         "View profile"
     ),
 
@@ -62,13 +62,13 @@ enum class BottomBarDestinations(
     ENTRANT_RESERVATIONS(
         AppRoutes.ENTRANT_RESERVATIONS,
         "Reservations",
-        icon = Icons.Default.DateRange,
+        icon = Icons.Outlined.DateRange,
         "View my reservations"
     ),
     MESSAGES(
         AppRoutes.MESSAGES,
         "Messages",
-        icon = Icons.Default.Email,
+        icon = Icons.Outlined.Email,
         "View messages"
     ),
 
@@ -76,19 +76,19 @@ enum class BottomBarDestinations(
     OWNER_CAMPSITES(
         AppRoutes.OWNER_CAMPSITES,
         "Campsites",
-        icon = Icons.Default.Home,
+        icon = Icons.Outlined.Home,
         "View my campsites"
     ),
     OWNER_LOTTERIES(
         AppRoutes.OWNER_LOTTERIES,
         "Lotteries",
-        icon = Icons.Default.Star,
+        icon = Icons.Outlined.Star,
         "View my lotteries"
     ),
     OWNER_RESERVATIONS(
         AppRoutes.OWNER_RESERVATIONS,
         "Reservations",
-        icon = Icons.Default.DateRange,
+        icon = Icons.Outlined.DateRange,
         "View reservations for my campsites"
     ),
 
@@ -96,13 +96,13 @@ enum class BottomBarDestinations(
     ADMIN_HOME(
         AppRoutes.ADMIN_HOME,
         "Home",
-        icon = Icons.Default.Home,
+        icon = Icons.Outlined.Home,
         "View admin home"
     ),
     ADMIN_PROFILE(
         AppRoutes.ADMIN_PROFILE,
         "Profile",
-        icon = Icons.Default.Person,
+        icon = Icons.Outlined.Person,
         "View admin profile"
     );
 

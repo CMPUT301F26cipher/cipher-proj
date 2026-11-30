@@ -17,6 +17,22 @@ Future Enhancements
 NA
  */
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.outlined.Cabin
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
+import com.example.cipherappproject.ui.components.MenuRow
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitTextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,13 +43,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,11 +125,16 @@ fun ProfileMenuView(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .testTag("profileMenu")
+            .padding(16.dp)
+            .testTag("profileMenu"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Header: picture, name, role
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium)
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ProfileImage(imagePath, size = 72.dp)
@@ -125,28 +142,29 @@ fun ProfileMenuView(
             Column {
                 Text(
                     text = userName.ifBlank { "User Name" },
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("profileMenuName")
                 )
                 Text(
                     text = if (role == UserRole.ENTRANT) "Entrant" else "Campsite Owner",
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
-        HorizontalDivider()
 
-        for (item in profileMenuItemsFor(role)) {
-            ListItem(
-                headlineContent = { Text(item.label) },
-                trailingContent = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                },
-                modifier = Modifier
-                    .clickable { onOpen(item.route) }
-                    .testTag("profileMenu:${item.route}")
-            )
-            HorizontalDivider()
+        StarlitCard(modifier = Modifier.fillMaxWidth()) {
+            profileMenuItemsFor(role).forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider()
+                MenuRow(
+                    label = item.label,
+                    icon = menuIcon(item.route),
+                    modifier = Modifier
+                        .clickable { onOpen(item.route) }
+                        .testTag("profileMenu:${item.route}")
+                )
+            }
         }
 
         // Admin only: switch back to admin or to the other view
@@ -155,14 +173,26 @@ fun ProfileMenuView(
         // Opens Profile Settings, where the profile can be deleted after confirming.
         // Hidden for admins (they get onSwitchView), who can't delete their profile.
         if (onSwitchView == null) {
-        TextButton(
+        StarlitTextButton(
+            destructive = true,
             onClick = { onOpen(AppRoutes.PROFILE_SETTINGS) },
             modifier = Modifier
-                .padding(8.dp)
+                .align(Alignment.CenterHorizontally)
                 .testTag("deleteProfileButton")
         ) {
-            Text("Delete Profile", color = MaterialTheme.colorScheme.error)
+            Text("Delete Profile")
         }
         }
     }
+}
+
+private fun menuIcon(route: String): ImageVector = when (route) {
+    AppRoutes.PROFILE_SETTINGS -> Icons.Outlined.Person
+    AppRoutes.SEARCH, AppRoutes.OWNER_CAMPSITES -> Icons.Outlined.Cabin
+    AppRoutes.ENTRANT_RESERVATIONS, AppRoutes.OWNER_RESERVATIONS -> Icons.Outlined.CalendarToday
+    AppRoutes.ENTRANT_LOTTERIES, AppRoutes.OWNER_LOTTERIES -> Icons.Outlined.StarOutline
+    AppRoutes.ENTRANT_NOTIFICATIONS, AppRoutes.OWNER_NOTIFICATIONS -> Icons.Outlined.Notifications
+    AppRoutes.SCAN_QR -> Icons.Outlined.QrCodeScanner
+    AppRoutes.MESSAGES -> Icons.Outlined.Email
+    else -> Icons.Outlined.Description
 }

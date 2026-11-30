@@ -1,4 +1,5 @@
 package com.example.cipherappproject.ui.conversation.preview
+import com.example.cipherappproject.ui.components.StarlitButton
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -9,8 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -248,7 +247,7 @@ fun ImageUploadTestScreen() {
         val imageUri =
             "android.resource://${context.packageName}/${R.drawable.default_profile_icon}".toUri()
 
-        Button(
+        StarlitButton(
             onClick = {
                 RepositoryDatabase.imageRepository.uploadImage(imageUri) { result ->
 

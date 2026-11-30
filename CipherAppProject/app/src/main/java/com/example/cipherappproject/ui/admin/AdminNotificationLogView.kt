@@ -17,6 +17,10 @@ Future Enhancements
 NA
  */
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,17 +79,18 @@ fun AdminNotificationLogView() {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .testTag("adminNotificationLog"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Text("Notification Log", style = MaterialTheme.typography.headlineMedium) }
         when {
-            !isLoaded -> item { Text("Loading notifications…") }
-            entries.isEmpty() -> item { Text("No notifications have been sent.") }
+            !isLoaded -> item { LoadingMessage("Loading notifications…") }
+            entries.isEmpty() -> item { EmptyState("No notifications have been sent.") }
             else -> items(entries, key = { it.notification.notificationId }) { entry ->
                 val n = entry.notification
-                Card(modifier = Modifier.fillMaxWidth().testTag("notificationLog_${n.notificationId}")) {
+                StarlitCard(modifier = Modifier.fillMaxWidth().testTag("notificationLog_${n.notificationId}")) {
                     Column(Modifier.padding(12.dp)) {
                         Text(n.title, style = MaterialTheme.typography.titleMedium)
                         Text(n.message, style = MaterialTheme.typography.bodyMedium)

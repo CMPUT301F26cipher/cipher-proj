@@ -16,11 +16,12 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.TentArt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,13 +42,14 @@ fun LotteryLoseView(onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        TentArt()
         Text(text = "Not this time", style = MaterialTheme.typography.headlineMedium)
         Text(
             text = "You were not selected in this lottery. If a winner declines, " +
                     "you might still be offered a spot. You can also join other lotteries.",
             textAlign = TextAlign.Center
         )
-        Button(onClick = onBack) {
+        StarlitButton(onClick = onBack) {
             Text("Back")
         }
     }

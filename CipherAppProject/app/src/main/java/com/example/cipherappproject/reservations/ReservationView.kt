@@ -1,5 +1,18 @@
 package com.example.cipherappproject.reservations
 
+import com.example.cipherappproject.ui.components.SegmentedTabs
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTonalButton
+import com.example.cipherappproject.ui.theme.StarlitShapes
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -17,12 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Directions
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import com.example.cipherappproject.database.models.Reservation
@@ -133,9 +139,9 @@ fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservatio
 
         // owners can see how full their campsites are, day by day
         if (isOwner && controller.currentStatus == Status.ACTIVE) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = { showCalendar = true },
-                modifier = Modifier.padding(horizontal = 8.dp).testTag("viewBookedCalendar")
+                modifier = Modifier.padding(horizontal = 16.dp).testTag("viewBookedCalendar")
             ) { Text("View booked dates") }
         }
 
@@ -149,7 +155,7 @@ fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservatio
                         campsiteRepo.getCampsiteFromListById(it)?.campsiteName ?: "Unknown campsite"
                     }
                 },
-                modifier = Modifier.padding(horizontal = 8.dp)
+                modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp)
             )
         }
 
@@ -165,26 +171,13 @@ fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservatio
  */
 @Composable
 fun ReservationStatusSelector(selectedStatus: Status, onStatusSelected: (Status) -> Unit) {
-    Row (
-        //ensure row is wider than contents so taht it can be centered
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center
-    ){
-        for (status in Status.entries) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = { onStatusSelected(status) },
-                colors = if (status == selectedStatus) {
-                    ButtonDefaults.buttonColors()
-                } else {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inversePrimary)
-                }
-
-                ) {
-                Text(status.toString())
-            }
-        }
-    }
+    SegmentedTabs(
+        options = Status.entries.toList(),
+        selected = selectedStatus,
+        onSelected = onStatusSelected,
+        label = { it.toString() },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+    )
 }
 
 
@@ -287,7 +280,8 @@ fun DisplayListContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (shown.isNotEmpty()) {
@@ -331,10 +325,9 @@ fun DisplayListContent(
                         { openDirections(context, point, campsite.campsiteName) }
                     } else null
                 )
-                HorizontalDivider()
             }
         } else {
-            item { Text("No reservations") }
+            item { EmptyState("No reservations") }
         }
         if (isCancelledTab && pageCount > 1) {
             item {
@@ -343,13 +336,13 @@ fun DisplayListContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(8.dp)
                 ) {
-                    TextButton(
+                    StarlitTextButton(
                         onClick = { page = safePage - 1 },
                         enabled = safePage > 0,
                         modifier = Modifier.testTag("prevPage")
                     ) { Text("Previous") }
                     Text("Page ${safePage + 1} of $pageCount", modifier = Modifier.testTag("pageLabel"))
-                    TextButton(
+                    StarlitTextButton(
                         onClick = { page = safePage + 1 },
                         enabled = safePage < pageCount - 1,
                         modifier = Modifier.testTag("nextPage")
@@ -370,14 +363,16 @@ private fun campsiteRepoName(reservation: Reservation): String =
  */
 @Composable
 fun ConfirmDialog(title: String, text: String, confirmTag: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    StarlitDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = title,
         text = { Text(text) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag(confirmTag)) { Text("Confirm") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.testTag("dismissDialog")) { Text("Back") } }
+        destructive = true,
+        confirmText = "Confirm",
+        onConfirm = onConfirm,
+        confirmModifier = Modifier.testTag(confirmTag),
+        dismissText = "Back",
+        dismissModifier = Modifier.testTag("dismissDialog")
     )
 }
 
@@ -391,20 +386,22 @@ fun ReservationDetail(
     onReject: () -> Unit,
     onBack: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("reservationDetail"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text("Reservation details", style = MaterialTheme.typography.headlineSmall)
-        Text("Campsite: ${helpers.formattedCampsiteName()}")
-        Text("Entrant: ${helpers.formattedUserName()}")
-        Text("Dates: ${helpers.formattedBookingPeriod()}")
-        Text("Price per night: $" + String.format(java.util.Locale.US, "%.2f", reservation.pricePerNight))
-        Text("Total: $" + String.format(java.util.Locale.US, "%.2f", reservation.totalPrice))
-        Text("Reservation ID: ${reservation.reservationId}")
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("detailBack")) { Text("Back") }
-            Button(onClick = onReject, modifier = Modifier.testTag("rejectReservation")) { Text("Reject reservation") }
+    StarlitCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("reservationDetail"),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Reservation details", style = MaterialTheme.typography.headlineSmall)
+            Text("Campsite: ${helpers.formattedCampsiteName()}")
+            Text("Entrant: ${helpers.formattedUserName()}")
+            Text("Dates: ${helpers.formattedBookingPeriod()}")
+            Text("Price per night: $" + String.format(java.util.Locale.US, "%.2f", reservation.pricePerNight))
+            Text("Total: $" + String.format(java.util.Locale.US, "%.2f", reservation.totalPrice))
+            Text("Reservation ID: ${reservation.reservationId}")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StarlitTextButton(onClick = onBack, modifier = Modifier.testTag("detailBack")) { Text("Back") }
+                StarlitButton(destructive = true, onClick = onReject, modifier = Modifier.testTag("rejectReservation")) { Text("Reject reservation") }
+            }
         }
     }
 }
@@ -436,41 +433,66 @@ fun ReservationRow(
     onRateClick: () -> Unit = {},
     onDirectionsClick: (() -> Unit)? = null) {
 
-    Row(
-        modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable { onClick() } else it },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        CampsiteThumbnail(imagePath)
+    StarlitCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .let { if (onClick != null) it.clickable { onClick() } else it }
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CampsiteThumbnail(imagePath, size = 72.dp)
 
-        Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
-            // Display {campsite name},{username | booking period}
-            Text(campsiteName)
-            Row {
-                Text(userName)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(bookingPeriod)
+                Column(modifier = Modifier.weight(1f)) {
+                    // Display {campsite name},{username | booking period}
+                    Text(campsiteName, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        userName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(bookingPeriod, style = MaterialTheme.typography.titleSmall)
+                }
             }
-        }
 
-        Spacer(modifier = Modifier.width(8.dp))
+            if (rateLabel != null || onDirectionsClick != null || showButton) {
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (rateLabel != null) {
+                        StarlitTonalButton(onClick = onRateClick, modifier = Modifier.testTag("rateButton")) {
+                            Text(rateLabel)
+                        }
+                    }
 
-        if (rateLabel != null) {
-            Button(onClick = onRateClick, modifier = Modifier.testTag("rateButton")) {
-                Text(rateLabel)
+                    if (onDirectionsClick != null) {
+                        FilledTonalIconButton(
+                            onClick = onDirectionsClick,
+                            shape = StarlitShapes.button,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ),
+                            modifier = Modifier.size(48.dp).testTag("reservationDirections")
+                        ) {
+                            Icon(Icons.Default.Directions, contentDescription = "Get directions")
+                        }
+                    }
+
+                    if (showButton) StarlitOutlinedButton(
+                        destructive = true,
+                        onClick = { onCancelClick() },
+                        modifier = Modifier.testTag("removeReservation")
+                    ) {
+                        Text(buttonLabel)
+                    }
+                }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-
-        if (onDirectionsClick != null) {
-            IconButton(onClick = onDirectionsClick, modifier = Modifier.testTag("reservationDirections")) {
-                Icon(Icons.Default.Directions, contentDescription = "Get directions")
-            }
-        }
-
-        if (showButton) Button(onClick = { onCancelClick() }, modifier = Modifier.testTag("removeReservation")) {
-            Text(buttonLabel)
         }
     }
 }

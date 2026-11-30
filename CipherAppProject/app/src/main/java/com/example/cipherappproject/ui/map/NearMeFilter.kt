@@ -14,6 +14,7 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.components.StarlitChip
 import android.Manifest
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,7 +109,7 @@ fun NearMeFilter(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilterChip(
+            StarlitChip(
                 selected = isOn,
                 enabled = !isLocating,
                 onClick = {
@@ -124,7 +124,7 @@ fun NearMeFilter(
                 modifier = Modifier.testTag("nearMeChip")
             )
             if (isOn) {
-                FilterChip(
+                StarlitChip(
                     selected = nearestFirst,
                     onClick = { onNearestFirstChange(!nearestFirst) },
                     label = { Text("Nearest first") },
@@ -144,7 +144,7 @@ fun NearMeFilter(
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 RADIUS_OPTIONS_KM.forEach { km ->
-                    FilterChip(
+                    StarlitChip(
                         selected = searchFilter.radiusKm == km.toDouble(),
                         onClick = { onFilterChange(searchFilter.copy(radiusKm = km.toDouble())) },
                         label = { Text("$km km") },

@@ -21,6 +21,13 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
  */
 
+import androidx.compose.ui.Alignment
+import com.example.cipherappproject.ui.components.BadgeTone
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StatusBadge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,11 +35,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,9 +86,9 @@ fun EntrantLotteriesView(
 
         if (message.isNotEmpty()) Text(message, modifier = Modifier.testTag("leaveMessage"))
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (myEntries.isEmpty()) {
-                item { Text("You haven't joined any lotteries yet.") }
+                item { EmptyState("You haven't joined any lotteries yet.") }
             }
             items(myEntries) { entry ->
                 val lottery = lotteryRepository.getLotteryFromListById(entry.lotteryId)
@@ -107,26 +109,22 @@ fun EntrantLotteriesView(
     }
 
     entryToRemove?.let { entry ->
-        AlertDialog(
+        StarlitDialog(
             modifier = Modifier.testTag("leaveDialog"),
             onDismissRequest = { entryToRemove = null },
-            title = { Text("Leave waiting list?") },
+            title = "Leave waiting list?",
             text = { Text("You will be removed from this lottery's waiting list.") },
-            confirmButton = {
-                Button(
-                    modifier = Modifier.testTag("confirmLeave"),
-                    onClick = {
-                        entryToRemove = null
-                        waitlistController.leaveWaitlist(entry) { ok ->
-                            message = if (ok) "You left the waiting list."
-                            else "Couldn't leave the waiting list."
-                        }
-                    }
-                ) { Text("Confirm") }
+            destructive = true,
+            confirmText = "Confirm",
+            confirmModifier = Modifier.testTag("confirmLeave"),
+            onConfirm = {
+                entryToRemove = null
+                waitlistController.leaveWaitlist(entry) { ok ->
+                    message = if (ok) "You left the waiting list."
+                    else "Couldn't leave the waiting list."
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { entryToRemove = null }) { Text("Cancel") }
-            }
+            dismissText = "Cancel"
         )
     }
 }
@@ -140,21 +138,26 @@ private fun EntryRow(
     onClick: () -> Unit,
     onRemoveClick: () -> Unit
 ) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    StarlitCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = if (campsiteNames.isEmpty()) "Lottery" else campsiteNames.joinToString(", "),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge
             )
             if (dates.isNotEmpty()) {
-                Text("Registration: $dates")
+                Text(
+                    "Registration: $dates",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Text("Status: ${entryStatusText(entry.status)}")
+            StatusBadge("Status: ${entryStatusText(entry.status)}", entryStatusTone(entry.status))
             // Leaving is only possible on the initial waiting list, before the draw
             if (entry.status == LotteryEntryStatus.REGISTERED.name) {
-                OutlinedButton(
+                StarlitOutlinedButton(
+                    destructive = true,
                     onClick = onRemoveClick,
-                    modifier = Modifier.testTag("removeEntry_${entry.lotteryEntryId}")
+                    modifier = Modifier.align(Alignment.End).testTag("removeEntry_${entry.lotteryEntryId}")
                 ) { Text("Remove") }
             }
         }
@@ -171,5 +174,14 @@ private fun entryStatusText(status: String): String {
         LotteryEntryStatus.DECLINED.name -> "Declined"
         LotteryEntryStatus.WITHDRAWN.name -> "Left the waiting list"
         else -> status
+    }
+}
+
+private fun entryStatusTone(status: String): BadgeTone {
+    return when (status) {
+        LotteryEntryStatus.WINNER.name, LotteryEntryStatus.ACCEPTED.name -> BadgeTone.SUCCESS
+        LotteryEntryStatus.REGISTERED.name -> BadgeTone.PENDING
+        LotteryEntryStatus.DECLINED.name, LotteryEntryStatus.NOT_SELECTED.name -> BadgeTone.ERROR
+        else -> BadgeTone.NEUTRAL
     }
 }

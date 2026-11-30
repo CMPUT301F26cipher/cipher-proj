@@ -20,30 +20,41 @@ Future Enhancements
 Messages admin screen
  */
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.cipherappproject.ui.components.SegmentedTabs
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.Cabin
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.StarOutline
+import com.example.cipherappproject.ui.components.IconTile
+import com.example.cipherappproject.ui.components.MenuRow
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -78,13 +89,12 @@ fun adminSwitchLabel(role: UserRole): String {
  */
 @Composable
 fun AdminSwitchViewButtons(currentRole: UserRole, onSwitchTo: (UserRole) -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (target in adminSwitchTargets(currentRole)) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = { onSwitchTo(target) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
                     .testTag("switchView:${target.name}")
             ) {
                 Text(adminSwitchLabel(target))
@@ -119,25 +129,46 @@ fun AdminHomeView(onOpen: (String) -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
             .testTag("adminHome"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        for (row in adminHomeRows) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    // rows without a route are buttons that do nothing yet (TODO)
-                    .clickable { row.route?.let(onOpen) }
-                    .testTag("adminHome:${row.label}")
+        for (pair in adminHomeRows.chunked(2)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(row.label, style = MaterialTheme.typography.titleLarge)
+                for (row in pair) {
+                    StarlitCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            // rows without a route are buttons that do nothing yet (TODO)
+                            .clickable { row.route?.let(onOpen) }
+                            .testTag("adminHome:${row.label}")
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp).heightIn(min = 116.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp)
+                        ) {
+                            IconTile(adminHomeIcon(row.route), size = 52.dp)
+                            Text(row.label, style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+private fun adminHomeIcon(route: String?): ImageVector = when (route) {
+    AppRoutes.ADMIN_CAMPSITES -> Icons.Outlined.Cabin
+    AppRoutes.ADMIN_IMAGES -> Icons.Outlined.Image
+    ConversationRoutes.ADMIN_MESSAGES -> Icons.Outlined.Email
+    AppRoutes.ADMIN_NOTIFICATION_LOG -> Icons.Outlined.Notifications
+    AppRoutes.ADMIN_PROFILES -> Icons.Outlined.Person
+    else -> Icons.Outlined.StarOutline
 }
 
 /**
@@ -151,28 +182,27 @@ fun AdminProfileView(onOpen: (String) -> Unit, onSwitchTo: (UserRole) -> Unit = 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .testTag("adminProfile")
+            .padding(16.dp)
+            .testTag("adminProfile"),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ListItem(
-            headlineContent = { Text("Profile Settings") },
-            trailingContent = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
-            modifier = Modifier
-                .clickable { onOpen(AppRoutes.ADMIN_PROFILE_SETTINGS) }
-                .testTag("adminProfile:${AppRoutes.ADMIN_PROFILE_SETTINGS}")
-        )
-        HorizontalDivider()
-        ListItem(
-            headlineContent = { Text("Notifications") },
-            trailingContent = {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-            },
-            modifier = Modifier
-                .clickable { onOpen(AppRoutes.ADMIN_NOTIFICATIONS) }
-                .testTag("adminProfile:${AppRoutes.ADMIN_NOTIFICATIONS}")
-        )
-        HorizontalDivider()
+        StarlitCard(modifier = Modifier.fillMaxWidth()) {
+            MenuRow(
+                label = "Profile Settings",
+                icon = Icons.Outlined.Person,
+                modifier = Modifier
+                    .clickable { onOpen(AppRoutes.ADMIN_PROFILE_SETTINGS) }
+                    .testTag("adminProfile:${AppRoutes.ADMIN_PROFILE_SETTINGS}")
+            )
+            HorizontalDivider()
+            MenuRow(
+                label = "Notifications",
+                icon = Icons.Outlined.Notifications,
+                modifier = Modifier
+                    .clickable { onOpen(AppRoutes.ADMIN_NOTIFICATIONS) }
+                    .testTag("adminProfile:${AppRoutes.ADMIN_NOTIFICATIONS}")
+            )
+        }
         AdminSwitchViewButtons(currentRole = UserRole.ADMIN, onSwitchTo = onSwitchTo)
     }
 }
@@ -192,16 +222,14 @@ fun AdminNotificationsView(currentUserId: String) {
             .fillMaxSize()
             .testTag("adminNotifications")
     ) {
-        PrimaryTabRow(selectedTabIndex = selectedTab) {
-            tabs.forEachIndexed { index, label ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    text = { Text(label) },
-                    modifier = Modifier.testTag("adminNotificationsTab:$label")
-                )
-            }
-        }
+        SegmentedTabs(
+            options = tabs.indices.toList(),
+            selected = selectedTab,
+            onSelected = { selectedTab = it },
+            label = { tabs[it] },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            optionModifier = { Modifier.testTag("adminNotificationsTab:${tabs[it]}") }
+        )
         when (selectedTab) {
             0 -> NotificationView(currentUserId)
             else -> SentNotificationView(currentUserId)

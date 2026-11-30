@@ -21,6 +21,7 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -114,11 +114,11 @@ fun CampsiteQRSection(
         )
         QRCodeGenerator(campsiteId)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = { saveLauncher.launch(fileName) },
                 modifier = Modifier.testTag("saveQRButton")
             ) { Text("Save") }
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = {
                     try {
                         val share = QRCodeExport.shareIntent(context, campsiteId, campsiteName)

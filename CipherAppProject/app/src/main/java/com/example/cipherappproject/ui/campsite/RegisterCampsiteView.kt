@@ -19,6 +19,8 @@ Future Enhancements
 qrCodeImagePath is saved empty, the QR code is made from the campsite id when shown.
  */
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,9 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,7 +73,7 @@ fun RegisterCampsiteView(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState(), enabled = !mapTouched)
-            .padding(20.dp)
+            .padding(16.dp)
             .testTag("registerCampsiteView"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -101,7 +101,7 @@ fun RegisterCampsiteView(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = onCancel,
                 enabled = !isSaving,
                 modifier = Modifier.weight(1f)
@@ -109,7 +109,7 @@ fun RegisterCampsiteView(
                 Text("Cancel")
             }
 
-            Button(
+            StarlitButton(
                 onClick = {
                     var bookingPeriod: BookingPeriod? = null
                     // campsite details are checked first, then the booking period

@@ -15,11 +15,11 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import com.example.cipherappproject.database.enums.LotteryStatus
 import androidx.compose.foundation.layout.padding
@@ -88,7 +88,7 @@ fun OwnerCampsiteView(
             Text("No active lotteries for this campsite.", modifier = Modifier.testTag("noActiveLotteries"))
         }
         activeLotteries.forEach { lottery ->
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = { onLotteryClick(lottery.lotteryId) },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("activeLottery_${lottery.lotteryId}")
             ) {

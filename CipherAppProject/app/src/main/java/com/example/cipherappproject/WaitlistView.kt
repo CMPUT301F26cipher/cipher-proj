@@ -1,5 +1,11 @@
 package com.example.cipherappproject.waitlist
 
+import com.example.cipherappproject.ui.components.BadgeTone
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitSpinner
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StatusBadge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +16,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,11 +65,11 @@ fun WaitlistView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .padding(16.dp)
             .testTag("waitlistView")
     ) {
 
-        TextButton(onClick = onBackClick) {
+        StarlitTextButton(onClick = onBackClick) {
             Text("Back")
         }
 
@@ -92,12 +95,12 @@ fun WaitlistView(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    StarlitSpinner()
                 }
             }
 
             waitlist.isEmpty() -> {
-                Text("No entrants have joined this lottery yet.")
+                EmptyState("No entrants have joined this lottery yet.")
             }
 
             else -> {
@@ -119,7 +122,7 @@ fun WaitlistView(
                         key = { it.lotteryEntryId }
                     ) { entry ->
 
-                        Card(
+                        StarlitCard(
                             modifier = Modifier.fillMaxWidth()
                         ) {
 
@@ -136,8 +139,9 @@ fun WaitlistView(
                                     modifier = Modifier.height(4.dp)
                                 )
 
-                                Text(
-                                    text = "Status: ${controller.statusLabel(entry)}"
+                                StatusBadge(
+                                    "Status: ${controller.statusLabel(entry)}",
+                                    BadgeTone.NEUTRAL
                                 )
                             }
                         }

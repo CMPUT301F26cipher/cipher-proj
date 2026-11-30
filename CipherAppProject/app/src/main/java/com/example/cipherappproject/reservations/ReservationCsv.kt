@@ -1,6 +1,6 @@
 package com.example.cipherappproject.reservations
 
-import androidx.compose.material3.OutlinedButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.example.cipherappproject.database.models.Reservation
@@ -86,7 +86,7 @@ object ReservationCsv {
                 Toast.makeText(context, "Could not save file", Toast.LENGTH_SHORT).show()
             }
         }
-        OutlinedButton(
+        StarlitTextButton(
             onClick = {launcher.launch(fileName)},
             modifier = modifier.testTag("downloadCsv")
         ) { Text("CSV")}
