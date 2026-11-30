@@ -11,7 +11,8 @@ Madison, Shira, Justin, Neth, Hye-Sung, Sofia, Bailey
     * [draft](https://github.com/CMPUT301F26cipher/cipher-proj/blob/main/collaboration/CMPUT301F26cipher-Product-Backlog-Draft.pdf)
 * Database Design
 * User Interface Mockups and Storyboard Sequences
-    * [[Final-UML]]
+    * [[Final-Figma]]
+    * [[Final-UML]] 
     * [Midpoint](User-Interface-Mockups-and-Storyboard-Sequences)
 
 * [CRC Cards](CRC-Cards)

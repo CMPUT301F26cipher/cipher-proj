@@ -51,7 +51,11 @@ emit_files() {
     name=$(basename "$f")
     case "$(echo "$name" | tr 'A-Z' 'a-z')" in
       style.puml) ;;
-      *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp) echo; echo "![$name]($REPO/raw/$BRANCH/$path)" ;;
+      *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp)
+        echo
+        echo "### ${name%.*}"
+        echo "![$name]($REPO/raw/$BRANCH/$path)"
+        ;;
       *.pdf|*.puml) echo; echo "- [$name]($REPO/blob/$BRANCH/$path)" ;;
     esac
   done
@@ -65,6 +69,7 @@ gallery() {
   folder="$1"; top=0; base="doc/wiki-images"
   case "$folder" in top:*) top=1; folder="${folder#top:}" ;; esac
   case "$folder" in final-uml:*) base="doc/final-uml-wiki"; folder="${folder#final-uml:}" ;; esac
+  case "$folder" in final-figma:*) base="doc/final-figma"; folder="${folder#final-figma:}" ;; esac
   dir="$base/$folder"
   [ -d "$dir" ] || return
   emit_files "$dir"
@@ -101,6 +106,7 @@ update_page CRC.md       "CRC-Cards/final version"
 update_page Figma.md     "Figma"
 update_page UML.md       "top:generated-uml-pngs"
 update_page Final-UML.md "top:final-uml:class-diagrams-imgs"
+update_page Final-Figma.md "top:final-figma:"
 
 update_meetings
 
