@@ -6,6 +6,21 @@ import androidx.navigation.NavController
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
+/*
+--------------------------------------------------------------------------------------
+Program Name: AdminMessageLogsView.kt
+Date Written: November 29, 2026
+Author: Sofia Arturo Gomez
+Purpose: Logic and UI for conversations for admin
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Sofia      1.01     added skeleton
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
 
 /**
  * Admin entry point for message logs: loads conversations and profiles, then shows the conversation list.
