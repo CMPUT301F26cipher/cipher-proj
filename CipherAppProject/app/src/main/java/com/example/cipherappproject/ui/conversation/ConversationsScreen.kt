@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,6 +47,8 @@ import java.util.Locale
 import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
+import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
 
 /*
 --------------------------------------------------------------------------------------
@@ -59,6 +62,7 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-25  Sofia      1.01     added skeleton
 2026-11-28  Sofia      1.02     improved UI design
+2026-11-30  Sofia      1.03     added Images with database
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -210,8 +214,18 @@ fun ConversationRow(
             contentAlignment = Alignment.Center
 
         ) {
-            // NEED TO MODIFY WITH DATABASE AND URI
-            DisplayImage(R.drawable.default_profile_icon, "Profile Image")
+            DisplayNetworkImage(
+                imageUrl = otherUserProfile?.imageProfilePath
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let {
+                        RepositoryDatabase.imageRepository.getImageUrl(it)
+                    },
+                contentDescription = "Other user's profile image",
+                modifier = Modifier.size(52.dp),
+                defaultImage = R.drawable.default_profile_icon,
+                shape = CircleShape
+            )
+            //DisplayImage(R.drawable.default_profile_icon, "Profile Image")
         }
 
         Column(

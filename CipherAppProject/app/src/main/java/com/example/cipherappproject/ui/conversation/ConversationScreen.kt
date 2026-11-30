@@ -50,6 +50,7 @@ import com.example.cipherappproject.database.models.Conversation
 import com.example.cipherappproject.database.models.Message
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
@@ -65,6 +66,7 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-25  Sofia      1.01     added skeleton
 2026-11-28  Sofia      1.02     improved UI design
+2026-11-30  Sofia      1.03     added Images with database
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -165,8 +167,18 @@ fun ConversationScreen(
                     contentAlignment = Alignment.Center
 
                 ) {
-                    // NEED TO MODIFY WITH DATABASE AND URI
-                    DisplayImage(R.drawable.default_profile_icon, "Profile Image")
+                    DisplayNetworkImage(
+                        imageUrl = otherProfile?.imageProfilePath
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let {
+                                RepositoryDatabase.imageRepository.getImageUrl(it)
+                            },
+                        contentDescription = "Other user's profile image",
+                        modifier = Modifier.size(48.dp),
+                        defaultImage = R.drawable.default_profile_icon,
+                        shape = CircleShape
+                    )
+                    //DisplayImage(R.drawable.default_profile_icon, "Profile Image")
                 }
 
                 Spacer(modifier = Modifier.width(12.dp))
