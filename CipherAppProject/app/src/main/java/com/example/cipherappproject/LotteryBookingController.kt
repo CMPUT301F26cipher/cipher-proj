@@ -20,6 +20,8 @@ import java.time.LocalDate
  * Date convention (same as CampsiteAvailabilityRepository.getAvailableBookingDates):
  * start and end dates are both inclusive, so a stay is "first selected date" to
  * "last selected date", and the dates must be consecutive.
+ *
+ * outstanding issues: none known.
  */
 
 class LotteryBookingController {
@@ -215,11 +217,23 @@ class LotteryBookingController {
         return Pair(selectedDates.first(), selectedDates.last())
     }
 
-    /** Local lookups (the repositories' lists), so screens stay in sync with Firestore. */
+    /**
+     * Looks up a lottery in the repository's local list, so screens stay in sync with Firestore.
+     *
+     * @param lotteryId the lottery to find
+     * @return the lottery, or null if it isn't loaded
+     */
     fun getLottery(lotteryId: String): Lottery? {
         return RepositoryDatabase.lotteryRepository.getLotteryFromListById(lotteryId)
     }
 
+    /**
+     * Looks up an entrant's entry for a lottery in the repository's local list.
+     *
+     * @param lotteryId the lottery
+     * @param entrantId the entrant's profile id
+     * @return the entry, or null if the entrant hasn't joined
+     */
     fun getEntry(lotteryId: String, entrantId: String): LotteryEntry? {
         return entryRepository.getLotteryEntryFromListByLotteryIdAndUserId(lotteryId, entrantId)
     }
