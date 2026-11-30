@@ -71,10 +71,7 @@ fun CampsiteListMapToggle(
             selected = showMap,
             onSelected = { showMap = it },
             label = { if (it) "Map" else "List" },
-            fill = false,
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             optionModifier = { Modifier.testTag(if (it) "mapViewButton" else "listViewButton") }
         )
 

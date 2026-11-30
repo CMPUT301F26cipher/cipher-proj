@@ -247,7 +247,7 @@ fun CampsiteApp(){
                         /*Allow the UI messages have their own UI*/
                         if (!isMessagingScreen) {
                             StarlitTopBar(
-                                title = "Starlit App",
+                                title = "Starlit",
                                 navigationIcon = {
                                     if (showBackArrow) {
                                         IconButton(onClick = { navController.navigateUp() }) {
@@ -337,7 +337,7 @@ fun CampsiteApp(){
                             ConversationView(
                                 navController = navController,
                                 currentUserId = currentUserId,
-                                role = role
+                                role = activeRole
                             )
                         }
                         composable(ConversationRoutes.RESERVATION_SELECTION) {
@@ -393,6 +393,10 @@ fun CampsiteApp(){
                                     navController.popBackStack()
                                     navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS, tabRoutes)
                                     navController.popBackStack(AppRoutes.ENTRANT_RESERVATIONS, inclusive = false)
+                                },
+                                onViewLotteries = {
+                                    navController.popBackStack()
+                                    navController.navigate(AppRoutes.ENTRANT_LOTTERIES) { launchSingleTop = true }
                                 }
                             )
                         }
@@ -409,7 +413,7 @@ fun CampsiteApp(){
                             ConversationView(
                                 navController = navController,
                                 currentUserId = currentUserId,
-                                role = role
+                                role = activeRole
                             )
                         }
                         composable(ConversationRoutes.RESERVATION_SELECTION) {
