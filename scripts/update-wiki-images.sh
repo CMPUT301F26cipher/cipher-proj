@@ -51,7 +51,11 @@ emit_files() {
     name=$(basename "$f")
     case "$(echo "$name" | tr 'A-Z' 'a-z')" in
       style.puml) ;;
-      *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp) echo; echo "![$name]($REPO/raw/$BRANCH/$path)" ;;
+      *.png|*.jpg|*.jpeg|*.gif|*.svg|*.webp)
+        echo
+        echo "### ${name%.*}"
+        echo "![$name]($REPO/raw/$BRANCH/$path)"
+        ;;
       *.pdf|*.puml) echo; echo "- [$name]($REPO/blob/$BRANCH/$path)" ;;
     esac
   done
