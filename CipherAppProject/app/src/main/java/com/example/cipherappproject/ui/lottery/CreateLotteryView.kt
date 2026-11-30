@@ -1,5 +1,26 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: CreateLotteryView.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy, Justin Ham
+Purpose: Owner screen for creating a lottery
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
 import com.example.cipherappproject.popFrom
 import android.R.id.input
 import androidx.compose.runtime.Composable

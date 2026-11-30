@@ -27,6 +27,10 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
+ */
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -92,6 +96,10 @@ import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileView
 import com.example.cipherappproject.ui.admin.AdminRatingListView
 
+/**
+ * Root of the app: loads the signed-in account, then shows registration, an error, or the
+ * top bar, bottom bar and navigation graph for the user's role.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampsiteApp(){

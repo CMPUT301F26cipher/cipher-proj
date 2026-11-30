@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: NavUtils.kt
+Date Written: 2026-11-29
+Author: Nethmini Mackenzy
+Purpose: Shared navigation helpers
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 

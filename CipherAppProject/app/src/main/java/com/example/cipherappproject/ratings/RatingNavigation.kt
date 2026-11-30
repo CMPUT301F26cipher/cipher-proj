@@ -26,9 +26,11 @@ import androidx.navigation.compose.composable
  */
 object RatingRoutes {
     const val RATE = "entrant/reservations/rate/{reservationId}"
+    /** Route to rate the campsite of one reservation. */
     fun rate(reservationId: String) = "entrant/reservations/rate/$reservationId"
 }
 
+/** Adds the rating screens to a NavHost. [currentUserId] is the signed-in user's profile id. */
 fun NavGraphBuilder.ratingScreens(
     navController: NavController,
     currentUserId: String

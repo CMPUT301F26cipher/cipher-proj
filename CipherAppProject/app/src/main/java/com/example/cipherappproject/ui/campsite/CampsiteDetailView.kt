@@ -18,6 +18,10 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+
+/*
+ * Used Anthropic Claude Sonnet 5.5 to update this file to work with the new database API (commit f1ca6fb), 2026-11-19
+ */
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

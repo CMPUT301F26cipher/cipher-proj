@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ReservationConfirmationTest.kt
+Date Written: 2026-11-21
+Author: Nethmini Mackenzy
+Purpose: Unit tests for reservation confirmation
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-21  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.reservations.ReservationConfirmation
 import com.google.firebase.Timestamp
