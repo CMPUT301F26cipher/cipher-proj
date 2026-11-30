@@ -30,3 +30,5 @@ Anthropic, Claude Opus 5.5, "Create a test file for this view" (paraphrased; the
 Anthropic, Claude Opus 5.5, Used at times throughout implementation to comment previously written code to match the team's formats, 2026-11-04 to 2026-11-30
 
 Anthropic, Claude Opus 5.5, Used at times throughout implementation for refactoring and name changes, 2026-11-04 to 2026-11-30
+
+Anthropic, Claude Opus 5.5, Used at times to handle some merge conflicts, 2026-11-19 to 2026-11-30

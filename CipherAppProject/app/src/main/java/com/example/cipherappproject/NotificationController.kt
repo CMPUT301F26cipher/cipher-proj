@@ -15,6 +15,8 @@ import java.util.Locale
  * An owner "broadcast" is shown as a single row in the sent Notifications screen
  * Each customer gets their own Notification document, so these are grouped together.
  * @property eventId the lottery the message was about
+ * @property title the message title
+ * @property message the message text
  * @property sentAt when the broadcast was sent
  * @property recipientCount how many entrants received it
  **/
@@ -32,6 +34,8 @@ data class SentNotificationGroup(
  * 02.05.01: after a draw, the owner and co-owners also get a "Lottery Drawn" summary.
  * 02.10.01: owners can message every entrant on a lottery's waitlist.
  * Every notification goes through "send", which skips the users who opted out.
+ *
+ * Outstanding issues: notifications are in-app only (no push notifications).
  */
 
 class NotificationController {
