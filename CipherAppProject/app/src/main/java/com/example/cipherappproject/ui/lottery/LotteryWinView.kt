@@ -414,6 +414,13 @@ private fun StaySummary(selectedDates: Set<String>) {
     campsite lottery and reports the selected campsite ID
  */
 
+/**
+ * Row of tabs for switching between the campsites of a lottery. Hidden if there is only one.
+ *
+ * @param campsiteChoices pairs of campsite ID and campsite name
+ * @param selectedCampsiteId the ID of the selected campsite
+ * @param onCampsiteSelected called with the ID of the tapped campsite
+ */
 @Composable
 fun LotteryCampsiteTabs(
     campsiteChoices: List<Pair<String, String>>,

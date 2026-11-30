@@ -31,6 +31,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 
+/** Saves a campsite's QR code, with its name underneath, as an image on the device. */
 object QRCodeExport {
     private const val QR_SIZE = 1000
     private const val NAME_HEIGHT = 140
@@ -85,6 +86,14 @@ object QRCodeExport {
         }
     }
 
+    /**
+     * Writes the campsite's QR image to a stream as a PNG.
+     *
+     * @param stream where the image is written
+     * @param campsiteId the ID the QR code holds
+     * @param campsiteName the name printed under the code
+     * @throws IOException if the image can't be written
+     */
     private fun write(stream: java.io.OutputStream, campsiteId: String, campsiteName: String) {
         if (!buildImage(campsiteId, campsiteName).compress(Bitmap.CompressFormat.PNG, 100, stream)) {
             throw IOException("Could not write the QR code")

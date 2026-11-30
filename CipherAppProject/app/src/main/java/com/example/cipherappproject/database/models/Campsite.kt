@@ -64,34 +64,74 @@ data class Campsite (
     val policies: MutableList<String> = mutableListOf(),
     val createdAt: Timestamp = Timestamp.now()
 ){
+    /**
+     * Adds a rule to the campsite.
+     *
+     * @param rule the rule to add
+     */
     fun addCampsiteRule(rule: String) {
         rules.add(rule)
     }
 
+    /**
+     * Removes a rule from the campsite.
+     *
+     * @param rule the rule to remove
+     */
     fun removeCampsiteRule(rule: String) {
         rules.remove(rule)
     }
 
+    /**
+     * Adds a policy to the campsite.
+     *
+     * @param policy the policy to add
+     */
     fun addCampsitePolicy(policy: String) {
         policies.add(policy)
     }
 
+    /**
+     * Removes a policy from the campsite.
+     *
+     * @param policy the policy to remove
+     */
     fun removeCampsitePolicy(policy: String) {
         policies.remove(policy)
     }
 
+    /**
+     * Adds an amenity to the campsite.
+     *
+     * @param amenity the amenity to add
+     */
     fun addCampsiteAmenity(amenity: String) {
         amenities.add(amenity)
     }
 
+    /**
+     * Removes an amenity from the campsite.
+     *
+     * @param amenity the amenity to remove
+     */
     fun removeCampsiteAmenity(amenity: String) {
         amenities.remove(amenity)
     }
 
+    /**
+     * Adds a tag to the campsite.
+     *
+     * @param tag the tag to add
+     */
     fun addCampsiteTag(tag: String) {
         tags.add(tag)
     }
 
+    /**
+     * Removes a tag from the campsite.
+     *
+     * @param tag the tag to remove
+     */
     fun removeCampsiteTag(tag: String) {
         tags.remove(tag)
     }

@@ -6,6 +6,7 @@ import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 
 
+/** Sample users, conversations and messages for previewing the messaging screens. */
 object MessagingPreviewData {
 
     const val currentUserId = "entrant123"
