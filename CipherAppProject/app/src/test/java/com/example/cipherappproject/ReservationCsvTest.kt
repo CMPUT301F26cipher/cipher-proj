@@ -9,6 +9,9 @@ import org.junit.Test
 /** Unit tests for ReservationCsv: building and escaping the CSV
  * (US 01.05.02, 01.07.02).
  * */
+
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-21
+ */
 class ReservationCsvTest {
 
     /** No reservations gives a CSV with only the header row. */

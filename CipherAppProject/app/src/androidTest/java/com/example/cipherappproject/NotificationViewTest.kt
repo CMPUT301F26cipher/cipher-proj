@@ -18,6 +18,9 @@ import org.junit.runner.RunWith
  * Intent tests for the notification screens and the Send-to-waitlist dialog
  * (US 01.03.01, 01.10.01, 02.10.01, 02.10.02).
  * */
+
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-21
+ */
 class NotificationViewTest {
     @get:Rule
     val composeTestRule = createComposeRule()

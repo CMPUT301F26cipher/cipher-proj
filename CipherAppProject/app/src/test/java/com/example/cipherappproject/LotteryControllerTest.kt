@@ -32,6 +32,9 @@ import java.time.LocalDate
  * Tests the parts of LotteryController that don't need Firestore
  * (US 02.04.01, 02.04.02, 02.04.05, 02.04.06, 02.04.07).
  */
+
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-20
+ */
 class LotteryControllerTest {
     private val controller = LotteryController()
     private val today = LocalDate.of(2026, 11, 19)

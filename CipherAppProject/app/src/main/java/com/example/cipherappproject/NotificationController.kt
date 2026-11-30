@@ -20,6 +20,10 @@ import java.util.Locale
  * @property sentAt when the broadcast was sent
  * @property recipientCount how many entrants received it
  **/
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 data class SentNotificationGroup(
     val eventId: String,
     val title: String,
@@ -290,13 +294,20 @@ class NotificationController {
             fromUserId = reservation.userId)
     }
 
-    // notifications sent to this user, newest first
+    /**
+     * Notifications sent to this user, newest first (US 01.03.01).
+     * @param userId the signed-in user's profile id
+     * @return the user's notifications sorted by createdAt, descending
+     */
     fun getReceived(userId: String): List<Notification> {
         return notificationRepository.getNotificationsFromListByUserId(userId)
             .sortedByDescending { it.createdAt }
     }
 
-    // Mark a notification as read in firestore, and does nothing if it already is.
+    /**
+     * Marks a notification as read in Firestore. Does nothing if it is already read.
+     * @param notification the notification the user opened
+     */
     fun markAsRead(notification: Notification) {
         if (notification.isRead) return
         notificationRepository.updateNotification(notification.copy(isRead = true)) { result ->
