@@ -15,6 +15,9 @@ import kotlin.random.Random
  * Unit tests for LotteryDrawController: picking winners and deciding when a lottery is ready to draw (US 02.05.01).
  * */
 
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-19
+ */
+
 class LotteryDrawControllerTest {
     private val controller = LotteryDrawController()
     private val today = LocalDate.of(2026, 11, 19)

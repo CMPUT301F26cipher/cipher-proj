@@ -32,7 +32,7 @@ NA
  * @property title the title of the notification
  * @property message the text of the notification
  * @property createdAt when notification was made IT IS AUTOMATIC DO NOT ADD IT!
- *
+ * @property fromUserId the owner who sent it, or "" for system notifications
  *
  */
 

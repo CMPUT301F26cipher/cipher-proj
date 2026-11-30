@@ -20,6 +20,10 @@ import java.util.Locale
  * @property sentAt when the broadcast was sent
  * @property recipientCount how many entrants received it
  **/
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 data class SentNotificationGroup(
     val eventId: String,
     val title: String,
