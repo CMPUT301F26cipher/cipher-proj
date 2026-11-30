@@ -1,4 +1,4 @@
-@startuml profile
+@startuml multi-user-intergration
 ' Distinguish between entrants, campsite owners, and admin with special roles and privileges granted to each actor.
 !include ../style.puml
 
@@ -24,10 +24,10 @@ ProfileMenuView -- ProfileSettingsView
 ProfileSettingsView -- AccountController
 
 Profile -- ProfileRole
-Profile -- ProfileStatus
-Profile -- Device
+Profile "1" -- "1" ProfileStatus
+Profile "1" -- "1" Device
 
-ProfileRepository -- Profile
+ProfileRepository "1" <-- "1" Profile
 
 AccountController -- Profile
 AccountController -- ProfileRepository

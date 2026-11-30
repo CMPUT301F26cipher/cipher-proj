@@ -1,7 +1,7 @@
 @startuml
 !include ../../style.puml
 
-class ImageViews {
+class ImageViews <<View>> {
     +ImageOrIcon(model: Any, icon: ImageVector, contentDescription: String, modifier: Modifier)
     +ProfileImage(imagePath: String, size: Dp, modifier: Modifier, contentDescription: String)
     +CampsiteBanner(imagePath: String, modifier: Modifier, height: Dp)

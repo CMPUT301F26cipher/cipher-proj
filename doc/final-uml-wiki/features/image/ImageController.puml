@@ -22,10 +22,7 @@ class ImageController {
     +isImageUrl(path: String): Boolean
     +sampleSize(width: Int, height: Int, maxSide: Int): Int
     +uploadedImages(profiles: List<Profile>, campsites: List<Campsite>): List<AdminImage>
-    -imageRepository
-    -profileRepository
-    -campsiteRepository
-    -mainHandler
+
     +uploadImage(imageUri: Uri, result: Result<UploadedImage>)
     +getImageUri(publicID: String): String
     +uploadImage(context: Context, uri: Uri, onResult: Result<String>)

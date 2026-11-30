@@ -1,7 +1,7 @@
 @startuml
 !include ../../style.puml
 
-class ProfileImageEditor {
+class ProfileImageEditor <<View>> {
     +ProfileImageEditor(profile: Profile)
 }
 

@@ -1,4 +1,4 @@
-@startuml database
+@startuml firebase-integration
 ' Utilize Firebase for storing campsite details, reservation lists, and real-time status updates.
 !include ../style.puml
 

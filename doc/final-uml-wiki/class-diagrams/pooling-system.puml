@@ -1,10 +1,8 @@
-@startuml lottery
+@startuml pooling-system
 'Campsite owners can draw from a waiting list of interested entrants to reserve their stay at the campsite.
 !include ../style.puml
 
 !include_once ../features/lottery/_index.puml
-
-hide LotteryBookingController
 
 ' LotteryController
 LotteryController "1" --> "1" LotteryRepository
