@@ -18,6 +18,10 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.SegmentedTabs
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
+import com.example.cipherappproject.ui.components.StarlitCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,9 +36,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -76,25 +77,14 @@ fun adminProfileList(profiles: List<Profile>, tab: AdminProfileTab): List<Profil
  */
 @Composable
 fun AdminProfileTabSelector(selected: AdminProfileTab, onSelected: (AdminProfileTab) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        for (tab in AdminProfileTab.entries) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = { onSelected(tab) },
-                colors = if (tab == selected) {
-                    ButtonDefaults.buttonColors()
-                } else {
-                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inversePrimary)
-                },
-                modifier = Modifier.testTag("adminProfileTab:${tab.name}")
-            ) {
-                Text(tab.label)
-            }
-        }
-    }
+    SegmentedTabs(
+        options = AdminProfileTab.entries.toList(),
+        selected = selected,
+        onSelected = onSelected,
+        label = { it.label },
+        modifier = Modifier.padding(horizontal = 16.dp),
+        optionModifier = { Modifier.testTag("adminProfileTab:${it.name}") }
+    )
 }
 
 /** Admin's list of entrant or campsite owner profiles, with delete on each card. */
@@ -114,13 +104,13 @@ fun AdminProfileListView() {
             Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp))
         }
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item { Spacer(modifier = Modifier.height(4.dp)) }
             when {
-                !profileRepository.isProfilesLoaded.value -> item { Text("Loading profiles…") }
-                profiles.isEmpty() -> item { Text("No ${selectedTab.label.lowercase()} profiles.") }
+                !profileRepository.isProfilesLoaded.value -> item { LoadingMessage("Loading profiles…") }
+                profiles.isEmpty() -> item { EmptyState("No ${selectedTab.label.lowercase()} profiles.") }
                 else -> items(profiles, key = { it.profileId }) { profile ->
                     ProfileSummary(profile = profile, onDelete = { toDelete = profile })
                 }
@@ -153,7 +143,7 @@ fun AdminProfileListView() {
 fun ProfileSummary(profile: Profile, onDelete: () -> Unit) {
     val joined = DateFormat.getDateInstance(DateFormat.MEDIUM).format(profile.createdAt.toDate())
 
-    Card(modifier = Modifier.fillMaxWidth().testTag("profileSummary_${profile.profileId}")) {
+    StarlitCard(modifier = Modifier.fillMaxWidth().testTag("profileSummary_${profile.profileId}")) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 48.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,41 +154,38 @@ fun ProfileSummary(profile: Profile, onDelete: () -> Unit) {
 
 
                 Row {
-                    Text(
-                        "Phone Number: ",
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                    )
-                    Text(profile.phoneNumber)
+                    Text("Phone Number: ", style = MaterialTheme.typography.titleSmall)
+                    Text(profile.phoneNumber, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("Email Address: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(profile.email)
+                    Text("Email Address: ", style = MaterialTheme.typography.titleSmall)
+                    Text(profile.email, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("Role: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(profile.role.joinToString(", "))
+                    Text("Role: ", style = MaterialTheme.typography.titleSmall)
+                    Text(profile.role.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("Status: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(profile.status)
+                    Text("Status: ", style = MaterialTheme.typography.titleSmall)
+                    Text(profile.status, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("Notifications: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(if (profile.notificationsEnabled) "On" else "Off")
+                    Text("Notifications: ", style = MaterialTheme.typography.titleSmall)
+                    Text(if (profile.notificationsEnabled) "On" else "Off", style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("Joined: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(joined)
+                    Text("Joined: ", style = MaterialTheme.typography.titleSmall)
+                    Text(joined, style = MaterialTheme.typography.bodyMedium)
                 }
 
                 Row {
-                    Text("ID: ", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    Text(profile.profileId)
+                    Text("ID: ", style = MaterialTheme.typography.titleSmall)
+                    Text(profile.profileId, style = MaterialTheme.typography.bodyMedium)
                 }
             }
 

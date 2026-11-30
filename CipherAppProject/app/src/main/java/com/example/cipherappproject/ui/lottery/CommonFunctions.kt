@@ -17,25 +17,22 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitSpinner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 
 /** A single message centred on the screen, for empty, error and info states. */
 @Composable
 fun CenteredMessage(text: String) {
     Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, textAlign = TextAlign.Center)
+        EmptyState(text)
     }
 }
 
@@ -46,6 +43,6 @@ fun LoadingIndicator() {
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        StarlitSpinner()
     }
 }

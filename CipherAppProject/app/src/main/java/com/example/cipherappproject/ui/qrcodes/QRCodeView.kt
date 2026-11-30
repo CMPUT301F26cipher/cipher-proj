@@ -1,5 +1,7 @@
 package com.example.cipherappproject.ui.qrcodes
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitSpinner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -16,8 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -123,7 +123,7 @@ fun QRCodeView(onCampsiteFound: (String) -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp)
+            .padding(16.dp)
             .testTag("qrScanView"),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp)
@@ -137,7 +137,7 @@ fun QRCodeView(onCampsiteFound: (String) -> Unit) {
         ScanFrame()
 
         // camera button
-        Button(
+        StarlitButton(
             enabled = !checking,
             onClick = {
                 message = null
@@ -164,7 +164,7 @@ fun QRCodeView(onCampsiteFound: (String) -> Unit) {
         }
 
         if (checking) {
-            CircularProgressIndicator(modifier = Modifier.testTag("scanChecking"))
+            StarlitSpinner(modifier = Modifier.testTag("scanChecking"))
         }
 
         message?.let {
@@ -181,7 +181,7 @@ fun QRCodeView(onCampsiteFound: (String) -> Unit) {
 /** QR icon inside four corner lines. */
 @Composable
 private fun ScanFrame() {
-    val color = MaterialTheme.colorScheme.onSurface
+    val color = MaterialTheme.colorScheme.primary
 
     Box(contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(240.dp)) {

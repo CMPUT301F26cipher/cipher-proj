@@ -22,9 +22,22 @@ NA
 /*
  * Used Anthropic Claude Sonnet 5.5 to update this file to work with the new database API (commit f1ca6fb), 2026-11-19
  */
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,24 +65,34 @@ fun CampsiteDetailView(
     onEditClick: () -> Unit
 ) {
     Column(
-        modifier = Modifier.padding(20.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             text = campsite.campsiteName,
             style = MaterialTheme.typography.headlineMedium
         )
 
-        CampsiteBanner(campsite.imagePath, modifier = Modifier.padding(vertical = 8.dp))
+        CampsiteBanner(
+            campsite.imagePath,
+            modifier = Modifier.padding(vertical = 2.dp).clip(MaterialTheme.shapes.medium)
+        )
 
         Text(campsite.description)
 
-        Text(
-            "Maximum Guests: ${campsite.maxGuests}"
-        )
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            InfoTile(
+                "Maximum Guests: ${campsite.maxGuests}",
+                Modifier.weight(1f).fillMaxHeight()
+            )
 
-        Text(
-            String.format(Locale.CANADA, "Price per Night: $%.2f", campsite.pricePerNight)
-        )
+            InfoTile(
+                String.format(Locale.CANADA, "Price per Night: $%.2f", campsite.pricePerNight),
+                Modifier.weight(1f).fillMaxHeight()
+            )
+        }
         if (campsite.mapLocation.isNotEmpty()) {
             val latitude = campsite.mapLocation.getOrNull(0) ?: "?"
             val longitude = campsite.mapLocation.getOrNull(1) ?: "?"
@@ -103,7 +126,7 @@ fun CampsiteDetailView(
         }
 
         if (isOwner) {
-            Button(onClick = onEditClick) {
+            StarlitButton(onClick = onEditClick) {
                 Text("Edit Campsite")
             }
         }
@@ -131,7 +154,7 @@ fun CampsiteLotterySection(
     var working by remember { mutableStateOf<String?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Campsite Lotteries", style = MaterialTheme.typography.titleMedium)
+        Text("Campsite Lotteries", style = MaterialTheme.typography.titleLarge)
 
         if (openLotteries.isEmpty()) {
             Text(
@@ -149,7 +172,7 @@ fun CampsiteLotterySection(
             val capacity = lottery.maxParticipants
                 ?.takeIf { it != LotteryConstants.UNLIMITED_PARTICIPANTS }
 
-            Card(modifier = Modifier.fillMaxWidth().testTag("openLottery_${lottery.lotteryId}")) {
+            StarlitCard(modifier = Modifier.fillMaxWidth().testTag("openLottery_${lottery.lotteryId}")) {
                 Column(
                     modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -166,7 +189,7 @@ fun CampsiteLotterySection(
                     when {
                         onWaitlist -> {
                             Text("You're on the waiting list.")
-                            OutlinedButton(
+                            StarlitOutlinedButton(
                                 enabled = working == null,
                                 onClick = {
                                     working = lottery.lotteryId
@@ -177,7 +200,7 @@ fun CampsiteLotterySection(
                                                 else "Unable to leave the waiting list.")
                                     }
                                 },
-                                modifier = Modifier.testTag("leaveWaitlistButton")
+                                modifier = Modifier.fillMaxWidth().testTag("leaveWaitlistButton")
                             ) { Text("Leave Waitlist") }
                         }
 
@@ -185,7 +208,7 @@ fun CampsiteLotterySection(
 
                         full -> Text("This lottery's waiting list is full.")
 
-                        else -> Button(
+                        else -> StarlitButton(
                             enabled = working == null,
                             onClick = {
                                 working = lottery.lotteryId
@@ -207,7 +230,7 @@ fun CampsiteLotterySection(
                                     })
                                 }
                             },
-                            modifier = Modifier.testTag("joinWaitlistButton")
+                            modifier = Modifier.fillMaxWidth().testTag("joinWaitlistButton")
                         ) { Text("Join Waitlist") }
                     }
 
@@ -218,4 +241,16 @@ fun CampsiteLotterySection(
             }
         }
     }
+}
+
+@Composable
+private fun InfoTile(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+            .padding(12.dp)
+    )
 }

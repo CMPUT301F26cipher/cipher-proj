@@ -19,10 +19,11 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.example.cipherappproject.ui.components.BadgeTone
+import com.example.cipherappproject.ui.components.RatingLine
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StatusBadge
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +70,7 @@ fun CampsiteSummary(
     onClick: () -> Unit,
     campsite: Campsite,
     distanceKm: Double? = null,
+    showPlaceholder: Boolean = true,
 ){
     val locationName = campsite.mapLocation.getOrNull(2).orEmpty()
     val ratingText = ratingText(
@@ -76,44 +78,44 @@ fun CampsiteSummary(
     )
     val priceText = String.format(Locale.CANADA, "$%.2f / night", campsite.pricePerNight)
 
-    Box(
+    StarlitCard(
+        onClick = onClick,
         modifier = Modifier
-            .padding(horizontal = 10.dp, vertical = 5.dp)
-            .clickable { onClick() }
-            .background(color = MaterialTheme.colorScheme.primaryContainer)
+            .fillMaxWidth()
             .testTag("campsiteSummary")
     ) {
-        Column {
-            CampsiteBanner(campsite.imagePath, height = 140.dp)
-            Text(
-                text = campsite.campsiteName,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp)
-            )
-            Text(
-                text = ratingText,
-                modifier = Modifier
-                    .padding(start = 12.dp, end = 12.dp)
-                    .testTag("campsiteRating")
-            )
+        CampsiteBanner(campsite.imagePath, height = 140.dp, showPlaceholder = showPlaceholder)
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = campsite.campsiteName,
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = priceText,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            RatingLine(ratingText, modifier = Modifier.testTag("campsiteRating"))
             if (distanceKm != null) {
                 Text(
                     text = GeoUtils.distanceText(distanceKm),
-                    modifier = Modifier
-                        .padding(start = 12.dp, end = 12.dp)
-                        .testTag("campsiteDistance")
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("campsiteDistance")
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = priceText)
-                Text(text = locationName)
-                Text(text = "Max Guests: ${campsite.maxGuests}")
-            }
+            Text(
+                text = locationName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            StatusBadge("Max Guests: ${campsite.maxGuests}", BadgeTone.NEUTRAL)
         }
     }
 }

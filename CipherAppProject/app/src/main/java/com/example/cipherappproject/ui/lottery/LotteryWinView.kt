@@ -21,6 +21,16 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
  */
 
+import androidx.compose.foundation.background
+import androidx.compose.material3.DatePickerDefaults
+import com.example.cipherappproject.ui.components.Sparkle
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitChip
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StarlitSpinner
+import com.example.cipherappproject.ui.components.StarlitTextButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,18 +42,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -204,8 +208,28 @@ fun LotteryWinView(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(text = "You won the lottery!", style = MaterialTheme.typography.headlineMedium)
-        Text("Pick the first and last night of your stay, or decline if no dates work for you.")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.tertiary, MaterialTheme.shapes.medium)
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Sparkle(size = 32.dp, color = MaterialTheme.colorScheme.onTertiary)
+            Column {
+                Text(
+                    text = "You won the lottery!",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onTertiary
+                )
+                Text(
+                    "Pick the first and last night of your stay, or decline if no dates work for you.",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onTertiary
+                )
+            }
+        }
 
         // Only shown when the lottery covers more than one campsite (US 01.04.02)
         if (campsiteChoices.size > 1) {
@@ -219,14 +243,16 @@ fun LotteryWinView(
         // Takes the leftover space so the buttons stay at the bottom
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when {
-                availableDates == null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                availableDates == null -> StarlitSpinner(Modifier.align(Alignment.Center))
                 availableDates.isEmpty() -> Text("There are no dates left to book for this campsite.")
                 // New calendar per campsite / availability change, so old picks don't carry over
                 else -> key(selectedCampsiteId, availableDates) {
-                    AvailabilityCalendar(
-                        availableDates = availableDates,
-                        onRangeSelected = onRangeSelected
-                    )
+                    StarlitCard(modifier = Modifier.fillMaxSize()) {
+                        AvailabilityCalendar(
+                            availableDates = availableDates,
+                            onRangeSelected = onRangeSelected
+                        )
+                    }
                 }
             }
         }
@@ -236,7 +262,7 @@ fun LotteryWinView(
             Text(text = message, color = MaterialTheme.colorScheme.error)
         }
 
-        Button(
+        StarlitButton(
             onClick = { showRules = true },
             enabled = selectedDates.isNotEmpty() && !isWorking,
             modifier = Modifier
@@ -245,7 +271,8 @@ fun LotteryWinView(
         ) {
             Text("Reserve")
         }
-        OutlinedButton(
+        StarlitTextButton(
+            destructive = true,
             onClick = { showDeclineDialog = true },
             enabled = !isWorking,
             modifier = Modifier
@@ -257,26 +284,18 @@ fun LotteryWinView(
     }
 
     if (showDeclineDialog) {
-        AlertDialog(
+        StarlitDialog(
             onDismissRequest = { showDeclineDialog = false },
-            title = { Text("Decline this offer?") },
+            title = "Decline this offer?",
             text = { Text("Your spot will be offered to someone else. This can't be undone.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeclineDialog = false
-                        onDecline()
-                    },
-                    modifier = Modifier.testTag("confirmDeclineButton")
-                ) {
-                    Text("Decline")
-                }
+            destructive = true,
+            confirmText = "Decline",
+            onConfirm = {
+                showDeclineDialog = false
+                onDecline()
             },
-            dismissButton = {
-                TextButton(onClick = { showDeclineDialog = false }) {
-                    Text("Keep offer")
-                }
-            }
+            confirmModifier = Modifier.testTag("confirmDeclineButton"),
+            dismissText = "Keep offer"
         )
     }
 }
@@ -332,14 +351,14 @@ fun RulesAcceptanceView(
         if (message != null) {
             Text(text = message, color = MaterialTheme.colorScheme.error)
         }
-        Button(
+        StarlitButton(
             onClick = onConfirm,
             enabled = accepted && !isWorking,
             modifier = Modifier.fillMaxWidth().testTag("confirmReservationButton")
         ) {
             Text(if (isWorking) "Reserving..." else "Confirm reservation")
         }
-        OutlinedButton(
+        StarlitOutlinedButton(
             onClick = onBack,
             enabled = !isWorking,
             modifier = Modifier.fillMaxWidth().testTag("rulesBackButton")
@@ -389,6 +408,14 @@ private fun AvailabilityCalendar(
         title = null,
         headline = null,
         showModeToggle = false,
+        colors = DatePickerDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+            selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
+            dayInSelectionRangeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            dayInSelectionRangeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            todayDateBorderColor = MaterialTheme.colorScheme.secondary,
+        ),
         modifier = Modifier
             .fillMaxSize()
             .testTag("availableDatesCalendar")
@@ -405,7 +432,13 @@ private fun StaySummary(selectedDates: Set<String>) {
     val nights = if (sorted.size == 1) "1 night" else "${sorted.size} nights"
     Text(
         text = if (sorted.size == 1) "$first ($nights)" else "$first to $last ($nights)",
-        modifier = Modifier.testTag("staySummary")
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag("staySummary")
     )
 }
 
@@ -429,7 +462,7 @@ fun LotteryCampsiteTabs(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         campsiteChoices.forEach { (id, name) ->
-            FilterChip(
+            StarlitChip(
                 selected = id == selectedCampsiteId,
                 onClick = { onCampsiteSelected(id) },
                 label = { Text(name) },

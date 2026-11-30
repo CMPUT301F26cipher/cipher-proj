@@ -14,6 +14,7 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -61,7 +61,7 @@ fun openDirections(context: Context, point: GeoPoint, label: String) {
 @Composable
 fun DirectionsButton(point: GeoPoint, label: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    OutlinedButton(
+    StarlitOutlinedButton(
         onClick = { openDirections(context, point, label) },
         modifier = modifier.testTag("getDirectionsButton")
     ) {

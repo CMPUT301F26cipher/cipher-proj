@@ -16,20 +16,21 @@ Date        Person     CSR#     Description
 Future Enhancements
 ability to search by tags, price
  */
+import androidx.compose.foundation.layout.height
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,21 +75,21 @@ fun SearchFiltersView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 5.dp, vertical = 5.dp)
+            .padding(start = 16.dp, top = 4.dp, end = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextField(
+            StarlitTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text("Campsite Name") },
                 singleLine = true,
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 5.dp)
+                    .padding(end = 8.dp)
                     .testTag("searchNameBar")
             )
-            Button(
-                modifier = Modifier.testTag("searchButton"),
+            StarlitButton(
+                modifier = Modifier.padding(top = 8.dp).height(56.dp).testTag("searchButton"),
                 onClick = {
                     showSuggestions = false
                     try {
@@ -108,7 +109,7 @@ fun SearchFiltersView(
             }
         }
         if (showFilters) {
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
+            Row(modifier = Modifier.fillMaxWidth()) {
                 LocationField(
                     value = location,
                     onValueChange = {
@@ -123,9 +124,9 @@ fun SearchFiltersView(
                     onDismiss = { showSuggestions = false },
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 5.dp)
+                        .padding(end = 8.dp)
                 )
-                TextField(
+                StarlitTextField(
                     value = guests,
                     onValueChange = { guests = it },
                     label = { Text("Guests") },
@@ -137,8 +138,8 @@ fun SearchFiltersView(
                 )
             }
 
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
-                TextField(
+            Row(modifier = Modifier.fillMaxWidth()) {
+                StarlitTextField(
                     value = checkIn,
                     onValueChange = { checkIn = it },
                     label = { Text("Check-in") },
@@ -146,10 +147,10 @@ fun SearchFiltersView(
                     singleLine = true,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 5.dp)
+                        .padding(end = 8.dp)
                         .testTag("searchCheckInField")
                 )
-                TextField(
+                StarlitTextField(
                     value = checkOut,
                     onValueChange = { checkOut = it },
                     label = { Text("Check-out") },
@@ -168,7 +169,7 @@ fun SearchFiltersView(
             nearestFirst = nearestFirst,
             onNearestFirstChange = onNearestFirstChange,
             trailing = {
-                TextButton(
+                StarlitTextButton(
                     onClick = {
                         showFilters = !showFilters
                         showSuggestions = false
@@ -183,7 +184,7 @@ fun SearchFiltersView(
                 text = it,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier
-                    .padding(top = 5.dp)
+                    .padding(top = 0.dp)
                     .testTag("searchError")
             )
         }
@@ -212,7 +213,7 @@ private fun LocationField(
         onExpandedChange = {},
         modifier = modifier
     ) {
-        TextField(
+        StarlitTextField(
             value = value,
             onValueChange = onValueChange,
             label = { Text("Location") },

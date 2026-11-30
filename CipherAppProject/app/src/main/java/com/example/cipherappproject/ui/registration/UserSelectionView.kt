@@ -1,5 +1,13 @@
 package com.example.cipherappproject.ui.registration
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
+import com.example.cipherappproject.ui.components.Hills
+import com.example.cipherappproject.ui.components.NightSky
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,15 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 @Composable
 fun userSelectionView(
@@ -23,66 +28,81 @@ fun userSelectionView(
     onEntrantClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .background(scheme.primaryContainer),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Text(
-            text = "WELCOME TO",
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Center
-        )
-
-        Text(
-            text = "CIPHER",
-            fontSize = 60.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(50.dp))
-
-        Text(
-            text = "Please select your desired role to register:",
-            fontSize = 16.sp,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Entrant button
-        Button(
-            onClick = onEntrantClick,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .weight(1f)
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
+
+            NightSky()
+
+            Spacer(modifier = Modifier.height(24.dp))
+
             Text(
-                text = "ENTRANT",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                text = "WELCOME TO",
+                style = MaterialTheme.typography.titleMedium,
+                color = scheme.onPrimaryContainer,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Starlit",
+                style = MaterialTheme.typography.displayLarge,
+                color = scheme.primary,
+                textAlign = TextAlign.Center
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Hills(Modifier.fillMaxWidth().height(120.dp))
 
-        // Campsite Owner button
-        Button(
-            onClick = onCampsiteOwnerClick,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .background(scheme.background)
+                .navigationBarsPadding()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             Text(
-                text = "CAMPSITE OWNER",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                text = "Please select your desired role to register:",
+                style = MaterialTheme.typography.titleSmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
+
+            // Entrant button
+            StarlitButton(
+                onClick = onEntrantClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp)
+            ) {
+                Text(text = "ENTRANT")
+            }
+
+            // Campsite Owner button
+            StarlitOutlinedButton(
+                onClick = onCampsiteOwnerClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp)
+            ) {
+                Text(text = "CAMPSITE OWNER")
+            }
         }
     }
 }

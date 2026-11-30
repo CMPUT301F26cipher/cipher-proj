@@ -1,10 +1,12 @@
 package com.example.cipherappproject.reservations
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +69,7 @@ fun ReservationConfirmedView(
     )
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).testTag("reservationConfirmed"),
+        modifier = Modifier.fillMaxSize().padding(16.dp).testTag("reservationConfirmed"),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (reservation == null) {
@@ -84,12 +86,16 @@ fun ReservationConfirmedView(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.testTag("confirmationTitle")
             )
-            Text("Campsite: ${helpers.formattedCampsiteName()}")
-            Text("Dates: ${helpers.formattedBookingPeriod()}")
-            Text("Nights: $nights")
-            Text("Price per night: $" + String.format(Locale.US, "%.2f", reservation.pricePerNight))
-            Text("Total: $" + String.format(Locale.US, "%.2f", reservation.totalPrice))
-            Text("Reservation ID: ${reservation.reservationId}")
+            StarlitCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Campsite: ${helpers.formattedCampsiteName()}")
+                    Text("Dates: ${helpers.formattedBookingPeriod()}")
+                    Text("Nights: $nights")
+                    Text("Price per night: $" + String.format(Locale.US, "%.2f", reservation.pricePerNight))
+                    Text("Total: $" + String.format(Locale.US, "%.2f", reservation.totalPrice))
+                    Text("Reservation ID: ${reservation.reservationId}")
+                }
+            }
 
             ReservationCsv.DownloadCsvButton(
                 fileName = "reservation_${reservation.reservationId}.csv",
@@ -102,7 +108,7 @@ fun ReservationConfirmedView(
             )
         }
 
-        Button(onClick = onViewReservations, modifier = Modifier.testTag("viewReservations")) {
+        StarlitButton(onClick = onViewReservations, modifier = Modifier.fillMaxWidth().testTag("viewReservations")) {
             Text("View my reservations")
         }
     }

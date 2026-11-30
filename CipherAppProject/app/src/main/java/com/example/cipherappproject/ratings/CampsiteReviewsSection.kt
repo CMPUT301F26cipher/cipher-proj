@@ -18,6 +18,9 @@ Future Enhancements
 NA
  */
 
+import com.example.cipherappproject.ui.components.RatingLine
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.theme.StarlitColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +28,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,8 +58,8 @@ fun CampsiteReviewsSection(campsiteId: String) {
             .testTag("campsiteReviews"),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Ratings & Reviews", style = MaterialTheme.typography.titleMedium)
-        Text(ratingText(ratings), modifier = Modifier.testTag("campsiteAverageRating"))
+        Text("Ratings & Reviews", style = MaterialTheme.typography.titleLarge)
+        RatingLine(ratingText(ratings), modifier = Modifier.testTag("campsiteAverageRating"))
 
         if (reviews.isEmpty()) {
             Text("No reviews yet")
@@ -65,16 +67,17 @@ fun CampsiteReviewsSection(campsiteId: String) {
         reviews.forEach { review ->
             val reviewer = RepositoryDatabase.profileRepository.getProfileFromListById(review.userId)
             val name = reviewer?.name ?: "Anonymous"
-            HorizontalDivider()
-            Column(modifier = Modifier.testTag("reviewItem")) {
-                Text(RatingRules.stars(review.rating), color = MaterialTheme.colorScheme.primary)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    ProfileImage(reviewer?.imageProfilePath.orEmpty(), size = 24.dp, contentDescription = null)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("$name · ${dateFormat.format(review.createdAt.toDate())}",
-                        style = MaterialTheme.typography.labelMedium)
+            StarlitCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.testTag("reviewItem").padding(12.dp)) {
+                    Text(RatingRules.stars(review.rating), color = StarlitColors.star)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ProfileImage(reviewer?.imageProfilePath.orEmpty(), size = 24.dp, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("$name · ${dateFormat.format(review.createdAt.toDate())}",
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                    Text(review.review)
                 }
-                Text(review.review)
             }
         }
     }

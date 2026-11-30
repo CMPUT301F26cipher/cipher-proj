@@ -17,6 +17,12 @@ Future Enhancements
 NA
  */
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.cipherappproject.ui.components.CampsiteScene
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -31,15 +37,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +69,8 @@ fun ImageOrIcon(
     model: Any?,
     icon: ImageVector,
     contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.secondary
 ) {
     var failed by remember(model) { mutableStateOf(false) }
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -74,7 +78,7 @@ fun ImageOrIcon(
             Icon(
                 icon,
                 contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.outline,
+                tint = tint,
                 modifier = Modifier.fillMaxSize()
             )
         } else {
@@ -105,7 +109,10 @@ fun ProfileImage(
         model = imagePath.takeIf { ImageController.isImageUrl(it) },
         icon = Icons.Default.AccountCircle,
         contentDescription = contentDescription,
-        modifier = modifier.size(size).clip(CircleShape)
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
     )
 }
 
@@ -115,8 +122,16 @@ fun ProfileImage(
  * @param imagePath the campsite's imagePath
  */
 @Composable
-fun CampsiteBanner(imagePath: String, modifier: Modifier = Modifier, height: Dp = 180.dp) {
-    if (!ImageController.isImageUrl(imagePath)) return
+fun CampsiteBanner(
+    imagePath: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 180.dp,
+    showPlaceholder: Boolean = true
+) {
+    if (!ImageController.isImageUrl(imagePath)) {
+        if (showPlaceholder) CampsiteScene(modifier.fillMaxWidth().height(height * 0.55f))
+        return
+    }
     ImageOrIcon(
         model = imagePath,
         icon = Icons.Default.Image,
@@ -134,13 +149,23 @@ fun CampsiteBanner(imagePath: String, modifier: Modifier = Modifier, height: Dp 
  */
 @Composable
 fun CampsiteThumbnail(imagePath: String, modifier: Modifier = Modifier, size: Dp = 56.dp) {
+    if (!ImageController.isImageUrl(imagePath)) {
+        CampsiteScene(
+            modifier
+                .size(size)
+                .clip(MaterialTheme.shapes.small)
+                .testTag("campsiteThumbnail")
+                .semantics { contentDescription = "Campsite image" }
+        )
+        return
+    }
     ImageOrIcon(
         model = imagePath.takeIf { ImageController.isImageUrl(it) },
         icon = Icons.Default.Image,
         contentDescription = "Campsite image",
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .testTag("campsiteThumbnail")
     )
@@ -192,7 +217,7 @@ fun CampsiteImageField(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            StarlitOutlinedButton(
                 onClick = openPicker,
                 enabled = enabled,
                 modifier = Modifier.testTag("pickCampsiteImage")
@@ -200,12 +225,13 @@ fun CampsiteImageField(
                 Text(if (model == null) "Add image" else "Change image")
             }
             if (model != null) {
-                TextButton(
+                StarlitTextButton(
+                    destructive = true,
                     onClick = onRemove,
                     enabled = enabled,
                     modifier = Modifier.testTag("removeCampsiteImage")
                 ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.error)
+                    Text("Remove")
                 }
             }
         }

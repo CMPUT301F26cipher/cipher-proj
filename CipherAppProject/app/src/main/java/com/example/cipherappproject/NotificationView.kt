@@ -1,5 +1,16 @@
 package com.example.cipherappproject
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.StarlitCard
+import com.example.cipherappproject.ui.components.StarlitDialog
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,16 +28,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import com.google.firebase.Timestamp
 import java.text.DateFormat
 
@@ -51,16 +57,17 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .testTag("notificationView"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { Text(text = "Notifications", style = MaterialTheme.typography.headlineMedium) }
         if (notifications.isEmpty()) {
-            item { Text("No notifications yet.") }
+            item { EmptyState("No notifications yet.") }
         }
         items(notifications, key = { it.notificationId }) { n ->
-            Card(
+            StarlitCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
@@ -70,16 +77,31 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
                     }
                     .testTag("notification_${n.notificationId}")
             ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(
-                        n.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (n.isRead) FontWeight.Normal else FontWeight.Bold
-                    )
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            n.title,
+                            style = if (n.isRead) MaterialTheme.typography.bodyLarge
+                            else MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (!n.isRead) {
+                            Box(
+                                Modifier
+                                    .padding(top = 8.dp)
+                                    .size(8.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            )
+                        }
+                    }
                     Text(n.message, style = MaterialTheme.typography.bodyMedium)
-                    Text(formatTime(n.createdAt), style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        formatTime(n.createdAt),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     if (n.eventType == NotificationEventType.RESERVATION.name) {
-                        TextButton(
+                        StarlitTextButton(
                             onClick = {
                                 controller.markAsRead(n)
                                 onViewReservations()
@@ -115,14 +137,13 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
                 )
             }
             if (sent.isEmpty()) {
-                item { Text("You haven't sent any notifications.") }
+                item { EmptyState("You haven't sent any notifications.") }
             }
             items(sent) { group ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                StarlitCard(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(
-                            group.title, style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            group.title, style = MaterialTheme.typography.titleMedium
                         )
                         Text(group.message)
                         Text(
@@ -150,17 +171,17 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
             var message by remember { mutableStateOf("") }
             var error by remember { mutableStateOf<String?>(null) }
 
-            AlertDialog(
+            StarlitDialog(
                 onDismissRequest = onDismiss,
-                title = { Text("Notify waitlist") },
+                title = "Notify waitlist",
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        StarlitTextField(
                             value = title, onValueChange = { title = it },
                             label = { Text("Title") }, singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("notifyTitle")
                         )
-                        OutlinedTextField(
+                        StarlitTextField(
                             value = message, onValueChange = { message = it },
                             label = { Text("Message") }, minLines = 3,
                             modifier = Modifier.fillMaxWidth().testTag("notifyMessage")
@@ -168,26 +189,23 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     }
                 },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            error = controller.validateMessage(title, message)
-                            if (error == null) {
-                                val count =
-                                    controller.notifyWaitlist(lottery, title, message, senderId)
-                                Toast.makeText(
-                                    context,
-                                    "Sent to $count entrant(s)",
-                                    Toast.LENGTH_SHORT
-                                )
-                                    .show()
-                                onDismiss()
-                            }
-                        },
-                        modifier = Modifier.testTag("notifySend")
-                    ) { Text("Send") }
+                confirmText = "Send",
+                onConfirm = {
+                    error = controller.validateMessage(title, message)
+                    if (error == null) {
+                        val count =
+                            controller.notifyWaitlist(lottery, title, message, senderId)
+                        Toast.makeText(
+                            context,
+                            "Sent to $count entrant(s)",
+                            Toast.LENGTH_SHORT
+                        )
+                            .show()
+                        onDismiss()
+                    }
                 },
-                dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+                confirmModifier = Modifier.testTag("notifySend"),
+                dismissText = "Cancel"
             )
         }
 

@@ -17,6 +17,8 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.ui.components.StarlitOutlinedButton
+import com.example.cipherappproject.ui.components.StarlitTextField
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +26,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -299,7 +299,7 @@ fun FindOnMapButton(
     var message by remember(locationName) { mutableStateOf("") }
 
     Column {
-        OutlinedButton(
+        StarlitOutlinedButton(
             onClick = {
                 isSearching = true
                 message = ""
@@ -364,7 +364,7 @@ private fun FormField(
     keyboardType: KeyboardType = KeyboardType.Text,
     singleLine: Boolean = true,
 ) {
-    OutlinedTextField(
+    StarlitTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },

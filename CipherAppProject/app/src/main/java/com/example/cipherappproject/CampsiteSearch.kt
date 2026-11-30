@@ -23,13 +23,14 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
  */
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.example.cipherappproject.ui.components.EmptyState
+import com.example.cipherappproject.ui.components.LoadingMessage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,13 +95,15 @@ fun CampsiteSearch(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("searchResults"),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when {
                     isLoading -> item {
-                        Text("Loading campsites…", modifier = Modifier.padding(16.dp))
+                        LoadingMessage("Loading campsites…")
                     }
                     filteredCampsites.isEmpty() -> item {
-                        Text("No campsites match your search.", modifier = Modifier.padding(16.dp))
+                        EmptyState("No campsites match your search.")
                     }
                     else -> items(filteredCampsites) { campsite ->
                         CampsiteSummary(

@@ -16,6 +16,13 @@ Future Enhancements
 Tap a day to list the reservations booked on it
  */
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import com.example.cipherappproject.ui.components.StarlitChip
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.theme.StarlitColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,10 +33,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +90,7 @@ object BookingCalendar {
  * @param ownerId the owner's profile id
  * @param onBack called when the owner leaves the calendar
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OwnerBookingCalendar(ownerId: String, onBack: () -> Unit) {
     val campsites = RepositoryDatabase.campsiteRepository.getCampsiteFromListByOwnerId(ownerId)
@@ -106,15 +112,15 @@ fun OwnerBookingCalendar(ownerId: String, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack, modifier = Modifier.testTag("calendarBack")) { Text("Back") }
+            StarlitTextButton(onClick = onBack, modifier = Modifier.testTag("calendarBack")) { Text("Back") }
             Text("Booked dates", style = MaterialTheme.typography.headlineSmall)
         }
 
         // which campsite to show
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = selectedCampsiteId == null, onClick = { selectedCampsiteId = null }, label = { Text("All") })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StarlitChip(selected = selectedCampsiteId == null, onClick = { selectedCampsiteId = null }, label = { Text("All") })
             campsites.forEach { c ->
-                FilterChip(
+                StarlitChip(
                     selected = selectedCampsiteId == c.campsiteId,
                     onClick = { selectedCampsiteId = c.campsiteId },
                     label = { Text(c.campsiteName) }
@@ -127,19 +133,25 @@ fun OwnerBookingCalendar(ownerId: String, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(onClick = { month = month.minusMonths(1) }, modifier = Modifier.testTag("prevMonth")) { Text("<") }
+            StarlitTextButton(onClick = { month = month.minusMonths(1) }, modifier = Modifier.testTag("prevMonth")) { Text("<") }
             Text(
                 "${month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.year}",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.testTag("monthLabel")
             )
-            TextButton(onClick = { month = month.plusMonths(1) }, modifier = Modifier.testTag("nextMonth")) { Text(">") }
+            StarlitTextButton(onClick = { month = month.plusMonths(1) }, modifier = Modifier.testTag("nextMonth")) { Text(">") }
         }
 
         // weekday header, Sunday first
         Row(Modifier.fillMaxWidth()) {
             listOf("S", "M", "T", "W", "T", "F", "S").forEach {
-                Text(it, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    it,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
             }
         }
 
@@ -170,20 +182,27 @@ fun OwnerBookingCalendar(ownerId: String, onBack: () -> Unit) {
 @Composable
 private fun DayCell(day: Int, booked: Int, total: Int, modifier: Modifier) {
     val fill = if (total == 0) 0f else booked.toFloat() / total
+    val alpha = 0.25f + 0.6f * fill
     val color = when {
-        booked == 0 -> MaterialTheme.colorScheme.surfaceVariant
-        else -> MaterialTheme.colorScheme.error.copy(alpha = 0.25f + 0.6f * fill)
+        booked == 0 -> StarlitColors.successContainer
+        else -> MaterialTheme.colorScheme.error.copy(alpha = alpha)
+    }
+    val textColor = when {
+        booked == 0 -> StarlitColors.onSuccess
+        alpha > 0.5f -> MaterialTheme.colorScheme.onError
+        else -> MaterialTheme.colorScheme.onSurface
     }
     Box(
         modifier = modifier
             .aspectRatio(1f)
+            .clip(MaterialTheme.shapes.small)
             .background(color)
             .testTag("day_$day"),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(day.toString(), style = MaterialTheme.typography.labelMedium)
-            if (total > 1 && booked > 0) Text("$booked/$total", style = MaterialTheme.typography.labelSmall)
+            Text(day.toString(), style = MaterialTheme.typography.labelMedium, color = textColor)
+            if (total > 1 && booked > 0) Text("$booked/$total", style = MaterialTheme.typography.labelSmall, color = textColor)
         }
     }
 }

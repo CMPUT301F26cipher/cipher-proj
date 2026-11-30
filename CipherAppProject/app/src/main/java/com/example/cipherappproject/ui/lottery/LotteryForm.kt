@@ -21,6 +21,9 @@ NA
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
  */
 
+import com.example.cipherappproject.ui.components.StarlitButton
+import com.example.cipherappproject.ui.components.StarlitTextButton
+import com.example.cipherappproject.ui.components.StarlitTextField
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,10 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,7 +45,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.LotteryFormInput
 import com.example.cipherappproject.database.models.Campsite
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,14 +86,14 @@ fun LotteryForm(
         Text(text = "Co-owners", style = MaterialTheme.typography.titleMedium)
         var coOwnerEmail by remember { mutableStateOf("") }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
+            StarlitTextField(
                 value = coOwnerEmail,
                 onValueChange = { coOwnerEmail = it },
                 label = { Text("Co-owner email") },
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("coOwnerEmail")
             )
-            TextButton(
+            StarlitTextButton(
                 onClick = { onAddCoOwner(coOwnerEmail); coOwnerEmail = "" },
                 modifier = Modifier.testTag("addCoOwnerButton")
             ) { Text("Add") }
@@ -101,7 +101,7 @@ fun LotteryForm(
         for (coOwner in coOwners) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(coOwner.name.ifBlank { coOwner.email }, modifier = Modifier.weight(1f))
-                TextButton(onClick = { onRemoveCoOwner(coOwner.profileId) }) { Text("Remove") }
+                StarlitTextButton(onClick = { onRemoveCoOwner(coOwner.profileId) }) { Text("Remove") }
             }
         }
         // Campsites (one or more)
@@ -169,7 +169,7 @@ fun LotteryForm(
             )
         }
 
-        Button(
+        StarlitButton(
             onClick = onSave,
             modifier = Modifier
                 .fillMaxWidth()
@@ -190,7 +190,7 @@ private fun LotteryTextField(
     onValueChange: (String) -> Unit,
     isNumber: Boolean = false
 ) {
-    OutlinedTextField(
+    StarlitTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
