@@ -106,6 +106,12 @@ class AdminDeletionController {
         }
     }
 
+    /**
+     * Cancels everything tied to a campsite: upcoming reservations (notifying and refunding entrants),
+     * its lotteries and its availability.
+     *
+     * @param campsiteId the campsite being removed
+     */
     private fun cleanUpCampsite(campsiteId: String) {
         val today = LocalDate.now()
 
@@ -149,6 +155,12 @@ class AdminDeletionController {
         }
     }
 
+    /**
+     * Cancels everything tied to a profile. Entrants have their upcoming reservations cancelled and
+     * their lottery entries closed; owners have their campsites cleaned up.
+     *
+     * @param profile the profile being removed
+     */
     private fun cleanUpProfile(profile: Profile) {
         val profileId = profile.profileId
 
@@ -179,6 +191,12 @@ class AdminDeletionController {
         }
     }
 
+    /**
+     * Marks a reservation as cancelled and runs [notify] once the change is saved.
+     *
+     * @param reservation the reservation to cancel
+     * @param notify called with the cancelled reservation after it is saved
+     */
     private fun cancelReservation(reservation: Reservation, notify: (Reservation) -> Unit) {
         val cancelled = reservation.copy(status = ReservationStatus.CANCELED.name, cancelledAt = Timestamp.now())
         reservationRepository.updateReservation(cancelled) { result ->
@@ -188,6 +206,11 @@ class AdminDeletionController {
         }
     }
 
+    /**
+     * Sets a lottery to cancelled so nobody is left waiting on it.
+     *
+     * @param lottery the lottery to cancel
+     */
     private fun cancelLottery(lottery: Lottery) {
         lotteryRepository.updateLottery(lottery.copy(status = LotteryStatus.CANCELLED.name)) { result ->
             result.onFailure { Log.e(TAG, "Lottery ${lottery.lotteryId} not cancelled", it) }

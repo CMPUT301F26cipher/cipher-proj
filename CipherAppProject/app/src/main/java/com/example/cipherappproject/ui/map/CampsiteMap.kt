@@ -78,6 +78,7 @@ private const val KM_PER_DEGREE = 111.32
 /** wider than this (in degrees) is fitted to its bounds, smaller is shown at CAMPSITE_ZOOM */
 private const val MIN_FIT_DEGREES = 0.02
 
+/** Converts this point to the map library's [LatLng]. */
 fun GeoPoint.toLatLng() = LatLng(latitude, longitude)
 
 /**
@@ -233,6 +234,7 @@ private fun circlePoints(origin: GeoPoint?, radiusKm: Double?): List<GeoPoint> {
     )
 }
 
+/** @return the smallest map bounds that contain all of [points] */
 private fun boundsOf(points: List<GeoPoint>): LatLngBounds {
     val builder = LatLngBounds.builder()
     points.forEach { builder.include(it.toLatLng()) }

@@ -34,6 +34,10 @@ import kotlin.coroutines.resume
 
 private const val LOCATION_TIMEOUT_MS = 10_000L
 
+/**
+ * @param context used to check the permission
+ * @return true if the app may read the device's approximate location
+ */
 fun hasLocationPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED

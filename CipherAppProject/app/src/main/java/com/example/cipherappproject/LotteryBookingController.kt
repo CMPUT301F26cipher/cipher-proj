@@ -202,6 +202,7 @@ class LotteryBookingController {
         selectedDates.clear()
     }
 
+    /** @return true if [date] is the day before the first or the day after the last selected date */
     private fun isNextToSelection(date: String): Boolean {
         val parsed = DateUtils.parse(date) ?: return false
         val first = DateUtils.parse(selectedDates.first()) ?: return false
@@ -220,6 +221,7 @@ class LotteryBookingController {
         return RepositoryDatabase.lotteryRepository.getLotteryFromListById(lotteryId)
     }
 
+    /** @return the lottery entry [entrantId] has in [lotteryId], or null if there is none */
     fun getEntry(lotteryId: String, entrantId: String): LotteryEntry? {
         return entryRepository.getLotteryEntryFromListByLotteryIdAndUserId(lotteryId, entrantId)
     }

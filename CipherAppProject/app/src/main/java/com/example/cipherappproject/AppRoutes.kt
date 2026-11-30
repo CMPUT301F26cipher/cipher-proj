@@ -33,6 +33,7 @@ object AppRoutes {
 
     // Campsite page opened from search (CampsiteSearch takes a callback, so it's wired here)
     const val CAMPSITE = "campsite/{campsiteId}"
+    /** @return the route to the details of the campsite with [campsiteId] */
     fun campsite(campsiteId: String) = "campsite/$campsiteId"
 
     // Owner
@@ -49,6 +50,7 @@ object AppRoutes {
     const val ADMIN_PROFILE_SETTINGS = "admin/profile/settings"
     const val ADMIN_CAMPSITES = "admin/home/campsites"
     const val ADMIN_CAMPSITE = "admin/home/campsites/{campsiteId}"
+    /** @return the admin route to the details of the campsite with [campsiteId] */
     fun adminCampsite(campsiteId: String) = "admin/home/campsites/$campsiteId"
     const val ADMIN_NOTIFICATION_LOG = "admin/home/notifications"
     const val ADMIN_PROFILES = "admin/home/profiles"

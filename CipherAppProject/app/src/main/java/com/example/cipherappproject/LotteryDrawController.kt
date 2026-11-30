@@ -30,6 +30,11 @@ import kotlin.random.Random
     // True if the lottery is open and its registration has ended
     // The end date is the last day to register, so the draw should happen day after it
 
+    /**
+     * @param lottery the lottery to check
+     * @param today the date to compare against
+     * @return true if the lottery is open and its registration period ended before [today]
+     */
     fun isReadyToDraw(lottery: Lottery, today: LocalDate = LocalDate.now()): Boolean {
         // isBefore(today): the end date is the last day to register, so draw the day after
         if (lottery.status != LotteryStatus.OPEN.name) return false
@@ -118,6 +123,12 @@ import kotlin.random.Random
         or on the first failure
     */
 
+    /**
+     * Saves the entries after a draw and calls [onDone] once, after all are saved or one fails.
+     *
+     * @param entries the updated entries
+     * @param onDone called with success, or the first failure
+     */
     private fun saveEntries(entries: List<LotteryEntry>, onDone: (Result<Unit>) -> Unit) {
         if (entries.isEmpty()) {
             onDone(Result.success(Unit))

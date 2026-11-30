@@ -32,6 +32,7 @@ Future Enhancements
 NA
  */
 
+/** Handles cancelling, rejecting and refunding reservations, and notifies the people involved. */
 class ReservationController {
     private val reservationRepository get() = RepositoryDatabase.reservationRepository
     private val campsiteRepository get() = RepositoryDatabase.campsiteRepository

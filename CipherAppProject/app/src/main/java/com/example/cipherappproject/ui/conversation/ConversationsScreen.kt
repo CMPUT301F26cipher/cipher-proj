@@ -29,6 +29,13 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 
+/**
+ * List of the user's conversations.
+ *
+ * @param currentUserId the profile ID of the signed-in user
+ * @param userConversations the conversations to list
+ * @param onConversationClick called with the ID of the tapped conversation
+ */
 @Composable
 fun ConversationsScreen(
     currentUserId: String,
@@ -64,6 +71,12 @@ fun ConversationsScreen(
     }
 }
 
+/**
+ * One conversation in the list, showing its last message.
+ *
+ * @param conversation the conversation to show
+ * @param onClick called when the row is tapped
+ */
 @Composable
 fun ConversationRow(
     conversation: Conversation,

@@ -31,6 +31,7 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.R
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
+/** Activity for trying out the messaging screens with sample data. */
 class MessagingPreviewActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +70,12 @@ class MessagingPreviewActivity : ComponentActivity() {
         }
     }
 }
+/**
+ * Shows a drawable image.
+ *
+ * @param pathImage the drawable resource ID
+ * @param imageDesc the image's content description
+ */
 @Composable
 fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no, "no")*/
     Image(
@@ -78,6 +85,7 @@ fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no
 }
 
 /*Just to test from a local image! use picker but the logic is similar! thank you! */
+/** Test screen for picking and uploading an image from the device. */
 @Composable
 fun ImageUploadTestScreen() {
 

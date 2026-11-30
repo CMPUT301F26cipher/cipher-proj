@@ -62,6 +62,14 @@ class LotteryController {
         Report validation/persistence failures through function onFailure
         Reports the saved lottery ID through onSuccess
      */
+    /**
+     * Validates the owner's form, builds the lottery and saves it.
+     *
+     * @param ownerId the profile ID of the owner creating the lottery
+     * @param input the values entered on the lottery form
+     * @param onSuccess called with the saved lottery's ID
+     * @param onFailure called with a message if validation or saving fails
+     */
     fun createAndSaveLottery( // validate the owner's settings and save the lotter
         ownerId: String,
         input: LotteryFormInput,
@@ -174,10 +182,18 @@ class LotteryController {
         }
     }
 
+    /** @return the capacity as a number, or null if the text is blank or not a whole number */
     fun parseCapacity(capacityText: String): Int? = capacityText.trim().toIntOrNull()
 
+    /** @return true if the lottery can still be edited, which is only while it is open */
     fun canEdit(lottery: Lottery): Boolean = lottery.status == LotteryStatus.OPEN.name
 
+    /**
+     * Converts a saved lottery into the values shown on the edit form.
+     *
+     * @param lottery the lottery being edited
+     * @return the form input, with an unlimited capacity shown as an empty field
+     */
     fun toFormInput(lottery: Lottery): LotteryFormInput {
         // UNLIMITED_PARTICIPANTS is stored in Firestore, but shown as an empty field in the form
         val capacityText =
@@ -194,6 +210,13 @@ class LotteryController {
         )
     }
 
+    /**
+     * Applies the edited form values to a lottery.
+     *
+     * @param original the lottery as currently saved
+     * @param input the edited form values
+     * @return a copy of [original] with the changes applied
+     */
     fun applyChanges(original: Lottery, input: LotteryFormInput): Lottery {
         return original.copy(
             campsiteIds = input.campsiteIds.toMutableList(),

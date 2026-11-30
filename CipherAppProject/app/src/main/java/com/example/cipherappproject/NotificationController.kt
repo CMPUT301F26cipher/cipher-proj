@@ -48,6 +48,10 @@ class NotificationController {
     /* Check the user's notification setting.
         - It should return false if the user turned notifications off, or their profile isnt loaded yet
     */
+    /**
+     * @param userId the profile ID of the recipient
+     * @return true if the user has notifications turned on (false if off or their profile isn't loaded)
+     */
     fun canNotify(userId: String): Boolean {
         return profileRepository.getProfileFromListById(userId)?.notificationsEnabled ?: false
     }
@@ -287,12 +291,21 @@ class NotificationController {
     }
 
     // notifications sent to this user, newest first
+    /**
+     * @param userId the profile ID of the recipient
+     * @return the notifications sent to the user, newest first
+     */
     fun getReceived(userId: String): List<Notification> {
         return notificationRepository.getNotificationsFromListByUserId(userId)
             .sortedByDescending { it.createdAt }
     }
 
     // Mark a notification as read in firestore, and does nothing if it already is.
+    /**
+     * Marks a notification as read, doing nothing if it already is.
+     *
+     * @param notification the notification that was opened
+     */
     fun markAsRead(notification: Notification) {
         if (notification.isRead) return
         notificationRepository.updateNotification(notification.copy(isRead = true)) { result ->

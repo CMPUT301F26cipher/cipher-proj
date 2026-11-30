@@ -17,6 +17,12 @@ import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.models.Conversation
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
+/**
+ * Shows one conversation (currently built from the sample messaging data).
+ *
+ * @param currentUserId the profile ID of the signed-in user
+ * @param conversationId the conversation to show
+ */
 @Composable
 fun ConversationScreen(
     currentUserId: String,

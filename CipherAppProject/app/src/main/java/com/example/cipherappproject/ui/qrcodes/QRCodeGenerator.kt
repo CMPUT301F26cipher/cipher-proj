@@ -51,6 +51,11 @@ import com.example.cipherappproject.qrscanner.QRCodeScanner
  * QR code can be used to identify a campsite, 2026-11-28
  */
 
+/**
+ * Shows the QR code for a campsite.
+ *
+ * @param campsiteID the ID of the campsite the QR code links to
+ */
 @Composable
 fun QRCodeGenerator(campsiteID: String) {
     val controller = remember { QRCodeScanner() }
@@ -128,6 +133,7 @@ fun CampsiteQRSection(
     }
 }
 
+/** Preview of [QRCodeGenerator]. */
 @Preview
 @Composable
 fun QRGeneratorPreview() {

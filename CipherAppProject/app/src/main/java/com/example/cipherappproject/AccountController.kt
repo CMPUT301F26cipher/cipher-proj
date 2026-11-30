@@ -67,6 +67,16 @@ class AccountController {
         )
     }
 
+    /**
+     * Creates an active profile for this device with notifications turned on.
+     *
+     * @param name the user's full name
+     * @param email the user's email address
+     * @param phoneNumber the user's phone number
+     * @param role the role the new profile is registered with
+     * @param deviceId the installation ID the profile is tied to
+     * @param result callback with the new profile ID on success, or the failure
+     */
     private fun createAccount(
         name: String,
         email: String,

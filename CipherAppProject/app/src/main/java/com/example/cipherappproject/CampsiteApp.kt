@@ -90,6 +90,11 @@ import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileView
 import com.example.cipherappproject.ui.admin.AdminRatingListView
 
+/**
+ * Root composable of the app. Looks up the device's account, shows registration or an error
+ * when there is no account, and otherwise sets up the navigation bars and the nav graph for the
+ * signed-in role (entrant, owner or admin).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampsiteApp(){
@@ -431,6 +436,14 @@ fun CampsiteApp(){
     }
 }
 
+/**
+ * Navigates to a bottom bar tab, restoring its saved state. Tapping the tab you are already in
+ * returns to that tab's first screen.
+ *
+ * @param navController the app's nav controller
+ * @param route the route of the tab to open
+ * @param tabRoutes the routes of all tabs in the bar, used to find the current tab
+ */
 private fun navigateToTab(navController: NavController, route: String, tabRoutes: List<String> = emptyList()) {
     // Tapping the tab you are already in, from a screen opened inside it (e.g. a campsite's
     // waitlist), goes back to the tab's first screen. Navigating again would restore the tab's

@@ -43,6 +43,17 @@ import java.util.Date
 
 // Additional AI Contribution: Provided the state-tracking pattern using derivedStateOf paired with
 // the lastTimeChecked watchdog trigger to auto-filter time-dependent lists.
+/**
+ * Provides a user's reservations split into active, past and cancelled lists for display.
+ *
+ * For an owner, the reservations are those made at any of their campsites; for an entrant,
+ * they are the reservations they made themselves. The lists are Compose state ([derivedStateOf]),
+ * so they only re-filter when the underlying repository data or [lastTimeChecked] changes.
+ *
+ * @param userID the ID of the signed-in user whose reservations are shown
+ * @param isOwner true to list reservations made at the user's campsites, false to list the
+ * reservations the user made as an entrant
+ */
 class ReservationList(
     userID: String = "",
     isOwner: Boolean = false
@@ -52,9 +63,12 @@ class ReservationList(
     private val campsiteRepo = RepositoryDatabase.campsiteRepository
 
     ////////////////////////////////////// UI STATE //////////////////////////////////////////
+    /** The categories a reservation can be displayed under. */
     enum class Status {ACTIVE, CANCELLED, PAST}
 
+    /** Pure (state-free) filter, sort and pagination helpers, kept here so they are unit testable. */
     companion object {
+        /** Number of reservations shown per page. */
         const val PAGE_SIZE = 10
 
         /** Reservations by the date reserved for (start date), newest first. */
@@ -85,7 +99,10 @@ class ReservationList(
         fun isCancelled(r: Reservation): Boolean =
             r.status == ReservationStatus.CANCELED.name || r.status == ReservationStatus.REJECTED.name
 
+        /** The reservations in [list] that are active as of [today]. */
         fun activeOf(list: List<Reservation>, today: LocalDate) = list.filter { isActive(it, today) }
+
+        /** The reservations in [list] that are past as of [today]. */
         fun pastOf(list: List<Reservation>, today: LocalDate) = list.filter { isPast(it, today) }
 
         /** Cancelled and rejected reservations, most recently cancelled first. */
@@ -106,11 +123,15 @@ class ReservationList(
 
     ////////////////////////////////////// UPDATING LISTS //////////////////////////////////////////
 
-    // keeps state of last time updated status
-    var lastTimeChecked by mutableStateOf(LocalDate.now())
     /**
-     * Makes the lists (reservations, activeReservations, pastReservations, cancelledReservations)
-     * update when
+     * The date the lists were last evaluated against. Reading it inside [derivedStateOf] makes
+     * the lists time dependent, so changing it triggers a re-filter.
+     */
+    var lastTimeChecked by mutableStateOf(LocalDate.now())
+
+    /**
+     * Sets [lastTimeChecked] to today's date, making the active, past and cancelled lists
+     * re-filter (e.g. when a reservation's end date has passed since the last check).
      */
     fun refreshTime() { lastTimeChecked = LocalDate.now() }
 
@@ -140,19 +161,34 @@ class ReservationList(
     }
 
     private val _nextExpiry by derivedStateOf { _activeReservations.mapNotNull { DateUtils.parse(it.bookEndDate) }.minOrNull() }
+
+    /** @return the earliest end date among the active reservations, or null if there are none */
     fun getNextExpiry(): LocalDate? = _nextExpiry
 
     // cancelled and rejected reservations, newest first (older ones without a cancel date use createdAt)
     private val _cancelledReservations by derivedStateOf { cancelledOf(reservations) }
+
+    /** @return the cancelled and rejected reservations, most recently cancelled first */
     fun getCancelledReservations() = _cancelledReservations
 
+    /** @return the confirmed reservations that have not ended yet */
     fun getActiveReservations() = _activeReservations
+
+    /** @return the reservations that went ahead and have ended */
     fun getPastReservations() = _pastReservations
 
 
 
 }
 
+/**
+ * Display helpers that format a single [Reservation] and look up its related campsite and
+ * profile data for the reservation screens.
+ *
+ * @param reservation the reservation being displayed
+ * @param isOwner true if the viewer is the campsite owner (shows the booker's name), false if
+ * the viewer is the entrant (shows the owner's name)
+ */
 class ReservationListHelpers(
     private val reservation: Reservation,
     private val isOwner: Boolean
@@ -163,7 +199,9 @@ class ReservationListHelpers(
 
     ////////////////////////////////////// CAMPSITES RESERVATION HELPERS //////////////////////////////////////////
     /**
-     * @return bookingPeriod formatted string of booking period
+     * Formats the booking period for display.
+     *
+     * @return the start and end dates as a display string, separated by " - "
      */
     fun formattedBookingPeriod(): String {
         return DateUtils.display(DateUtils.parse(reservation.bookStartDate)!!) + " - " + DateUtils.display(
@@ -171,7 +209,10 @@ class ReservationListHelpers(
     }
 
     /**
-     * Gets the name of the user who made the reservation
+     * Gets the name of the other party in the reservation: the user who made it when viewed by
+     * the owner, or the campsite's owner when viewed by the entrant.
+     *
+     * @return the profile name, or "Unknown" if it cannot be found
      */
     fun formattedUserName(): String {
         // first returns first campsite where conditions are true
@@ -180,10 +221,12 @@ class ReservationListHelpers(
         return nameId?.let { profileRepo.getProfileFromListById(it)?.name } ?: "Unknown"
     }
 
+    /** @return the reserved campsite's name, or "Unknown campsite" if it cannot be found */
     fun formattedCampsiteName(): String {
         return campsiteRepo.getCampsiteFromListById(reservation.campsiteId)?.campsiteName ?: "Unknown campsite"
     }
 
+    /** @return the reserved campsite's image path, or an empty string if there is none */
     fun getCampsiteImg(): String {
         return campsiteRepo.getCampsiteFromListById(reservation.campsiteId)?.imagePath.orEmpty()
     }

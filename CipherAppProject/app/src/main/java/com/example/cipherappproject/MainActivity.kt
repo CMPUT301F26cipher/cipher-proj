@@ -13,6 +13,7 @@ import com.example.cipherappproject.ui.theme.CipherAppProjectTheme
  * Updates:
  *
  */
+/** The app's single activity. Initialises image uploads and hosts the Compose UI. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
