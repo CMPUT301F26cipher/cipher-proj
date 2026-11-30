@@ -14,6 +14,7 @@ Date        Person     CSR#     Description
 2026-11-26  Madison     1.01     Built
 2026-11-29  Nethmini    1.02     Images row opens the admin images screen
 2026-11-29  Nethmini    1.03     Ratings & Reviews row opens its screen
+2026-11-29  Sofia       1.04     added messages to admin. Admin can view all messages but not modify them.
 --------------------------------------------------------------------------------------
 Future Enhancements
 Messages admin screen
@@ -50,6 +51,7 @@ import com.example.cipherappproject.AppRoutes
 import com.example.cipherappproject.NotificationView
 import com.example.cipherappproject.SentNotificationView
 import com.example.cipherappproject.UserRole
+import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 
 /**
  * The views an admin can switch to from the view they are in (US 03.11.01).
@@ -101,7 +103,7 @@ data class AdminHomeRow(val label: String, val route: String?)
 val adminHomeRows = listOf(
     AdminHomeRow("CAMPSITES", AppRoutes.ADMIN_CAMPSITES),
     AdminHomeRow("IMAGES", AppRoutes.ADMIN_IMAGES),
-    AdminHomeRow("MESSAGES", null), // TODO: admin messages
+    AdminHomeRow("MESSAGES", ConversationRoutes.ADMIN_MESSAGES),
     AdminHomeRow("NOTIFICATIONS", AppRoutes.ADMIN_NOTIFICATION_LOG),
     AdminHomeRow("PROFILES", AppRoutes.ADMIN_PROFILES),
     AdminHomeRow("RATINGS & REVIEWS", AppRoutes.ADMIN_RATINGS)

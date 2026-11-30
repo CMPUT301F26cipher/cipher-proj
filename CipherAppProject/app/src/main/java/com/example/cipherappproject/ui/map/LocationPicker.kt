@@ -14,6 +14,10 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+
+/*
+ * Used Anthropic Claude Opus 5.5 heavily for Google Maps and location API interaction, 2026-11-29
+ */
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box

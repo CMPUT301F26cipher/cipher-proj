@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: QRCodeFlowTest.kt
+Date Written: 2026-11-29
+Author: Nethmini Mackenzy
+Purpose: UI tests for the QR code features
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent

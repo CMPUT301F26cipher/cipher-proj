@@ -14,6 +14,10 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+
+/*
+ * Used Anthropic Claude Opus 5.5 heavily for Google Maps and location API interaction, 2026-11-29
+ */
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -78,6 +82,7 @@ private const val KM_PER_DEGREE = 111.32
 /** wider than this (in degrees) is fitted to its bounds, smaller is shown at CAMPSITE_ZOOM */
 private const val MIN_FIT_DEGREES = 0.02
 
+/** Converts to the point type the Google Maps library uses. */
 fun GeoPoint.toLatLng() = LatLng(latitude, longitude)
 
 /**

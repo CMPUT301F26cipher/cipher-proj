@@ -1,9 +1,10 @@
 package com.example.cipherappproject.ui.registration
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
@@ -19,8 +20,13 @@ fun Registration(
     onOwnerRegistration: (OwnerDetails) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var currentScreen by remember {
+    var currentScreen by rememberSaveable {
         mutableStateOf(RegistrationStep.USER_SELECTION)
+    }
+
+    // system back returns to the role choice instead of closing the app
+    BackHandler(enabled = currentScreen != RegistrationStep.USER_SELECTION) {
+        currentScreen = RegistrationStep.USER_SELECTION
     }
 
     when (currentScreen) {

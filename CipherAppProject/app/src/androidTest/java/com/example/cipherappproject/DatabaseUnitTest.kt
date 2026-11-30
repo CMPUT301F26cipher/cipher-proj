@@ -2504,6 +2504,102 @@ class DatabaseUnitTest {
      */
 
     // ----------------------------------- Reservation -----------------------------------
+
+
+    /*
+    @Test
+    fun getReservationFromListByIdExistsTest() {
+        val reservationId = "xufhuX0xCMRarWJLEFa8"
+
+        // Wait until reservations are loaded from Firestore
+        val startTime = System.currentTimeMillis()
+
+        while (!reservationRepository.isReservationsLoaded.value) {
+            check(System.currentTimeMillis() - startTime < 15000) {
+                "Reservations failed to load from Firestore."
+            }
+
+            Thread.sleep(100)
+        }
+
+        // Retrieve reservation from local list
+        val reservation =
+            reservationRepository.getReservationFromListById(reservationId)
+        Log.d("ReservationTest", "Reservation $reservation")
+
+
+        // Verify
+        assertNotNull("Reservation should exist in the local list", reservation)
+        assertEquals(reservationId, reservation?.reservationId)
+
+        Log.d("ReservationTest", "Reservation retrieved from local list successfully")
+    }
+
+     */
+
+    /*
+    @Test
+    fun getReservationByIdExistsTest() {
+
+        // Dummy reservation data
+        val userId = "tttp43u14giqKvu0fZiV"
+        val campsiteId = "Hh7EEaZY2nD9OiKmdgFE"
+        val lotteryId = "testLotteryId"
+        val status = "CONFIRMED"
+        val bookStartDate = "2026-07-10"
+        val bookEndDate = "2026-07-13"
+        val pricePerNight = 35.0
+        val totalPrice = 105.0
+
+        // Create reservation in Firestore
+        val reservationId = awaitCallback<Result<String>> { callback ->
+            reservationRepository.createReservation(
+                userId = userId,
+                campsiteId = campsiteId,
+                lotteryId = lotteryId,
+                status = status,
+                bookStartDate = bookStartDate,
+                bookEndDate = bookEndDate,
+                pricePerNight = pricePerNight,
+                totalPrice = totalPrice,
+                result = callback
+            )
+        }.getOrThrow()
+
+        // Retrieve reservation from Firestore using generated ID
+        val reservation = awaitCallback<Result<Reservation>> { callback ->
+            reservationRepository.getReservationById(
+                reservationId,
+                callback
+            )
+        }.getOrThrow()
+
+        // Verify reservation ID
+        assertEquals(reservationId, reservation.reservationId)
+
+        // Verify important fields
+        assertEquals(userId, reservation.userId)
+        assertEquals(campsiteId, reservation.campsiteId)
+        assertEquals(lotteryId, reservation.lotteryId)
+        assertEquals(status, reservation.status)
+
+        // Verify booking dates
+        assertEquals(bookStartDate, reservation.bookStartDate)
+        assertEquals(bookEndDate, reservation.bookEndDate)
+
+        // Verify prices
+        assertEquals(pricePerNight, reservation.pricePerNight, 0.001)
+        assertEquals(totalPrice, reservation.totalPrice, 0.001)
+
+        assertNotNull(reservation.createdAt)
+        assertNull(reservation.cancelledAt)
+
+        Log.d("ReservationTest", "Reservation retrieved from Firebase successfully")
+        Log.d("ReservationTest", "Reservation retrieved from Firebase successfully")
+    }
+
+     */
+
     // PASSED
     /*
     @Test

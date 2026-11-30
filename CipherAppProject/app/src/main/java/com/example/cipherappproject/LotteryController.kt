@@ -1,5 +1,26 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryController.kt
+Date Written: 2026-11-03
+Author: Justin Ham, Nethmini Mackenzy
+Purpose: Owner lottery creation, editing, validation and waitlist capacity
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-03  Justin  1.01     Built
+2026-11-28  Justin  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.enums.LotteryStatus
 import com.example.cipherappproject.database.exceptions.PermissionException
