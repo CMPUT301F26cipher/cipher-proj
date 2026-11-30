@@ -26,4 +26,6 @@ object ConversationRoutes {
     fun conversation(conversationId: String): String {
         return "messages/conversation/$conversationId"
     }
+
+    const val ADMIN_MESSAGES = "admin/messages"
 }

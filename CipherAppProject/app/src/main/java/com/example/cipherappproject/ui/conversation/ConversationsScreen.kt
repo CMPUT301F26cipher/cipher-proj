@@ -59,6 +59,7 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-25  Sofia      1.01     added skeleton
 2026-11-28  Sofia      1.02     improved UI design
+2026-11-28  Sofia      1.03     added UI read only if is admin
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -80,21 +81,27 @@ fun ConversationsScreen(
     conversationProfiles: Map<String, Profile?>,
     onConversationClick: (String) -> Unit,
     onBackClick: () -> Unit,
-    onCreateConversationClick: () -> Unit
+    onCreateConversationClick: () -> Unit,
+    readOnly: Boolean = false
 ) {
 
     Scaffold(
+
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreateConversationClick,
-                containerColor = Color(0xFF416B96),
-                contentColor = Color.White
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Start conversation"
-                )
+            // if is not admin
+            if (!readOnly){
+                FloatingActionButton(
+                    onClick = onCreateConversationClick,
+                    containerColor = Color(0xFF416B96),
+                    contentColor = Color.White
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Start conversation"
+                    )
+                }
             }
+
         }
     ) { innerPadding ->
 

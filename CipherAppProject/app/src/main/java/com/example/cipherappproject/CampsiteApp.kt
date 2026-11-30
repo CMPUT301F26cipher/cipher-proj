@@ -21,6 +21,7 @@ Date        Person     CSR#     Description
 2026-11-29  Nethmini    1.08    Admin images route, profile image in profile header
 2026-11-29  Nethmini    1.09    QR scanner opens the scanned campsite
 2026-11-29  Nethmini    1.10     Added admin Ratings & Reviews route
+2026-11-29  Sofia       1.11     added messages navegation for admin, entrant, owner. Modified top and bar UI so that messages UI can use its own template rather than the one from all app by default.
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -381,6 +382,57 @@ fun CampsiteApp(){
                         }
 
                         // Owner
+                        composable(AppRoutes.MESSAGES) {
+                            ConversationView(
+                                navController = navController,
+                                currentUserId = currentUserId,
+                                role = role
+                            )
+                        }
+                        composable(ConversationRoutes.RESERVATION_SELECTION) {
+                            ReservationSelectionView(
+                                navController = navController,
+                                currentUserId = currentUserId
+                            )
+                        }
+                        /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
+                        on "how can I use arguments for navegation?"*/
+                        composable(
+                            route = ConversationRoutes.CONVERSATION, // "messages/conversation/{conversationId}"
+                            arguments = listOf(
+                                navArgument("conversationId") {
+                                    type = NavType.StringType // specify that conversationId is type string
+                                }
+                            )
+                        )
+                        { entry -> // conversationId
+
+                            // get conversation id
+                            val conversationId = entry.arguments?.getString("conversationId")
+
+                            // load profile repository
+                            val databaseProfileRepository = RepositoryDatabase.profileRepository
+
+                            if (!databaseProfileRepository.isProfilesLoaded.value) {
+                                LoadingScreen()
+                            } else {
+                                // get current user profile
+                                val currentUserProfile =
+                                    databaseProfileRepository.getProfileFromListById(currentUserId)
+
+                                // display ConversationScreen
+                                if (conversationId != null) {
+                                    ConversationScreen(
+                                        currentUserId = currentUserId,
+                                        currentUserProfile = currentUserProfile,
+                                        conversationId = conversationId,
+                                        onBackClick = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                                }
+                            }
+                        }
                         composable(AppRoutes.OWNER_CAMPSITES) {
                             OwnerOverview(
                                 ownerId = currentUserId,
