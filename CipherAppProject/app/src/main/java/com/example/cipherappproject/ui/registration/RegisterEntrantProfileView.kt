@@ -20,12 +20,25 @@ import androidx.compose.ui.unit.sp
 import android.util.Patterns
 
 // Stores entrant registration information
+/**
+ * The details an entrant enters when registering.
+ *
+ * @property fullName the entrant's full name
+ * @property emailAddress the entrant's email address
+ * @property phoneNumber the entrant's phone number
+ */
 data class EntrantDetails(
     val fullName: String,
     val emailAddress: String,
     val phoneNumber: String
 )
 
+/**
+ * Registration form for an entrant.
+ *
+ * @param modifier modifier applied to the form
+ * @param onConfirmRegistration called with the entered details when the entrant confirms
+ */
 @Composable
 fun entrantProfileView(
     modifier: Modifier = Modifier,

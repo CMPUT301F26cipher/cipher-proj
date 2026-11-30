@@ -1,4 +1,5 @@
-@startuml profile
+@startuml multi-user-intergration
+' Distinguish between entrants, campsite owners, and admin with special roles and privileges granted to each actor.
 !include ../style.puml
 
 ' users
@@ -6,32 +7,36 @@
 
 ' notif
 !include_once ../features/notification/_index.puml
-' msg
-!include_once ../features/messages/_index.puml
 
-' from database
-!include_once ../database/models/Profile.puml
-!include_once ../database/models/Device.puml
+AccountController "1" --> "1" ProfileRepository
 
-!include_once ../database/enums/ProfileRole.puml
-!include_once ../database/enums/ProfileStatus.puml
+' AdminDeletionController
+AdminDeletionController "1" --> "1" CampsiteRepository
+AdminDeletionController "1" --> "1" ProfileRepository
+AdminDeletionController "1" --> "1" ReservationRepository
+AdminDeletionController "1" --> "1" LotteryRepository
+AdminDeletionController "1" --> "1" EntryRepository
+AdminDeletionController "1" --> "1" CampsiteAvailabilityRepository
+AdminDeletionController "1" --> "1" NotificationRepository
 
-!include_once ../database/repositories/ProfileRepository.puml
+' ProfileMenuView
+ProfileMenuView "1" .. "1" UserRole
 
-ProfileMenuView -left- ProfileMenuItem
-ProfileMenuView -- ProfileSettingsView
-ProfileSettingsView -- AccountController
+' ProfileSettingsView
+ProfileSettingsView "1" --> "1" ProfileRepository
 
-Profile -- ProfileRole
-Profile -- ProfileStatus
-Profile -- Device
+' NotificiationController
+NotificationController  "1" --> "1" SentNotificationGroup
+NotificationController "1" --> "1" NotificationRepository
+NotificationController "1" --> "1" ProfileRepository
+NotificationController "1" --> "1" EntryRepository
+NotificationController "1" --> "1" CampsiteRepository
 
-ProfileRepository -- Profile
+' NotificationView
+NotificationView "1" o-- "1" NotificationController
 
-AccountController -- Profile
-AccountController -- ProfileRepository
-AccountController -- Device
-ProfileMenuView -- Profile
-ProfileSettingsView -- Profile
+' ProfileMenuView
+ProfileMenuView "1" .. "1" UserRole
+ProfileMenuView "1" .. "1" ProfileMenuItem
 
 @enduml

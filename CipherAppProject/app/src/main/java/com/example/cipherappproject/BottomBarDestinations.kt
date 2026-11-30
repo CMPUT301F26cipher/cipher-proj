@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: BottomBarDestinations.kt
+Date Written: 2026-11-02
+Author: Bailey Parrish, Nethmini Mackenzy
+Purpose: Bottom bar destinations and the tabs shown to each role
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-02  Bailey  1.01     Built
+2026-11-28  Madison  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
@@ -99,6 +116,7 @@ enum class BottomBarDestinations(
         /** Admin nav-bar: home | profile */
         val adminTabs = listOf(ADMIN_HOME, ADMIN_PROFILE)
 
+        /** The nav-bar tabs for [role]. */
         fun tabsFor(role: UserRole): List<BottomBarDestinations> {
             return when (role) {
                 UserRole.ENTRANT -> entrantTabs

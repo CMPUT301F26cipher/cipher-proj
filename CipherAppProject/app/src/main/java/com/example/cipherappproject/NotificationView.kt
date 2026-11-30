@@ -30,6 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.google.firebase.Timestamp
 import java.text.DateFormat
 
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
+
 /**
  * Format a firestore timestamp for display
  */

@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: OwnerCampsiteFlowTest.kt
+Date Written: 2026-11-20
+Author: Nethmini Mackenzy
+Purpose: UI tests for the owner campsite screens
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-20  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag

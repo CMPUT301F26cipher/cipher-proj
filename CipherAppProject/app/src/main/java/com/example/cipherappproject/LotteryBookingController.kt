@@ -1,5 +1,26 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryBookingController.kt
+Date Written: 2026-11-03
+Author: Justin Ham, Nethmini Mackenzy
+Purpose: Winner's campsite and date selection, reserving and declining
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-03  Justin  1.01     Built
+2026-11-28  Justin  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.enums.ReservationStatus
 import com.example.cipherappproject.database.exceptions.OperationException
@@ -20,6 +41,8 @@ import java.time.LocalDate
  * Date convention (same as CampsiteAvailabilityRepository.getAvailableBookingDates):
  * start and end dates are both inclusive, so a stay is "first selected date" to
  * "last selected date", and the dates must be consecutive.
+ *
+ * outstanding issues: none known.
  */
 
 class LotteryBookingController {
@@ -215,11 +238,23 @@ class LotteryBookingController {
         return Pair(selectedDates.first(), selectedDates.last())
     }
 
-    /** Local lookups (the repositories' lists), so screens stay in sync with Firestore. */
+    /**
+     * Looks up a lottery in the repository's local list, so screens stay in sync with Firestore.
+     *
+     * @param lotteryId the lottery to find
+     * @return the lottery, or null if it isn't loaded
+     */
     fun getLottery(lotteryId: String): Lottery? {
         return RepositoryDatabase.lotteryRepository.getLotteryFromListById(lotteryId)
     }
 
+    /**
+     * Looks up an entrant's entry for a lottery in the repository's local list.
+     *
+     * @param lotteryId the lottery
+     * @param entrantId the entrant's profile id
+     * @return the entry, or null if the entrant hasn't joined
+     */
     fun getEntry(lotteryId: String, entrantId: String): LotteryEntry? {
         return entryRepository.getLotteryEntryFromListByLotteryIdAndUserId(lotteryId, entrantId)
     }

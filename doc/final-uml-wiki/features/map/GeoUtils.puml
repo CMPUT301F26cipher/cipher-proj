@@ -1,0 +1,27 @@
+@startuml
+
+!include ../../style.puml
+
+class GeoPoint {
+    +latitude: Double
+    +longitude: Double
+}
+
+class GeoUtils {
+    -EARTH_RADIUS_KM: Double
+    -SAME_POINT_DEGREES: Double
+    -MAX_FIT_DEGREES: Double
+    -AROUND_ALBERTA_KM: Double
+    +parse(latitude: String, longitude: String): GeoPoint
+    +distanceKm(a: GeoPoint, b: GeoPoint): Double
+    +pointsToFit(points: List<GeoPoint>): List<GeoPoint>
+    +distanceToCampsite(origin: GeoPoint, campsite: Campsite): Double
+    +distanceText(km: Double): String
+    +isSamePoint(a: GeoPoint, b: GeoPoint): Boolean
+    +coordinateText(value: Double): String
+    +groupByLocation(campsites: List<Campsite>): Map<GeoPoint, List<Campsite>>
+    +locationSuggestions(locationNames: List<String>, typed: String, limit: Int): List<String>
+}
+
+
+@enduml

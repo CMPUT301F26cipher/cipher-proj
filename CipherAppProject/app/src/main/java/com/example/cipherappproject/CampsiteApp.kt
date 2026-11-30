@@ -21,9 +21,15 @@ Date        Person     CSR#     Description
 2026-11-29  Nethmini    1.08    Admin images route, profile image in profile header
 2026-11-29  Nethmini    1.09    QR scanner opens the scanned campsite
 2026-11-29  Nethmini    1.10     Added admin Ratings & Reviews route
+2026-11-29  Sofia       1.11     added messages navegation for admin, entrant, owner. Modified top and bar UI so that messages UI can use its own template rather than the one from all app by default.
+2026-11-29  Nethmini    1.11     Fixed tab highlight, back and notification navigation
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
  */
 
 import androidx.compose.foundation.layout.Box
@@ -48,6 +54,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +87,8 @@ import com.example.cipherappproject.ui.registration.AccountErrorView
 import com.example.cipherappproject.ui.registration.Registration
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import androidx.compose.material3.Tab
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.cipherappproject.ui.admin.AdminCampsiteDetailView
 import com.example.cipherappproject.ui.admin.AdminCampsiteListView
 import com.example.cipherappproject.ui.admin.AdminHomeView
@@ -89,7 +98,18 @@ import com.example.cipherappproject.ui.admin.AdminProfileListView
 import com.example.cipherappproject.ui.admin.AdminNotificationsView
 import com.example.cipherappproject.ui.admin.AdminProfileView
 import com.example.cipherappproject.ui.admin.AdminRatingListView
+import com.example.cipherappproject.ui.conversation.ConversationScreen
+import com.example.cipherappproject.ui.conversation.ConversationView
+import com.example.cipherappproject.ui.conversation.ReservationSelectionView
+import com.example.cipherappproject.ui.conversation.admin.AdminConversationChatScreen
+import com.example.cipherappproject.ui.conversation.admin.AdminMessageLogsView
+import com.example.cipherappproject.ui.conversation.components.LoadingScreen
+import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 
+/**
+ * Root of the app: loads the signed-in account, then shows registration, an error, or the
+ * top bar, bottom bar and navigation graph for the user's role.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CampsiteApp(){
@@ -97,11 +117,11 @@ fun CampsiteApp(){
 
     val accountController = remember { AccountController() }
 
-    var deviceId by remember { mutableStateOf<String?>(null) }
+    var deviceId by rememberSaveable { mutableStateOf<String?>(null) }
     var deviceError by remember { mutableStateOf(false) }
     var registrationError by remember { mutableStateOf<String?>(null) }
     var loadTimedOut by remember { mutableStateOf(false) }
-    var adminViewAs by remember { mutableStateOf<UserRole?>(null) }
+    var adminViewAs by rememberSaveable { mutableStateOf<UserRole?>(null) }
 
     LaunchedEffect(Unit) {
         accountController.getAccountId { id ->
@@ -200,70 +220,90 @@ fun CampsiteApp(){
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
                 val showBackArrow = currentRoute != null && tabs.none { it.route == currentRoute }
-//      var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
+                val tabRoutes = tabs.map { it.route }
+                // the tab the current screen was opened from
+                val stack by navController.currentBackStack.collectAsState()
+                val currentTab = stack.lastOrNull { it.destination.route in tabRoutes }?.destination?.route
+
+                /* leave the UI to messsages screen if is messages related else keep the same UI for all the app */
+                val isMessagingScreen =
+                    currentRoute == AppRoutes.MESSAGES ||
+                            currentRoute == ConversationRoutes.RESERVATION_SELECTION ||
+                            currentRoute?.startsWith("messages/conversation/") == true ||
+                            currentRoute == ConversationRoutes.ADMIN_MESSAGES ||
+                            currentRoute?.startsWith("admin/messages/conversation/") == true
 
                 Scaffold(
+
                     topBar = {
-                        TopAppBar(
-                            modifier = Modifier,
-                            colors = topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                titleContentColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            title = { Text(text = "Cipher App") },
-                            navigationIcon = {
-                                if (showBackArrow) {
-                                    IconButton(onClick = { navController.navigateUp() }) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Back"
-                                        )
+                        /*Allow the UI messages have their own UI*/
+                        if (!isMessagingScreen) {
+                            TopAppBar(
+                                modifier = Modifier,
+                                colors = topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    titleContentColor = MaterialTheme.colorScheme.primary,
+                                ),
+                                title = { Text(text = "Cipher App") },
+                                navigationIcon = {
+                                    if (showBackArrow) {
+                                        IconButton(onClick = { navController.navigateUp() }) {
+                                            Icon(
+                                                Icons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = "Back"
+                                            )
+                                        }
+                                    }
+                                },
+                                actions = {
+                                    // Entrant: received notifications, Owner: sent notifications
+                                    // Admin: no bell, notifications are opened from the admin profile
+                                    if (activeRole != UserRole.ADMIN) {
+                                        IconButton(
+                                            onClick = {
+                                                navController.navigate(AppRoutes.notificationsFor(activeRole)) {
+                                                    launchSingleTop = true
+                                                }
+                                            },
+                                            modifier = Modifier.testTag("notificationsButton")
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Notifications,
+                                                contentDescription = "Notifications"
+                                            )
+                                        }
                                     }
                                 }
-                            },
-                            actions = {
-                                // Entrant: received notifications, Owner: sent notifications
-                                // Admin: no bell, notifications are opened from the admin profile
-                                if (activeRole != UserRole.ADMIN) {
-                                IconButton(
-                                    onClick = {
-                                        navController.navigate(AppRoutes.notificationsFor(activeRole)) {
-                                            launchSingleTop = true
-                                        }
-                                    },
-                                    modifier = Modifier.testTag("notificationsButton")
-                                ) {
-                                    Icon(
-                                        Icons.Default.Notifications,
-                                        contentDescription = "Notifications"
-                                    )
-                                }
-                                }
-                            }
-                        )
+                            )
+                        }
+
                     },
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.primary,
-                            windowInsets = NavigationBarDefaults.windowInsets
-                        ) {
-                            tabs.forEach { destination ->
-                                NavigationBarItem(
-                                    // startsWith so e.g. "owner/lotteries/create" still highlights Lotteries
-                                    selected = currentRoute?.startsWith(destination.route) == true,
-                                    onClick = { navigateToTab(navController, destination.route, tabs.map { it.route }) },
-                                    icon = {
-                                        Icon(
-                                            destination.icon,
-                                            contentDescription = destination.contentDescription
-                                        )
-                                    },
-                                    label = { Text(destination.label) },
-                                    modifier = Modifier.testTag(destination.route)
-                                )
+                        /*Allow the UI messages have their own UI*/
+                        if (!isMessagingScreen) {
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.primary,
+                                windowInsets = NavigationBarDefaults.windowInsets
+                            )
+                            {
+                                tabs.forEach { destination ->
+                                    NavigationBarItem(
+                                        selected = currentTab == destination.route,
+                                        onClick = { navigateToTab(navController, destination.route, tabRoutes) },
+                                        icon = {
+                                            Icon(
+                                                destination.icon,
+                                                contentDescription = destination.contentDescription
+                                            )
+                                        },
+                                        label = { Text(destination.label) },
+                                        modifier = Modifier.testTag(destination.route)
+                                    )
+                                }
                             }
                         }
+
                     }
                 ) { innerPadding ->
                     NavHost(
@@ -294,12 +334,66 @@ fun CampsiteApp(){
                             EntrantLotteriesView(navController, currentUserId)
                         }
                         composable(AppRoutes.MESSAGES) {
-                            MessageView()
+                            ConversationView(
+                                navController = navController,
+                                currentUserId = currentUserId,
+                                role = role
+                            )
+                        }
+                        composable(ConversationRoutes.RESERVATION_SELECTION) {
+                            ReservationSelectionView(
+                                navController = navController,
+                                currentUserId = currentUserId,
+                                role =activeRole
+                            )
+                        }
+                        /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
+                        on "how can I use arguments for navegation?"*/
+                        composable(
+                            route = ConversationRoutes.CONVERSATION, // "messages/conversation/{conversationId}"
+                            arguments = listOf(
+                                navArgument("conversationId") {
+                                    type = NavType.StringType // specify that conversationId is type string
+                                }
+                            )
+                        )
+                        { entry -> // conversationId
+
+                            // get conversation id
+                            val conversationId = entry.arguments?.getString("conversationId")
+
+                            // load profile repository
+                            val databaseProfileRepository = RepositoryDatabase.profileRepository
+
+                            if (!databaseProfileRepository.isProfilesLoaded.value) {
+                                LoadingScreen()
+                            } else {
+                                // get current user profile
+                                val currentUserProfile =
+                                    databaseProfileRepository.getProfileFromListById(currentUserId)
+
+                                // display ConversationScreen
+                                if (conversationId != null) {
+                                    ConversationScreen(
+                                        currentUserId = currentUserId,
+                                        currentUserProfile = currentUserProfile,
+                                        conversationId = conversationId,
+                                        onBackClick = {
+                                            navController.popBackStack()
+                                        }
+                                    )
+                                }
+                            }
                         }
                         composable(AppRoutes.ENTRANT_NOTIFICATIONS) {
                             NotificationView(
                                 currentUserId,
-                                onViewReservations = { navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS) }
+                                onViewReservations = {
+                                    // close notifications first, or its tab would reopen on it
+                                    navController.popBackStack()
+                                    navigateToTab(navController, AppRoutes.ENTRANT_RESERVATIONS, tabRoutes)
+                                    navController.popBackStack(AppRoutes.ENTRANT_RESERVATIONS, inclusive = false)
+                                }
                             )
                         }
                         composable(AppRoutes.SCAN_QR) {
@@ -328,9 +422,11 @@ fun CampsiteApp(){
                         // Owner notifications (US 02.05.01, 02.10.02):
                         // "Received" shows what was sent to the owner, e.g. "Lottery Drawn" results.
                         // "Sent" shows the waitlist messages this owner has broadcast.
-                        composable(AppRoutes.OWNER_NOTIFICATIONS) {
+                        composable(AppRoutes.OWNER_NOTIFICATIONS) { entry ->
                             // Now, owners should receive draw results and cancellations. And also see what they send
-                            var showSent by rememberSaveable { mutableStateOf(false) }
+                            var showSent by rememberSaveable {
+                                mutableStateOf(entry.savedStateHandle.get<Boolean>("sent") == true)
+                            }
                             Column {
                                 TabRow(selectedTabIndex = if (showSent) 1 else 0) {
                                     Tab(selected = !showSent, onClick = { showSent = false }, text = {Text("Received") })
@@ -352,7 +448,11 @@ fun CampsiteApp(){
                                     if (tabs.any { it.route == route }) {
                                         navigateToTab(navController, route, tabs.map { it.route })
                                     } else {
-                                        navController.navigate(route)
+                                        navController.navigate(route) { launchSingleTop = true }
+                                        // "Sent Notifications" opens on the Sent tab
+                                        if (route == AppRoutes.OWNER_NOTIFICATIONS) {
+                                            navController.currentBackStackEntry?.savedStateHandle?.set("sent", true)
+                                        }
                                     }
                                 },
                                 onSwitchView = if (isAdmin) switchView else null,
@@ -383,7 +483,7 @@ fun CampsiteApp(){
                             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
                             AdminCampsiteDetailView(
                                 campsiteId = campsiteId,
-                                onDeleted = { navController.popBackStack() }
+                                onDeleted = { navController.popFrom(backStackEntry) }
                             )
                         }
                         composable(AppRoutes.ADMIN_NOTIFICATION_LOG) {
@@ -410,6 +510,34 @@ fun CampsiteApp(){
                         }
                         composable(AppRoutes.ADMIN_NOTIFICATIONS) {
                             AdminNotificationsView(currentUserId)
+                        }
+
+                        // for messages
+                        composable(ConversationRoutes.ADMIN_MESSAGES) {
+                            AdminMessageLogsView(
+                                navController = navController,
+                                currentUserId = currentUserId
+                            )
+                        }
+                        composable(
+                            route = ConversationRoutes.ADMIN_CONVERSATION,
+                            arguments = listOf(
+                                navArgument("conversationId") {
+                                    type = NavType.StringType
+                                }
+                            )
+                        ) { entry ->
+
+                            val conversationId = entry.arguments?.getString("conversationId")
+
+                            if (conversationId != null) {
+                                AdminConversationChatScreen(
+                                    conversationId = conversationId,
+                                    onBackClick = {
+                                        navController.popBackStack()
+                                    }
+                                )
+                            }
                         }
                     }
                 }

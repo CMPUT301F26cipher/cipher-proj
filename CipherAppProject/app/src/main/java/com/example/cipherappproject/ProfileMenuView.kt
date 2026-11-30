@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ProfileMenuView.kt
+Date Written: 2026-11-05
+Author: Nethmini Mackenzy
+Purpose: Profile tab menu with rows for each role
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-05  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +41,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.ui.admin.AdminSwitchViewButtons
 import com.example.cipherappproject.ui.image.ProfileImage
+
+
+/*
+--------------------------------------------------------------------------------------
+Program Name: ProfileMenuView.kt
+Date Written: October 12, 2026
+Author: NA
+Purpose: Provide Menu UI
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Sofia      1.01     added messages to profile
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
 
 /** One row in the profile menu. */
 data class ProfileMenuItem(
@@ -50,6 +84,7 @@ fun profileMenuItemsFor(role: UserRole): List<ProfileMenuItem> {
             ProfileMenuItem("My Lotteries", AppRoutes.OWNER_LOTTERIES),
             ProfileMenuItem("Reservations", AppRoutes.OWNER_RESERVATIONS),
             ProfileMenuItem("Sent Notifications", AppRoutes.OWNER_NOTIFICATIONS),
+            ProfileMenuItem("Messages", AppRoutes.MESSAGES),
             ProfileMenuItem("Policy and Guidelines", AppRoutes.POLICY)
         )
         // Admin has its own profile screen (AdminProfileView), so this menu is not used for admin

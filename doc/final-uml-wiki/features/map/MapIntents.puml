@@ -1,0 +1,9 @@
+@startuml
+!include ../../style.puml
+
+class MapIntents {
+    +directionsUri(point: GeoPoint, label: String): String
+    +openDirections(context: Context, point: GeoPoint, label: String)
+    +DirectionsButton(point: GeoPoint, label: String, modifier: Modifier)
+}
+@enduml

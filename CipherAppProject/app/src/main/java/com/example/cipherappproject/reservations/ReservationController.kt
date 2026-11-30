@@ -32,6 +32,13 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
+ */
+
+/**
+ * Handles reservation actions such as cancelling and refund rules, and notifies the people involved.
+ */
 class ReservationController {
     private val reservationRepository get() = RepositoryDatabase.reservationRepository
     private val campsiteRepository get() = RepositoryDatabase.campsiteRepository

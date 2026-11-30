@@ -204,6 +204,7 @@ private fun ScanFrame() {
     }
 }
 
+/** Preview of [QRCodeView]. */
 @Preview
 @Composable
 fun QRPreview() {

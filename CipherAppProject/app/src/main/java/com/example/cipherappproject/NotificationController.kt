@@ -15,9 +15,15 @@ import java.util.Locale
  * An owner "broadcast" is shown as a single row in the sent Notifications screen
  * Each customer gets their own Notification document, so these are grouped together.
  * @property eventId the lottery the message was about
+ * @property title the message title
+ * @property message the message text
  * @property sentAt when the broadcast was sent
  * @property recipientCount how many entrants received it
  **/
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 data class SentNotificationGroup(
     val eventId: String,
     val title: String,
@@ -32,6 +38,8 @@ data class SentNotificationGroup(
  * 02.05.01: after a draw, the owner and co-owners also get a "Lottery Drawn" summary.
  * 02.10.01: owners can message every entrant on a lottery's waitlist.
  * Every notification goes through "send", which skips the users who opted out.
+ *
+ * Outstanding issues: notifications are in-app only (no push notifications).
  */
 
 class NotificationController {
@@ -48,6 +56,10 @@ class NotificationController {
     /* Check the user's notification setting.
         - It should return false if the user turned notifications off, or their profile isnt loaded yet
     */
+    /**
+     * @param userId the profile ID of the recipient
+     * @return true if the user has notifications turned on (false if off or their profile isn't loaded)
+     */
     fun canNotify(userId: String): Boolean {
         return profileRepository.getProfileFromListById(userId)?.notificationsEnabled ?: false
     }
@@ -287,12 +299,21 @@ class NotificationController {
     }
 
     // notifications sent to this user, newest first
+    /**
+     * @param userId the profile ID of the recipient
+     * @return the notifications sent to the user, newest first
+     */
     fun getReceived(userId: String): List<Notification> {
         return notificationRepository.getNotificationsFromListByUserId(userId)
             .sortedByDescending { it.createdAt }
     }
 
     // Mark a notification as read in firestore, and does nothing if it already is.
+    /**
+     * Marks a notification as read, doing nothing if it already is.
+     *
+     * @param notification the notification that was opened
+     */
     fun markAsRead(notification: Notification) {
         if (notification.isRead) return
         notificationRepository.updateNotification(notification.copy(isRead = true)) { result ->

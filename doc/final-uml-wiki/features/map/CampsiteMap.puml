@@ -1,0 +1,19 @@
+@startuml
+!include ../../style.puml
+
+class CampsiteMap {
+
+    +toLatLng(): LatLng
+    +CampsiteMap(markers: List<MapMarker>, modifier: Modifier, origin: GeoPoint, radiusKm: Double, selected: GeoPoint, onMarkerClick: (GeoPoint) -> Unit, onMapClick: () -> Unit, scrollEnabled: Boolean, bottomPadding: Dp)
+    -locationDot(): BitmapDescriptor
+    -circlePoints(origin: GeoPoint, radiusKm: Double): List<GeoPoint>
+    -boundsOf(points: List<GeoPoint>): LatLngBounds
+    +CampsiteLocationMap(point: GeoPoint, title: String, modifier: Modifier)
+}
+
+class MapMarker {
+    +point: GeoPoint
+    +title: String
+}
+
+@enduml

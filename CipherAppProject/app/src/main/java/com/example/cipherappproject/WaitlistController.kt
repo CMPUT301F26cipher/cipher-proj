@@ -23,6 +23,11 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used Anthropic Claude Sonnet 5.5 to update this file to work with the new database API (commit f1ca6fb), 2026-11-19
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
 
 /**
  * Implements lottery waiting lists for US 01.01.06, 01.01.07, 01.02.01, 02.09.01

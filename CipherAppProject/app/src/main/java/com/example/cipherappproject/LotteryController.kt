@@ -1,5 +1,27 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryController.kt
+Date Written: 2026-11-03
+Author: Justin Ham, Nethmini Mackenzy
+Purpose: Owner lottery creation, editing, validation and waitlist capacity
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-03  Justin  1.01     Built
+2026-11-28  Justin  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ * Used Anthropic CLaude Opus 5.5 to imlement owner waitlist notifications and co-owners suppoert, 2026-11-24
+ */
+
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.enums.LotteryStatus
 import com.example.cipherappproject.database.exceptions.PermissionException
@@ -174,10 +196,29 @@ class LotteryController {
         }
     }
 
+    /**
+     * Converts the waitlist capacity text into a number (US 02.04.07).
+     *
+     * @param capacityText what the owner typed in the capacity field
+     * @return the capacity, or null if the field is blank or not a number
+     */
     fun parseCapacity(capacityText: String): Int? = capacityText.trim().toIntOrNull()
 
+    /**
+     * Checks whether a lottery can still be edited (US 02.04.06).
+     *
+     * @param lottery the lottery to check
+     * @return true only while the lottery is OPEN (not yet drawn)
+     */
     fun canEdit(lottery: Lottery): Boolean = lottery.status == LotteryStatus.OPEN.name
 
+    /**
+     * Fills the edit form with a saved lottery's values (US 02.04.06).
+     * An unlimited waitlist is shown as an empty capacity field.
+     *
+     * @param lottery the saved lottery
+     * @return the form input to show in EditLotteryView
+     */
     fun toFormInput(lottery: Lottery): LotteryFormInput {
         // UNLIMITED_PARTICIPANTS is stored in Firestore, but shown as an empty field in the form
         val capacityText =
@@ -194,6 +235,15 @@ class LotteryController {
         )
     }
 
+    /**
+     * Copies the owner's form changes onto the original lottery (US 02.04.06).
+     * A blank capacity is saved as UNLIMITED_PARTICIPANTS.
+     * Call only after the input passes validation.
+     *
+     * @param original the lottery before editing
+     * @param input the validated form input
+     * @return an updated copy of the lottery to save
+     */
     fun applyChanges(original: Lottery, input: LotteryFormInput): Lottery {
         return original.copy(
             campsiteIds = input.campsiteIds.toMutableList(),
@@ -437,13 +487,16 @@ class LotteryController {
     }
 }
 
-/**
- * What the owner has typed into the lottery form.
- *
- * @property campsiteIds the owner's campsites included in this lottery (US 02.04.02)
- * @property capacity optional waitlist capacity; blank means unlimited (US 02.04.07)
- * @property coOwnerIds profile ids of the co-owners added in the form (US 02.04.08)
- */
+    /**
+     * What the owner has typed into the lottery form.
+     *
+     *  @property campsiteIds the owner's campsites included in this lottery (US 02.04.02)
+     *  @property registrationStart first day of registration, yyyy-MM-dd (US 02.04.03)
+     *  @property registrationEnd last day of registration, yyyy-MM-dd (US 02.04.03)
+     *  @property numWinners number of winners as typed (US 02.04.05)
+     *  @property capacity optional waitlist capacity; blank means unlimited (US 02.04.07)
+     *  @property coOwnerIds profile ids of the co-owners added in the form (US 02.04.08
+     */
 data class LotteryFormInput(
     val campsiteIds: Set<String> = emptySet(),
     val registrationStart: String = "",

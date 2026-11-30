@@ -33,6 +33,10 @@ import androidx.compose.runtime.setValue
  *
  * @return an error message, or null if the details can be saved
  */
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 fun validateProfileEdits(name: String, email: String, phone: String): String? {
     return when {
         name.isBlank() -> "Name cannot be empty."

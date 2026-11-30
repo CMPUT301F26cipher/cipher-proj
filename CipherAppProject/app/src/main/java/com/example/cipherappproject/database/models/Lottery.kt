@@ -38,7 +38,7 @@ NA
  * @property maxParticipants if owner decides a maximum number of participants
  * @property status use to help determine if the lottery is open, drawn, finished --> check enum class
  * @property createdAt when lottery was created --> changed to timestamp IT IS AUTOMATIC DO NOT ADD IT!
- *
+ * @property coOwnerIds profile ids of other owners who share this lottery (US 02.04.08)
  *
  */
 data class Lottery (
@@ -55,10 +55,20 @@ data class Lottery (
     val createdAt: Timestamp = Timestamp.now()
 ) {
 
+    /**
+     * Adds a campsite to the lottery.
+     *
+     * @param campsiteId the ID of the campsite to add
+     */
     fun addCampsiteIds(campsiteId: String) {
         campsiteIds.add(campsiteId)
     }
 
+    /**
+     * Removes a campsite from the lottery.
+     *
+     * @param campsiteId the ID of the campsite to remove
+     */
     fun removeCampsiteIds(campsiteId: String) {
         campsiteIds.remove(campsiteId)
     }

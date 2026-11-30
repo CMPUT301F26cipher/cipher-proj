@@ -17,13 +17,26 @@ import java.util.Locale
  * Build reservation and cancellation confirmations as CSV text that entrants can download.
  * Satisfy US 01.05.02, 01.07.02
  */
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 object ReservationCsv {
+
+    /** Column titles for the first row of every CSV file. */
     val HEADER = listOf(
         "Reservation ID", "Campsite", "Start date", "End date",
         "Status", "Price per night", "Total price"
     )
 
     // turn reservations into CSV text: a header row, and then one row per reservation
+    /**
+     * Builds a CSV of reservations.
+     *
+     * @param reservations the reservations to include
+     * @param campsiteName looks up a campsite's name from its ID
+     * @return the CSV text, with a header row
+     */
     fun build(reservations: List<Reservation>, campsiteName: (String) -> String): String {
         val rows = reservations.map { r ->
             listOf(
@@ -42,6 +55,10 @@ object ReservationCsv {
 }
 
     // Wrap a value in quotes if it contains comma, quote or newline. Ensure csv stays valid.
+    /**
+     * @param value the text of one CSV cell
+     * @return [value], quoted and escaped if it contains a comma, quote or newline
+     */
     fun escape(value: String): String {
         // CSV rule: a quote inside a quoted value is written as two quotes ("")
         return if (value.any { it == ',' || it == '"' || it == '\n' }) {

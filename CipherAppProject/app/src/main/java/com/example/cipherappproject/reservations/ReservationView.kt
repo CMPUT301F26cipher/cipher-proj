@@ -1,5 +1,7 @@
 package com.example.cipherappproject.reservations
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,6 +73,10 @@ Future Enhancements
 NA
  */
 
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
+ */
+
 // Google, Gemini Flash, "syntax for button in kotlin android studio", 2026-10-27
 
 
@@ -87,7 +93,9 @@ NA
 @Composable
 fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservation) -> Unit = {}) {
     val reservations = remember { ReservationList(userID, isOwner) }
-    val controller = remember { ReservationController() }
+    // saved, so coming back from the rating screen keeps the same list
+    var savedStatus by rememberSaveable { mutableStateOf(Status.ACTIVE) }
+    val controller = remember { ReservationController().apply { currentStatus = savedStatus } }
 
     // START OF AI GEN SECTION
     // Anthropic, Claude Opus 5.5, "if i want to connect a timer from a view to model how would a
@@ -105,8 +113,9 @@ fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservatio
     }
     // END oF AI GEN SECTION
 
-    var showCalendar by remember { mutableStateOf(false) }
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
     if (isOwner && showCalendar) {
+        BackHandler { showCalendar = false }
         OwnerBookingCalendar(ownerId = userID, onBack = { showCalendar = false })
         return
     }
@@ -116,7 +125,10 @@ fun ReservationScreen(userID: String, isOwner: Boolean, onRateClick: (Reservatio
         Spacer(modifier = Modifier.height(8.dp))
         ReservationStatusSelector(
             controller.currentStatus,
-            onStatusSelected = { newStatus -> controller.currentStatus = newStatus}
+            onStatusSelected = { newStatus ->
+                controller.currentStatus = newStatus
+                savedStatus = newStatus
+            }
         )
 
         // owners can see how full their campsites are, day by day
@@ -216,6 +228,7 @@ fun DisplayListContent(
 
     // owner opened a reservation: show its details with the reject button
     selected?.let { target ->
+        BackHandler { selected = null }
         ReservationDetail(
             reservation = target,
             helpers = remember(target) { ReservationListHelpers(target, true) },
@@ -347,6 +360,7 @@ fun DisplayListContent(
     }
 }
 
+/** @return the name of the reserved campsite, or "this campsite" if it cannot be found */
 private fun campsiteRepoName(reservation: Reservation): String =
     RepositoryDatabase.campsiteRepository.getCampsiteFromListById(reservation.campsiteId)?.campsiteName
         ?: "this campsite"
@@ -461,6 +475,7 @@ fun ReservationRow(
     }
 }
 
+/** Preview of [ReservationScreen]. */
 @Preview
 @Composable
 fun ReservationPreview() {
