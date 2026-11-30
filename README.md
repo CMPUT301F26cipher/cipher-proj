@@ -23,7 +23,3 @@ Starlit works to replace that race by utilizing a **lottery**. As Campsite owner
 2. Put `google-services.json` from the team's Firebase project in `CipherAppProject/app/`.
 3. Add `MAPS_API_KEY=your_key` to `CipherAppProject/local.properties`.
 4. Run the app on an emulator or a device (Android 8.0 / API 26 or newer).
-
-
-### UML Class Diagrams
-PlantUML to edit <note: remember to add how - shira>
