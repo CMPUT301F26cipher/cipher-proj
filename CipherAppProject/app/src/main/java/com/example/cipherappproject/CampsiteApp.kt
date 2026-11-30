@@ -101,7 +101,7 @@ import com.example.cipherappproject.ui.admin.AdminRatingListView
 import com.example.cipherappproject.ui.conversation.ConversationScreen
 import com.example.cipherappproject.ui.conversation.ConversationView
 import com.example.cipherappproject.ui.conversation.ReservationSelectionView
-import com.example.cipherappproject.ui.conversation.admin.AdminConversationChatScreen
+import com.example.cipherappproject.ui.conversation.admin.AdminConversationLogScreen
 import com.example.cipherappproject.ui.conversation.admin.AdminMessageLogsView
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
@@ -531,7 +531,7 @@ fun CampsiteApp(){
                             val conversationId = entry.arguments?.getString("conversationId")
 
                             if (conversationId != null) {
-                                AdminConversationChatScreen(
+                                AdminConversationLogScreen(
                                     conversationId = conversationId,
                                     onBackClick = {
                                         navController.popBackStack()

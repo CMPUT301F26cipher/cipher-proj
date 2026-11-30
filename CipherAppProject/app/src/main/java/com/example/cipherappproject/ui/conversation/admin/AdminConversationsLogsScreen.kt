@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -46,7 +47,26 @@ import java.util.Locale
 import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
+import com.example.cipherappproject.database.provider.RepositoryDatabase
+import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
+import com.example.cipherappproject.database.repositories.ImageRepository
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: AdminConversationLogScreen.kt
+Date Written: November 29, 2026
+Author: Sofia Arturo Gomez
+Purpose: Logic and UI for conversations for admin
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Sofia      1.01     added skeleton
+2026-11-30  Sofia      1.02     added Images with database
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
 
 /**
  * Admin screen listing every conversation in the app.
@@ -161,12 +181,34 @@ fun AdminConversationRow(
     ) {
 
         Box(
-            modifier = Modifier.size(52.dp),
+            modifier = Modifier.size(56.dp),
             contentAlignment = Alignment.Center
         ) {
-            DisplayImage(
-                R.drawable.default_profile_icon,
-                "Conversation"
+            // Owner profile picture (behind)
+            DisplayNetworkImage(
+                imageUrl = ownerProfile?.imageProfilePath
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
+                contentDescription = "Owner Profile Image",
+                modifier = Modifier
+                    .size(38.dp)
+                    .align(Alignment.TopStart),
+                defaultImage = R.drawable.default_profile_icon,
+                shape = CircleShape
+            )
+
+            // Entrant profile picture (in front)
+            DisplayNetworkImage(
+                imageUrl = entrantProfile?.imageProfilePath
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
+                contentDescription = "Entrant Profile Image",
+                modifier = Modifier
+                    .size(38.dp)
+                    .align(Alignment.BottomEnd)
+                    .border(2.dp, Color.White, CircleShape),
+                defaultImage = R.drawable.default_profile_icon,
+                shape = CircleShape
             )
         }
 
