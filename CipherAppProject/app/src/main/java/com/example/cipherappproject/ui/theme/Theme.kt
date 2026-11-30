@@ -55,6 +55,11 @@ private val starlitScheme = lightColorScheme(
     onTertiaryFixedVariant = DeepBrown,
 )
 
+/**
+ * The app's Material theme.
+ *
+ * @param content the UI shown inside the theme
+ */
 @Composable
 fun CipherAppProjectTheme(content: @Composable () -> Unit) {
     MaterialTheme(

@@ -10,6 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
+/**
+ * Screen shown when the account could not be created or loaded.
+ *
+ * @param modifier modifier applied to the screen
+ */
 @Composable
 fun AccountErrorView(
     modifier: Modifier = Modifier

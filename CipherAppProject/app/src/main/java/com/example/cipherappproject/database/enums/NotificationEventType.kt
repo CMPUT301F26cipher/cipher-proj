@@ -17,6 +17,7 @@ NA
  */
 
 
+/** What kind of event a notification is about. */
 enum class NotificationEventType {
     CAMPSITE,
     RESERVATION,

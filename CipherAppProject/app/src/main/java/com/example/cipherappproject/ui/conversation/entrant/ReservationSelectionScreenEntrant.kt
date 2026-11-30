@@ -190,6 +190,13 @@ fun ReservationSelectionScreenEntrant(
 
 
 
+/**
+ * Row for one of the entrant's reservations, showing the campsite and stay details.
+ *
+ * @param reservation the reservation to show
+ * @param campsite the reserved campsite
+ * @param onClick called when the row is tapped
+ */
 @Composable
 fun ConversationReservationsRow(
     reservation: Reservation,

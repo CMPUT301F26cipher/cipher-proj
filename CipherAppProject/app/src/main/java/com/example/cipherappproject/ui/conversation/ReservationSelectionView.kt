@@ -22,6 +22,7 @@ Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
 2026-11-28  Sofia      1.01     added skeleton
+2026-11-29  Sofia      1.01     added selection by role
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA

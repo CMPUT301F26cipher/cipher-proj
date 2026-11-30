@@ -162,6 +162,13 @@ fun ConversationsScreen(
 
 
 
+/**
+ * Row summarizing a single conversation with the other user's name and picture.
+ *
+ * @param conversation the conversation to summarize
+ * @param otherUserProfile profile of the other participant, or null if not loaded
+ * @param onClick called when the row is tapped
+ */
 @Composable
 fun ConversationRow(
     conversation: Conversation,
@@ -230,6 +237,12 @@ fun ConversationRow(
 
 
 
+/**
+ * Displays a drawable resource image.
+ *
+ * @param pathImage drawable resource id
+ * @param imageDesc content description for accessibility
+ */
 @Composable
 fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no, "no")*/
     if (pathImage == R.drawable.default_profile_icon) {

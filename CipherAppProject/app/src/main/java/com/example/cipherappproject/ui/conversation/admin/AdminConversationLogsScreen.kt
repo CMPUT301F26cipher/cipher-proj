@@ -48,6 +48,12 @@ import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
 
+/**
+ * Read-only admin screen showing every message of one conversation.
+ *
+ * @param conversationId id of the conversation to display
+ * @param onBackClick called when the back button is tapped
+ */
 @Composable
 fun AdminConversationChatScreen(
     conversationId: String,
@@ -205,6 +211,12 @@ fun AdminConversationChatScreen(
     }
 }
 
+/**
+ * Row for one message in the admin conversation log, aligned by whether the owner sent it.
+ *
+ * @param message the message to display
+ * @param ownerId profile id of the campsite owner in this conversation
+ */
 @Composable
 fun AdminMessagesConversationRow(
     message: Message,

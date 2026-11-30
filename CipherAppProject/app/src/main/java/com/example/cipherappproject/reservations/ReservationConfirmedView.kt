@@ -35,6 +35,7 @@ Date        Person     CSR#     Description
 --------------------------------------------------------------------------------------
  */
 
+/** Helpers for finding the reservation made from a lottery win. */
 object ReservationConfirmation {
     /**
      * The reservation [userId] made through [lotteryId], newest first if there are several

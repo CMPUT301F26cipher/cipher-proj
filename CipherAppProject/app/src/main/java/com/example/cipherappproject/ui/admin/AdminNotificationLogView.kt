@@ -39,6 +39,13 @@ import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
 import java.text.DateFormat
 
+/**
+ * One row of the admin notification log.
+ *
+ * @property notification the notification
+ * @property fromName the sender's name, or "System"
+ * @property toName the recipient's name
+ */
 data class NotificationLogEntry(
     val notification: Notification,
     val fromName: String,

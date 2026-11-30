@@ -353,6 +353,7 @@ fun DisplayListContent(
     }
 }
 
+/** @return the name of the reserved campsite, or "this campsite" if it cannot be found */
 private fun campsiteRepoName(reservation: Reservation): String =
     RepositoryDatabase.campsiteRepository.getCampsiteFromListById(reservation.campsiteId)?.campsiteName
         ?: "this campsite"
@@ -496,6 +497,7 @@ fun ReservationRow(
     }
 }
 
+/** Preview of [ReservationScreen]. */
 @Preview
 @Composable
 fun ReservationPreview() {

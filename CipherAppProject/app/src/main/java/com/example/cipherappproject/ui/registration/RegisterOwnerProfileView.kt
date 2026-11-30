@@ -28,12 +28,25 @@ import androidx.compose.ui.unit.dp
 import android.util.Patterns
 
 // Stores campsite owner registration information
+/**
+ * The details a campsite owner enters when registering.
+ *
+ * @property fullName the owner's full name
+ * @property emailAddress the owner's email address
+ * @property phoneNumber the owner's phone number
+ */
 data class OwnerDetails(
     val fullName: String,
     val emailAddress: String,
     val phoneNumber: String
 )
 
+/**
+ * Registration form for a campsite owner.
+ *
+ * @param modifier modifier applied to the form
+ * @param onConfirmRegistration called with the entered details when the owner confirms
+ */
 @Composable
 fun ownerProfileView(
     modifier: Modifier = Modifier,

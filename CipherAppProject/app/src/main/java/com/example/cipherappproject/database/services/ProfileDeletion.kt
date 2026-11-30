@@ -24,6 +24,7 @@ Future Enhancements
 NA
  */
 
+/** Planned service for removing a profile together with the data tied to it. Not implemented yet. */
 class ProfileDeletion(
     private val profileRepository: ProfileRepository,
     private val reservationRepository: ReservationRepository,
