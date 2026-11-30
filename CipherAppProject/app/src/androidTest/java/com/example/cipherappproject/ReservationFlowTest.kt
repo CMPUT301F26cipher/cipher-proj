@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ReservationFlowTest.kt
+Date Written: 2026-11-21
+Author: Nethmini Mackenzy
+Purpose: UI tests for reservations
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-21  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule

@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ProfileMenuView.kt
+Date Written: 2026-11-05
+Author: Nethmini Mackenzy
+Purpose: Profile tab menu with rows for each role
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-05  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

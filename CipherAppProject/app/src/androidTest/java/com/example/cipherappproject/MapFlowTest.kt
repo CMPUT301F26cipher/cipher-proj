@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: MapFlowTest.kt
+Date Written: 2026-11-29
+Author: Nethmini Mackenzy
+Purpose: UI tests for the map features
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import android.Manifest
 import android.app.Instrumentation
 import android.content.Intent

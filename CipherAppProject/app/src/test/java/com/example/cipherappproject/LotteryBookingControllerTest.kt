@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryBookingControllerTest.kt
+Date Written: 2026-11-03
+Author: Justin Ham, Nethmini Mackenzy
+Purpose: Unit tests for LotteryBookingController
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-03  Justin  1.01     Built
+2026-11-28  Justin  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.models.Lottery
 import com.example.cipherappproject.database.models.LotteryEntry
