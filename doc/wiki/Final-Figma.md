@@ -10,6 +10,9 @@
 ### ENTRANT (1)
 ![ENTRANT (1).png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-patch-1/doc/final-figma/ENTRANT%20(1).png)
 
+### Entire Figma Design
+![Entire Figma Design.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-patch-1/doc/final-figma/Entire%20Figma%20Design.png)
+
 ### Notifications
 ![Notifications.png](https://github.com/CMPUT301F26cipher/cipher-proj/raw/shira-patch-1/doc/final-figma/Notifications.png)
 
