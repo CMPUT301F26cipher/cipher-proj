@@ -5,10 +5,11 @@ import androidx.compose.runtime.mutableStateOf
 import com.example.cipherappproject.database.exceptions.DataConversionException
 import com.example.cipherappproject.database.exceptions.NotFoundException
 import com.example.cipherappproject.database.exceptions.ValidationException
+import com.example.cipherappproject.database.models.Conversation
 import com.example.cipherappproject.database.models.Message
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-
+import com.google.firebase.Timestamp
 /*
 --------------------------------------------------------------------------------------
 Program Name: MessageRepository.kt
@@ -22,7 +23,8 @@ Date        Person     CSR#     Description
 2026-11-12  Sofia      1.01     added skeleton
 2026-11-15  Sofia      1.02     added states to the local list and changes init too
 2026-11-15  Sofia      1.03     added custom exceptions
-2026-11-19  Sofia      1.04     added custom exceptions
+2026-11-19  Sofia      1.04     added more custom exceptions
+2026-11-28  Sofia      1.05     added transaction to add both message and conversation in one transaction
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
@@ -79,21 +81,47 @@ class MessageRepository {
         // create a reference and id to the new Message
         val conversationRef = db.collection("conversations").document(conversationId)
 
+        if (conversationId.isBlank()) {
+            result(Result.failure(
+                ValidationException("Conversation ID cannot be empty.")
+            ))
+            return
+        }
+
+        if (fromUserId.isBlank()) {
+            result(Result.failure(
+                ValidationException("Sender ID cannot be empty.")
+            ))
+            return
+        }
+
+        if (message.isBlank()) {
+            result(Result.failure(
+                ValidationException("Message cannot be empty.")
+            ))
+            return
+        }
+
 
         db.runTransaction { transaction ->
-            val messageSnapshot = transaction.get(conversationRef)
+
+            val conversationSnapshot = transaction.get(conversationRef)
 
             // Check if the parent Conversation exists
-            if (!messageSnapshot.exists()) {
+            if (!conversationSnapshot.exists()) {
                 throw NotFoundException("Conversation does not exist.")
             }
+
+            // Convert snapshot into Conversation object
+            val conversation = conversationSnapshot.toObject(Conversation::class.java)
+                ?: throw DataConversionException("Failed to convert Conversation.")
 
             val messageRef = conversationRef
                 .collection("messages")
                 .document()
 
             // create Message object
-            val message = Message(
+            val newMessage = Message(
                 messageId = messageRef.id,
                 conversationId = conversationId,
                 fromUserId = fromUserId,
@@ -102,8 +130,15 @@ class MessageRepository {
 
             )
 
-            // set entry
-            transaction.set(messageRef, message)
+            // Create an updated copy of the Conversation
+            val updatedConversation = conversation.copy(
+                lastMessage = message,
+                updatedAt = Timestamp.now()
+            )
+
+            // set entry for both
+            transaction.set(messageRef, newMessage)
+            transaction.set(conversationRef, updatedConversation)
 
             // return id
             messageRef.id
