@@ -5,7 +5,7 @@
 
 ' Campsite
 !include_once ../features/campsite/_index.puml
-
+!include_once ../features/reservation/_index.puml
 !include_once ../features/lottery/LotteryBookingController.puml
 
 

@@ -20,6 +20,7 @@
 * [tue, Oct 27 - meeting mins](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/tue%2C%20Oct%2027%20-%20meeting%20mins.md)
 * [tue, Oct 13 - meeting min](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/tue%2C%20Oct%2013%20-%20meeting%20min.md)
 * [sun, oct 25 - meeting mins](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/sun%2C%20oct%2025%20-%20meeting%20mins.md)
+* [sun, nov 29 - meeting min](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/sun%2C%20nov%2029%20-%20meeting%20min.md)
 * [sun, nov 15 - meeting min](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/sun%2C%20nov%2015%20-%20meeting%20min.md)
 * [sat, oct 17 - meeting min](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/sat%2C%20oct%2017%20-%20meeting%20min.md)
 * [mon, oct 26 - meeting min](https://github.com/CMPUT301F26cipher/cipher-proj/blob/shira-final-uml/doc/meeting-notes/mon%2C%20oct%2026%20-%20meeting%20min.md)

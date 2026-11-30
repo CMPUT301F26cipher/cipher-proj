@@ -10,15 +10,6 @@
 ' msg
 !include_once ../features/messages/_index.puml
 
-' from database
-!include_once ../database/models/Profile.puml
-!include_once ../database/models/Device.puml
-
-!include_once ../database/enums/ProfileRole.puml
-!include_once ../database/enums/ProfileStatus.puml
-
-!include_once ../database/repositories/ProfileRepository.puml
-
 ProfileMenuView -left- ProfileMenuItem
 ProfileMenuView -- ProfileSettingsView
 ProfileSettingsView -- AccountController
