@@ -11,8 +11,8 @@ ImageController "1" --> "1" profileRepository
 ImageController "1" --> "1" campsiteRepository
 ImageController "1" --> "1" mainHandler
 
-' ImageView
-ImageView "1" o-- "1" ImageController
+' ImageViews
+ImageViews "1" o-- "1" ImageController
 
 ' ProfileImageEditor
 ProfileImageEditor "1" o-- "1" ImageController

@@ -2,5 +2,9 @@
 ' Utilize Firebase for storing campsite details, reservation lists, and real-time status updates.
 !include ../style.puml
 
+!include ../database/enums/_index.puml
+!include ../database/models/_index.puml
+!include ../database/repositories/_index.puml
+
 
 @enduml
