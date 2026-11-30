@@ -40,3 +40,7 @@ Anthropic, Claude Opus 5.5, used to create the code in the file AdminNotificatio
 Anthropic, Claude Sonnet 5.5, used to create the dummy policy and guidelines text that goes in PolicyView.kt, 2026-11-29
 
 Anthropic, Claude Opus 5.5, used to create tests for admin, profile editing and profile deletion, 2026-11-27
+
+Anthropic, Claude Sonnet 5.5, used to create BookingCalendarTest, BookingPeriodTest, ReservationRefundTest, ReservationCsvTest, ReservationConfirmationMessageTest, and RejectReservationTest.
+
+Anthropic, Claude Sonnet 5.5, used to generate KDoc documentation to each source file that still needed it. No actual changes to code
