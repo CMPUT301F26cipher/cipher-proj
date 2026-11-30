@@ -206,6 +206,12 @@ class MessagingPreviewActivity : ComponentActivity() {
 }
 
 
+/**
+ * Displays a drawable resource image.
+ *
+ * @param pathImage drawable resource id
+ * @param imageDesc content description for accessibility
+ */
 @Composable
 fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no, "no")*/
     Image(
@@ -217,6 +223,9 @@ fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no
 /*Just to test from a local image! use picker but the logic is similar! thank you! */
 /*Learned and taken from OpenAI, ChatGPT on 2026-11-26
 on "can you help me improve this local test to get the image locally pass it to uri and display it? "*/
+/**
+ * Test screen that picks a local image and uploads it, to try the image upload flow.
+ */
 @Composable
 fun ImageUploadTestScreen() {
 

@@ -42,7 +42,7 @@ import kotlin.random.Random
         return end.isBefore(today)
     }
 
-    /*
+    /**
         It should randomely order the registered entries and return updated copies
         positions 1..N, the first [numWinners] are WINNER, the rest NOT_SELECTED.
         Entries wih any other status, i.e. withdrawn are left out
@@ -65,7 +65,7 @@ import kotlin.random.Random
             }
      }
 
-     /*
+     /**
         Draw one lottery, save the results
         Mark it PROCESSING, so it is no longer OPEN and won't be drawn twice,
         then saves every entry, then marks the lottery COMPLETED
@@ -102,6 +102,11 @@ import kotlin.random.Random
 
       // Draw every lottery whose registration has ended, and does nothing until the data has loaded. 
 
+      /**
+       * Draws every lottery whose registration has ended. Does nothing until the data has loaded.
+       *
+       * @param today the date used to decide which lotteries have ended
+       */
       fun drawExpiredLotteries(today: LocalDate = LocalDate.now()) {
         if (!lotteryRepository.isLotteriesLoaded.value || !entryRepository.isLotteriesEntriesLoaded.value
       ) return

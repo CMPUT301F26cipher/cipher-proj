@@ -288,6 +288,12 @@ fun ConversationScreen(
 }
 
 
+/**
+ * Row for one message in a conversation; aligns it to the right when the current user sent it.
+ *
+ * @param message the message to display
+ * @param currentUserId id of the signed-in user, used to decide whether the message is theirs
+ */
 @Composable
 fun MessagesConversationRow(
     message: Message,
@@ -310,6 +316,12 @@ fun MessagesConversationRow(
     }
 }
 
+/**
+ * Chat bubble showing a message's text and timestamp.
+ *
+ * @param message the message to display
+ * @param isMyMessage true if the signed-in user sent it, which changes the bubble's color and alignment
+ */
 @Composable
 fun MessageBubble(
     message: Message,
