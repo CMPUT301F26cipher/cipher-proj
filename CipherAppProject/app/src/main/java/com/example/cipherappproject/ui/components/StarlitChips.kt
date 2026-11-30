@@ -83,13 +83,12 @@ fun <T> SegmentedTabs(
     onSelected: (T) -> Unit,
     label: (T) -> String,
     modifier: Modifier = Modifier,
-    fill: Boolean = true,
     optionModifier: (T) -> Modifier = { Modifier },
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
         modifier = modifier
-            .then(if (fill) Modifier.fillMaxWidth() else Modifier)
+            .fillMaxWidth()
             .background(scheme.secondaryContainer, StarlitShapes.pill)
             .padding(4.dp)
             .selectableGroup(),
@@ -99,7 +98,7 @@ fun <T> SegmentedTabs(
             val isSelected = option == selected
             Box(
                 modifier = optionModifier(option)
-                    .then(if (fill) Modifier.weight(1f) else Modifier)
+                    .weight(1f)
                     .heightIn(min = 40.dp)
                     .clip(StarlitShapes.pill)
                     .background(if (isSelected) scheme.primary else Color.Transparent)

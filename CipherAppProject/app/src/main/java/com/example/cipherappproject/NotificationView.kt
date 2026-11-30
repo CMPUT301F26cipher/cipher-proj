@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.database.enums.NotificationEventType
 import com.example.cipherappproject.database.models.Lottery
+import com.example.cipherappproject.database.models.Notification
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +47,11 @@ Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification a
 private fun formatTime(time: Timestamp): String =
     DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(time.toDate())
 
+private fun isLotteryWin(n: Notification): Boolean =
+    n.eventType == NotificationEventType.LOTTERY.name &&
+            n.fromUserId.isBlank() &&
+            n.title == "You won the lottery!"
+
 /**
  * Views for the notification inbox, the owner's Sent list and the
  * Send-to-waitlist dialog (US 01.03.01, 02.10.01, 02.10.02)
@@ -55,7 +61,11 @@ private fun formatTime(time: Timestamp): String =
  * Oustanding Issues: NA
  */
 @Composable
-fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {}) {
+fun NotificationView(
+    currentUserId: String,
+    onViewReservations: () -> Unit = {},
+    onViewLotteries: () -> Unit = {}
+) {
     val controller = remember { NotificationController() }
     val notifications = controller.getReceived(currentUserId)
     LazyColumn(
@@ -78,6 +88,7 @@ fun NotificationView(currentUserId: String, onViewReservations: () -> Unit = {})
                         controller.markAsRead(n)
                         // a reservation notification opens the entrant's reservations
                         if (n.eventType == NotificationEventType.RESERVATION.name) onViewReservations()
+                        if (isLotteryWin(n)) onViewLotteries()
                     }
                     .testTag("notification_${n.notificationId}")
             ) {
