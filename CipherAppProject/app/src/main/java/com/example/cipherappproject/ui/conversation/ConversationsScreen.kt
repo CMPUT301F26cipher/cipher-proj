@@ -59,18 +59,21 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-25  Sofia      1.01     added skeleton
 2026-11-28  Sofia      1.02     improved UI design
-2026-11-28  Sofia      1.03     added UI read only if is admin
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
  */
 
 /**
- * Screen that display a circular progress indicator
+ * Display the UI for all conversations for the user
  *
  * @param currentUserId
- *
- * @return Unit
+ * @param currentUserProfile
+ * @param userConversations
+ * @param conversationProfiles
+ * @param onConversationClick
+ * @param onBackClick
+ * @param onCreateConversationClick
  */
 
 @Composable
@@ -82,24 +85,20 @@ fun ConversationsScreen(
     onConversationClick: (String) -> Unit,
     onBackClick: () -> Unit,
     onCreateConversationClick: () -> Unit,
-    readOnly: Boolean = false
 ) {
 
     Scaffold(
 
         floatingActionButton = {
-            // if is not admin
-            if (!readOnly){
-                FloatingActionButton(
-                    onClick = onCreateConversationClick,
-                    containerColor = Color(0xFF416B96),
-                    contentColor = Color.White
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Start conversation"
-                    )
-                }
+            FloatingActionButton(
+                onClick = onCreateConversationClick,
+                containerColor = Color(0xFF416B96),
+                contentColor = Color.White
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Start conversation"
+                )
             }
 
         }

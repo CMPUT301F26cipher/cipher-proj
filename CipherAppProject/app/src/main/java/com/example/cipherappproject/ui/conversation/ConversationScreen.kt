@@ -65,27 +65,25 @@ Modification History:
 Date        Person     CSR#     Description
 2026-11-25  Sofia      1.01     added skeleton
 2026-11-28  Sofia      1.02     improved UI design
-2026-11-28  Sofia      1.03     added UI read only if is admin
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
  */
 
 /**
- * Screen that display a circular progress indicator
+ * Display the UI for all conversations for the user
  *
  * @param currentUserId
- *
- * @return Unit
+ * @param currentUserProfile
+ * @param conversationId
+ * @param onBackClick
  */
-
 @Composable
 fun ConversationScreen(
     currentUserId: String,
     currentUserProfile: Profile?,
     conversationId: String,
     onBackClick: () -> Unit,
-    readOnly: Boolean = false
 ) {
     val messageRepository = RepositoryDatabase.messageRepository
 
@@ -221,70 +219,67 @@ fun ConversationScreen(
 
             }
 
-            // if admin they can not see reply a message
-            if (!readOnly){
-                // Message input
-                Row(
+            // Message input
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            )
+            {
+                OutlinedTextField(
+                    value = newMessage,
+                    onValueChange = { newMessage = it },
+                    placeholder = {
+                        Text("Type your message...")
+                    },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Color.White, // focusedContainerColor: background color when the user taps the field and starts typing.
+                        unfocusedContainerColor = Color.White, // unfocusedContainerColor: background color when the field isn't selected.
+                        focusedBorderColor = Color(0xFF416B96),
+                        unfocusedBorderColor = Color(0xFFD9E8F7)
+                    ),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .weight(1f)
+                        .padding(start = 10.dp)
                 )
-                {
-                    OutlinedTextField(
-                        value = newMessage,
-                        onValueChange = { newMessage = it },
-                        placeholder = {
-                            Text("Type your message...")
-                        },
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Color.White, // focusedContainerColor: background color when the user taps the field and starts typing.
-                            unfocusedContainerColor = Color.White, // unfocusedContainerColor: background color when the field isn't selected.
-                            focusedBorderColor = Color(0xFF416B96),
-                            unfocusedBorderColor = Color(0xFFD9E8F7)
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = 10.dp)
-                    )
 
-                    IconButton(
-                        onClick = {
-                            val messageText = newMessage.trim()
+                IconButton(
+                    onClick = {
+                        val messageText = newMessage.trim()
 
-                            if (messageText.isNotEmpty()){
-                                messageRepository.addMessage(
-                                    conversationId = conversationId,
-                                    fromUserId = currentUserId,
-                                    message = messageText,
-                                    status = MessageStatus.SENT.name,
-                                ) { result ->
+                        if (messageText.isNotEmpty()){
+                            messageRepository.addMessage(
+                                conversationId = conversationId,
+                                fromUserId = currentUserId,
+                                message = messageText,
+                                status = MessageStatus.SENT.name,
+                            ) { result ->
 
-                                    result.onSuccess { messageId ->
-                                        newMessage = ""
-                                    }
-
-                                    result.onFailure { exception ->
-                                    }
-
+                                result.onSuccess { messageId ->
+                                    newMessage = ""
                                 }
+
+                                result.onFailure { exception ->
+                                }
+
                             }
-                        },
-                        modifier = Modifier
-                            .background(
-                                Color(0xFF416B96),
-                                CircleShape
-                            ),
-                        enabled = newMessage.isNotBlank()
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send message",
-                            tint = Color.White // color of the symbol!
-                        )
-                    }
+                        }
+                    },
+                    modifier = Modifier
+                        .background(
+                            Color(0xFF416B96),
+                            CircleShape
+                        ),
+                    enabled = newMessage.isNotBlank()
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Send message",
+                        tint = Color.White // color of the symbol!
+                    )
                 }
             }
 

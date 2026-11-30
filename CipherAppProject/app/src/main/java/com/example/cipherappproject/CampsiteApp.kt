@@ -95,6 +95,8 @@ import com.example.cipherappproject.ui.admin.AdminRatingListView
 import com.example.cipherappproject.ui.conversation.ConversationScreen
 import com.example.cipherappproject.ui.conversation.ConversationView
 import com.example.cipherappproject.ui.conversation.ReservationSelectionView
+import com.example.cipherappproject.ui.conversation.admin.AdminConversationChatScreen
+import com.example.cipherappproject.ui.conversation.admin.AdminMessageLogsView
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 
@@ -211,9 +213,12 @@ fun CampsiteApp(){
 //      var selectedDestination by rememberSaveable { mutableIntStateOf(startDestination.ordinal) }
 
                 /* leave the UI to messsages screen if is messages related else keep the same UI for all the app */
-                val isMessagingScreen = currentRoute == AppRoutes.MESSAGES ||
-                        currentRoute == ConversationRoutes.RESERVATION_SELECTION ||
-                        currentRoute?.startsWith("messages/conversation/") == true
+                val isMessagingScreen =
+                    currentRoute == AppRoutes.MESSAGES ||
+                            currentRoute == ConversationRoutes.RESERVATION_SELECTION ||
+                            currentRoute?.startsWith("messages/conversation/") == true ||
+                            currentRoute == ConversationRoutes.ADMIN_MESSAGES ||
+                            currentRoute?.startsWith("admin/messages/conversation/") == true
 
                 Scaffold(
 
@@ -326,7 +331,8 @@ fun CampsiteApp(){
                         composable(ConversationRoutes.RESERVATION_SELECTION) {
                             ReservationSelectionView(
                                 navController = navController,
-                                currentUserId = currentUserId
+                                currentUserId = currentUserId,
+                                role =activeRole
                             )
                         }
                         /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
@@ -392,7 +398,8 @@ fun CampsiteApp(){
                         composable(ConversationRoutes.RESERVATION_SELECTION) {
                             ReservationSelectionView(
                                 navController = navController,
-                                currentUserId = currentUserId
+                                currentUserId = currentUserId,
+                                role = activeRole
                             )
                         }
                         /*Learned and taken from OpenAI, ChatGPT on 2026-11-29
@@ -532,6 +539,34 @@ fun CampsiteApp(){
                         }
                         composable(AppRoutes.ADMIN_NOTIFICATIONS) {
                             AdminNotificationsView(currentUserId)
+                        }
+
+                        // for messages
+                        composable(ConversationRoutes.ADMIN_MESSAGES) {
+                            AdminMessageLogsView(
+                                navController = navController,
+                                currentUserId = currentUserId
+                            )
+                        }
+                        composable(
+                            route = ConversationRoutes.ADMIN_CONVERSATION,
+                            arguments = listOf(
+                                navArgument("conversationId") {
+                                    type = NavType.StringType
+                                }
+                            )
+                        ) { entry ->
+
+                            val conversationId = entry.arguments?.getString("conversationId")
+
+                            if (conversationId != null) {
+                                AdminConversationChatScreen(
+                                    conversationId = conversationId,
+                                    onBackClick = {
+                                        navController.popBackStack()
+                                    }
+                                )
+                            }
                         }
                     }
                 }

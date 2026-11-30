@@ -1,6 +1,5 @@
-package com.example.cipherappproject.ui.conversation
+package com.example.cipherappproject.ui.conversation.owner
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,60 +26,55 @@ import androidx.compose.ui.unit.dp
 import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.database.models.Reservation
-import java.text.SimpleDateFormat
-import java.util.Locale
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.example.cipherappproject.database.models.Profile
+import com.example.cipherappproject.ui.conversation.DisplayImage
 
 
 /*
 --------------------------------------------------------------------------------------
-Program Name: ReservationSelectionScreen.kt
-Date Written: November 27, 2026
+Program Name: ReservationSelectionScreenEntrant.kt
+Date Written: November 29, 2026
 Author: Sofia Arturo Gomez
 Purpose: Logic and UI for conversations
 --------------------------------------------------------------------------------------
 Modification History:
 --------------------------------------------------------------------------------------
 Date        Person     CSR#     Description
-2026-11-25  Sofia      1.01     added skeleton
-2026-11-29  Sofia      1.02     improved UI design
+2026-11-29  Sofia      1.01     skeleton
 --------------------------------------------------------------------------------------
 Future Enhancements
 NA
  */
 
+
 /**
- * Screen that display a circular progress indicator
+ * Display UI when the owner creates a new conversation in relation with reservation and entrants and campsites
  *
- * @param currentUserId
- *
- * @return Unit
+ * @param conversationCampsiteReservationsAndProfiles
+ * @param onBackClick
+ * @param onReservationSelected
  */
 
-
 @Composable
-fun ReservationSelectionScreen(
-    conversationCampsiteAndReservations: List<Pair<Reservation, Campsite>>,
+fun ReservationSelectionScreenOwner(
+    conversationCampsiteReservationsAndProfiles:
+    List<Triple<Reservation, Campsite, Profile?>>,
     onBackClick: () -> Unit,
     onReservationSelected: (Reservation, Campsite) -> Unit
 ) {
     var selectedReservation by remember {
-        mutableStateOf<Pair<Reservation, Campsite>?>(null)
+        mutableStateOf<Triple<Reservation, Campsite, Profile?>?>(null)
     }
 
     Column(
@@ -113,7 +107,7 @@ fun ReservationSelectionScreen(
                 )
 
                 Text(
-                    text = "Select a reservation to message its owner",
+                    text = "Select an entrant to start a conversation",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF718096)
                 )
@@ -121,7 +115,7 @@ fun ReservationSelectionScreen(
         }
 
         // Reservation list or empty state
-        if (conversationCampsiteAndReservations.isEmpty()) {
+        if (conversationCampsiteReservationsAndProfiles.isEmpty()) {
 
             Box(
                 modifier = Modifier
@@ -142,13 +136,13 @@ fun ReservationSelectionScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = "No available reservations",
+                        text = "No available conversations",
                         style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF24364B)
                     )
 
                     Text(
-                        text = "You don't have any reservations available to start a new conversation with.",
+                        text = "There are no reservations available to start a new conversation with.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFF718096),
                         textAlign = TextAlign.Center,
@@ -168,15 +162,20 @@ fun ReservationSelectionScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
-                    items = conversationCampsiteAndReservations,
+                    items = conversationCampsiteReservationsAndProfiles,
                     key = { it.first.reservationId }
-                ) { (reservation, campsite) ->
+                ) { (reservation, campsite, entrantProfile) ->
 
-                    ConversationReservationsRow(
+                    ConversationReservationsRowOwner(
                         reservation = reservation,
                         campsite = campsite,
+                        entrantProfile = entrantProfile,
                         onClick = {
-                            selectedReservation = reservation to campsite
+                            selectedReservation = Triple(
+                                reservation,
+                                campsite,
+                                entrantProfile
+                            )
                         }
                     )
                 }
@@ -185,7 +184,7 @@ fun ReservationSelectionScreen(
     }
 
     // Confirmation dialog
-    selectedReservation?.let { (reservation, campsite) ->
+    selectedReservation?.let { (reservation, campsite, entrantProfile) ->
 
         AlertDialog(
             onDismissRequest = {
@@ -196,15 +195,18 @@ fun ReservationSelectionScreen(
             },
             text = {
                 Column {
-                    Text(
-                        text = "You are about to start a conversation with the owner of:"
-                    )
+                    Text("You are about to start a conversation with:")
 
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = campsite.campsiteName,
+                        text = entrantProfile?.name ?: "Unknown entrant",
                         style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text(
+                        text = campsite.campsiteName,
+                        color = Color(0xFF718096)
                     )
 
                     Text(
@@ -247,11 +249,12 @@ fun ReservationSelectionScreen(
 
 
 @Composable
-fun ConversationReservationsRow(
+fun ConversationReservationsRowOwner(
     reservation: Reservation,
     campsite: Campsite,
+    entrantProfile: Profile?,
     onClick: () -> Unit
-) {
+){
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -268,7 +271,7 @@ fun ConversationReservationsRow(
             contentAlignment = Alignment.Center
         ) {
             DisplayImage(
-                R.drawable.campsite_default,
+                R.drawable.default_profile_icon,
                 "Campsite Image"
             )
         }
@@ -279,8 +282,9 @@ fun ConversationReservationsRow(
         Column(
             modifier = Modifier.weight(1f)
         ) {
+            // Entrant information
             Text(
-                text = campsite.campsiteName,
+                text = entrantProfile?.name ?: "Unknown entrant",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color(0xFF24364B),
                 maxLines = 1,
@@ -289,18 +293,22 @@ fun ConversationReservationsRow(
 
             Spacer(modifier = Modifier.height(4.dp))
 
+            // Campsite information
             Text(
-                text = "${reservation.bookStartDate} - ${reservation.bookEndDate}",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF718096)
+                text = campsite.campsiteName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF416B96),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
+            // Reservation dates
             Text(
-                text = "Reservation",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF416B96)
+                text = "${reservation.bookStartDate} - ${reservation.bookEndDate}",
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFF718096)
             )
         }
 

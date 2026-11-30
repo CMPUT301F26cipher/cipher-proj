@@ -8,46 +8,30 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 
-
 /*
-composable(AppRoutes.MESSAGES) {
-    ConversationView(
-        navController = navController,
-        currentUserId = currentUserId,
-        role = role
-    )
-}
-
-val conversations = when (role) {
-    UserRole.ENTRANT,
-    UserRole.OWNER -> {
-        conversationRepository
-            .getConversationsFromListByUserIdSorted(currentUserId)
-    }
-
-    UserRole.ADMIN -> {
-        conversationRepository.conversations.value
-    }
-}
-
-composable(AppRoutes.MESSAGES) {
-    ConversationView(
-        navController = navController,
-        currentUserId = currentUserId,
-        role = role
-    )
-}
-
-composable(ConversationRoutes.RESERVATION_SELECTION) {
-    ReservationSelectionView(
-        navController = navController,
-        currentUserId = currentUserId
-    )
-}
+--------------------------------------------------------------------------------------
+Program Name: ConversationView.kt
+Date Written: November 28, 2026
+Author: Sofia Arturo Gomez
+Purpose: Logic and UI for conversations
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Sofia      1.01     skeleton
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
  */
 
 
-
+/**
+ * Manages the logic for conversations. Load the data and provide the navigation.
+ *
+ * @param navController
+ * @param currentUserId
+ * @param role
+ */
 @Composable
 fun ConversationView(
     navController: NavController,

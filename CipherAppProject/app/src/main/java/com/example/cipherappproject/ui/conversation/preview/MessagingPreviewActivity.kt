@@ -32,9 +32,24 @@ import com.example.cipherappproject.R
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.example.cipherappproject.database.enums.ConversationStatus
-import com.example.cipherappproject.ui.conversation.ReservationSelectionScreen
+//import com.example.cipherappproject.ui.conversation.ReservationSelectionScreen
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: MessagingPreviewActivity.kt
+Date Written: November 22, 2026
+Author: Sofia Arturo Gomez
+Purpose: Manage database methods for CampsiteRepository
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-22  Sofia      1.01     added for testing
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
 class MessagingPreviewActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +57,7 @@ class MessagingPreviewActivity : ComponentActivity() {
         setContent {
             CipherAppProjectTheme {
 
+                /*
                 // Test images to display
                 //ImageUploadTestScreen()
 
@@ -183,6 +199,7 @@ class MessagingPreviewActivity : ComponentActivity() {
                         )
                     }
                 }
+                */
             }
         }
     }
