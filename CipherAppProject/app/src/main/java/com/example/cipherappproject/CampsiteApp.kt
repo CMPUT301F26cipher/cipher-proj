@@ -289,9 +289,8 @@ fun CampsiteApp(){
                             {
                                 tabs.forEach { destination ->
                                     NavigationBarItem(
-                                        // startsWith so e.g. "owner/lotteries/create" still highlights Lotteries
-                                        selected = currentRoute?.startsWith(destination.route) == true,
-                                        onClick = { navigateToTab(navController, destination.route, tabs.map { it.route }) },
+                                        selected = currentTab == destination.route,
+                                        onClick = { navigateToTab(navController, destination.route, tabRoutes) },
                                         icon = {
                                             Icon(
                                                 destination.icon,
