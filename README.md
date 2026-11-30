@@ -9,8 +9,6 @@
 | Madison Levy     | mpleafy         |
 | Shira Li         | shiral1         |
 
-[mockups]
-
 ## Project Description
 **Starlit** is a Android Campsite Booking Application built in Kotlin with Jetpack Compose and Firebase. It focuses on promoting tourism via an accessible, unified platform by ensuring equal opportunity through a lottery system to make in-demand campsite reservations.
 
