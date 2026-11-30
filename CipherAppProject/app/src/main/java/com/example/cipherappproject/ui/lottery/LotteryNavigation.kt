@@ -1,5 +1,27 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryNavigation.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy
+Purpose: Lottery routes and screens
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
+import com.example.cipherappproject.popFrom
 import com.example.cipherappproject.waitlist.WaitlistView
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -22,11 +44,11 @@ object LotteryRoutes {
     const val RESULT = "lottery/{lotteryId}/result"
     const val WAITLIST = "owner/lotteries/{lotteryId}/waitlist"
 
-    /** @return the route to the edit page for [lotteryId] */
+    /** Route to edit one lottery. */
     fun edit(lotteryId: String) = "owner/lotteries/$lotteryId/edit"
-    /** @return the route to the result page for [lotteryId] */
+    /** Route to an entrant's result for one lottery. */
     fun result(lotteryId: String) = "lottery/$lotteryId/result"
-    /** @return the route to the waitlist of [lotteryId] */
+    /** Route to one lottery's waitlist. */
     fun waitlist(lotteryId: String) = "owner/lotteries/$lotteryId/waitlist"
 }
 
@@ -44,7 +66,7 @@ fun NavGraphBuilder.lotteryScreens(
     }
     composable(LotteryRoutes.WAITLIST) { backStackEntry ->
         val lotteryId = backStackEntry.arguments?.getString("lotteryId") ?: ""
-        WaitlistView(lotteryId = lotteryId, onBackClick = { navController.popBackStack() })
+        WaitlistView(lotteryId = lotteryId, onBackClick = { navController.popFrom(backStackEntry) })
     }
     composable(LotteryRoutes.RESULT) { backStackEntry ->
         val lotteryId = backStackEntry.arguments?.getString("lotteryId") ?: ""

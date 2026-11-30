@@ -1,5 +1,26 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryController.kt
+Date Written: 2026-11-03
+Author: Justin Ham, Nethmini Mackenzy
+Purpose: Owner lottery creation, editing, validation and waitlist capacity
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-03  Justin  1.01     Built
+2026-11-28  Justin  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
 import com.example.cipherappproject.database.enums.LotteryEntryStatus
 import com.example.cipherappproject.database.enums.LotteryStatus
 import com.example.cipherappproject.database.exceptions.PermissionException
@@ -61,14 +82,6 @@ class LotteryController {
 
         Report validation/persistence failures through function onFailure
         Reports the saved lottery ID through onSuccess
-     */
-    /**
-     * Validates the owner's form, builds the lottery and saves it.
-     *
-     * @param ownerId the profile ID of the owner creating the lottery
-     * @param input the values entered on the lottery form
-     * @param onSuccess called with the saved lottery's ID
-     * @param onFailure called with a message if validation or saving fails
      */
     fun createAndSaveLottery( // validate the owner's settings and save the lotter
         ownerId: String,
@@ -182,18 +195,13 @@ class LotteryController {
         }
     }
 
-    /** @return the capacity as a number, or null if the text is blank or not a whole number */
+    /** The typed waitlist capacity as a number, or null if blank or not a number. */
     fun parseCapacity(capacityText: String): Int? = capacityText.trim().toIntOrNull()
 
-    /** @return true if the lottery can still be edited, which is only while it is open */
+    /** A lottery can only be edited while it is still open. */
     fun canEdit(lottery: Lottery): Boolean = lottery.status == LotteryStatus.OPEN.name
 
-    /**
-     * Converts a saved lottery into the values shown on the edit form.
-     *
-     * @param lottery the lottery being edited
-     * @return the form input, with an unlimited capacity shown as an empty field
-     */
+    /** Fills the form with a saved lottery's values, for editing. */
     fun toFormInput(lottery: Lottery): LotteryFormInput {
         // UNLIMITED_PARTICIPANTS is stored in Firestore, but shown as an empty field in the form
         val capacityText =
@@ -211,11 +219,8 @@ class LotteryController {
     }
 
     /**
-     * Applies the edited form values to a lottery.
-     *
-     * @param original the lottery as currently saved
-     * @param input the edited form values
-     * @return a copy of [original] with the changes applied
+     * A copy of [original] with the form values applied. The input must already have passed
+     * [validate].
      */
     fun applyChanges(original: Lottery, input: LotteryFormInput): Lottery {
         return original.copy(

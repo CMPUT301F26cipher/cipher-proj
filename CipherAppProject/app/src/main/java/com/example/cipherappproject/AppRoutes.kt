@@ -1,6 +1,23 @@
 package com.example.cipherappproject
 
 /*
+--------------------------------------------------------------------------------------
+Program Name: AppRoutes.kt
+Date Written: 2026-11-05
+Author: Nethmini Mackenzy
+Purpose: Route names and user roles used by the app navigation
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-05  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
  * Nov 5 2026
  * Route names and user roles used by CampsiteApp's navigation.
  * Lottery routes are kept separately in ui/lottery/LotteryNavigation.kt (LotteryRoutes).
@@ -33,7 +50,7 @@ object AppRoutes {
 
     // Campsite page opened from search (CampsiteSearch takes a callback, so it's wired here)
     const val CAMPSITE = "campsite/{campsiteId}"
-    /** @return the route to the details of the campsite with [campsiteId] */
+    /** Route to one campsite's page. */
     fun campsite(campsiteId: String) = "campsite/$campsiteId"
 
     // Owner
@@ -50,7 +67,7 @@ object AppRoutes {
     const val ADMIN_PROFILE_SETTINGS = "admin/profile/settings"
     const val ADMIN_CAMPSITES = "admin/home/campsites"
     const val ADMIN_CAMPSITE = "admin/home/campsites/{campsiteId}"
-    /** @return the admin route to the details of the campsite with [campsiteId] */
+    /** Route to the admin view of one campsite. */
     fun adminCampsite(campsiteId: String) = "admin/home/campsites/$campsiteId"
     const val ADMIN_NOTIFICATION_LOG = "admin/home/notifications"
     const val ADMIN_PROFILES = "admin/home/profiles"

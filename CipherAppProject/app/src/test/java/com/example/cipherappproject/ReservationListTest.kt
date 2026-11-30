@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ReservationListTest.kt
+Date Written: 2026-11-05
+Author: Shira Li, Nethmini Mackenzy
+Purpose: Unit tests for ReservationList
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-05  Shira  1.01     Built
+2026-11-21  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.database.enums.ReservationStatus
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.reservations.ReservationList

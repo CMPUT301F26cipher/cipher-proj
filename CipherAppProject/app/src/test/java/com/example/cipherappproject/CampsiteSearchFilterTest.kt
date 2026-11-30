@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: CampsiteSearchFilterTest.kt
+Date Written: 2026-11-20
+Author: Nethmini Mackenzy
+Purpose: Unit tests for campsite search filtering
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-20  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.database.models.Campsite
 import com.example.cipherappproject.ui.map.GeoPoint
 import com.example.cipherappproject.ui.map.GeoUtils

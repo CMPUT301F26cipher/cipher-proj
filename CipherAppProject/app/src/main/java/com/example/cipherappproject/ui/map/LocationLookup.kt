@@ -14,6 +14,10 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+
+/*
+ * Used Anthropic Claude Opus 5.5 heavily for Google Maps and location API interaction, 2026-11-29
+ */
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -34,10 +38,7 @@ import kotlin.coroutines.resume
 
 private const val LOCATION_TIMEOUT_MS = 10_000L
 
-/**
- * @param context used to check the permission
- * @return true if the app may read the device's approximate location
- */
+/** True if the app may read the device's approximate location. */
 fun hasLocationPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED

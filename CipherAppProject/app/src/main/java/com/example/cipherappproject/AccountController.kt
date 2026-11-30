@@ -1,5 +1,9 @@
 package com.example.cipherappproject
 
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit aeaa669), 2026-11-19
+ */
+
 import com.example.cipherappproject.database.enums.ProfileRole
 import com.example.cipherappproject.database.enums.ProfileStatus
 import com.example.cipherappproject.database.models.Device

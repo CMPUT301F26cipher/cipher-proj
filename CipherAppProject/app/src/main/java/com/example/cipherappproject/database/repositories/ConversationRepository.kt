@@ -10,6 +10,7 @@ import com.example.cipherappproject.database.exceptions.DataConversionException
 import com.example.cipherappproject.database.exceptions.NotFoundException
 import com.example.cipherappproject.database.exceptions.ValidationException
 import com.example.cipherappproject.database.enums.ConversationStatus
+import kotlin.collections.sortedByDescending
 
 /*
 --------------------------------------------------------------------------------------
@@ -335,6 +336,19 @@ class ConversationRepository {
     fun getConversationsFromListByUserIdSorted(userId: String): List<Conversation> {
         return _allConversations.value
             .filter { it.userId == userId }
+            .sortedByDescending { it.updatedAt }
+    }
+
+    /**
+     * Get a list of Conversation objects
+     *
+     * @param ownerId String
+     * @return List<Conversation> --> can be empty list if not match found
+     *
+     */
+    fun getConversationsFromListByOwnerIdSorted(ownerId: String): List<Conversation> {
+        return _allConversations.value
+            .filter { it.ownerId == ownerId }
             .sortedByDescending { it.updatedAt }
     }
 

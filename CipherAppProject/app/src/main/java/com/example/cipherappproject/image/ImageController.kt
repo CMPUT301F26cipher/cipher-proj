@@ -20,6 +20,10 @@ Future Enhancements
 Delete the file from Cloudinary when an image is removed (needs the API secret, so a server)
  */
 
+/*
+ * Used Anthropic Claude Opus 5.5 heavily for Cloudinary API interaction, 2026-11-29
+ */
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -127,10 +131,7 @@ class ImageController {
         imageRepository.uploadImage(imageUri, result)
     }
 
-    /**
-     * @param publicID the image's public ID
-     * @return the URL the image can be loaded from
-     */
+    /** The URL of the uploaded image with this Cloudinary public id. */
     fun getImageUri(publicID: String): String {
         return imageRepository.getImageUrl(publicID)
     }
@@ -158,12 +159,6 @@ class ImageController {
         }.start()
     }
 
-    /**
-     * Uploads a file and deletes it afterwards, reporting once whether it uploaded in time.
-     *
-     * @param file the image file to upload
-     * @param onResult called with the image's public ID, or the failure
-     */
     private fun uploadFile(file: File, onResult: (Result<String>) -> Unit) {
         var finished = false
 
@@ -255,13 +250,6 @@ class ImageController {
     fun removeProfileImage(profileId: String, onResult: (Result<Unit>) -> Unit) =
         saveProfileImage(profileId, "", onResult)
 
-    /**
-     * Saves an uploaded image's URL as a profile's picture.
-     *
-     * @param profileId the ID of the profile to update
-     * @param url the uploaded image's URL
-     * @param onResult called with success, or the failure
-     */
     private fun saveProfileImage(profileId: String, url: String, onResult: (Result<Unit>) -> Unit) {
         // newest version, so other changes made during the upload are kept
         val profile = profileRepository.getProfileFromListById(profileId)

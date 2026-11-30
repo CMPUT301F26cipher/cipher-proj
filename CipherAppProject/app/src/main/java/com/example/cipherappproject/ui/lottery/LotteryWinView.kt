@@ -1,5 +1,27 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryWinView.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy, Hye-Sung Lee, Justin Ham
+Purpose: Winner screens: choosing dates, accepting rules, reserving and declining
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,6 +186,7 @@ fun LotteryWinView(
     var showRules by remember { mutableStateOf(false) }
 
     if (showRules) {
+        BackHandler { if (!isWorking) showRules = false }
         RulesAcceptanceView(
             rules = campsiteRules,
             policies = campsitePolicies,
