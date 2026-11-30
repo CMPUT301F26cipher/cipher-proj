@@ -3,4 +3,19 @@
 ' Entrants can view the campsite location by its geolocation on a map.
 !include ../style.puml
 
+!include_once ../features/map/_index.puml
+
+' CampsiteListMapToggle
+CampsiteListMapToggle "1" o-- "1" CampsiteMap
+CampsiteListMapToggle "1" --> "1" GeoUtils
+
+' CampsiteMap
+CampsiteMap "1" --> "1" GeoUtils
+
+' LocationPicker
+LocationPicker "1" .. "1" GeoUtils
+
+' NearMeFilter
+NearMeFilter "1" --> "1" searchFilter
+
 @enduml
