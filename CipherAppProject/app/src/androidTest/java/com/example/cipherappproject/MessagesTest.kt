@@ -347,7 +347,5 @@ class MessagesTest {
                 selectedConversationId
             )
         }
-
-
     }
 }
