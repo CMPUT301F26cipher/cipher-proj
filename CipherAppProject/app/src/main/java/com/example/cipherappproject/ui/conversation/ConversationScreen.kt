@@ -177,6 +177,8 @@ fun ConversationScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
             // Message history
             if (!messageRepository.isMessagesLoaded.value){
                 Text("Data is loading....")

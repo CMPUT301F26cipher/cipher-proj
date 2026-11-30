@@ -86,7 +86,9 @@ fun ConversationsScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onCreateConversationClick
+                onClick = onCreateConversationClick,
+                containerColor = Color(0xFF416B96),
+                contentColor = Color.White
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,

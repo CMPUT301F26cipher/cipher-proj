@@ -58,15 +58,11 @@ fun ConversationView(
     // reference the repositories needed
     val databaseConversationsRepository = RepositoryDatabase.conversationRepository
     val databaseProfileRepository  = RepositoryDatabase.profileRepository
-    val databaseReservationRepository = RepositoryDatabase.reservationRepository
-    val databaseCampsiteRepository = RepositoryDatabase.campsiteRepository
 
     // --> Wait for repositories to load
 
     if (!databaseConversationsRepository.isConversationsLoaded.value ||
-        !databaseProfileRepository.isProfilesLoaded.value ||
-        !databaseReservationRepository.isReservationsLoaded.value ||
-        !databaseCampsiteRepository.isCampsitesLoaded.value){
+        !databaseProfileRepository.isProfilesLoaded.value){
 
         LoadingScreen()
 
@@ -77,75 +73,68 @@ fun ConversationView(
     // ---------------------------------------- retrieving conversations  ----------------------------------------
 
     else {
-        when (role) {
-            // use existing owner and entrant messaging flow
-            UserRole.ENTRANT,
+        // --> Retrieve their conversations
+        // get conversations from current user
+        val conversationsUser = when (role) {
+            UserRole.ENTRANT -> {
+                databaseConversationsRepository.getConversationsFromListByUserIdSorted(currentUserId)
+            }
+
             UserRole.OWNER -> {
-
-                // ---------------------------------------- get information for the screens ----------------------------------------
-
-                // --> Retrieve their conversations
-                // get conversations from current user
-                val conversationsUser = databaseConversationsRepository.getConversationsFromListByUserIdSorted(currentUserId)
-
-                // --> Retrieve profiles
-                // get the current user profile object
-                val currentUserProfile = databaseProfileRepository.getProfileFromListById(currentUserId)
-
-
-                // associate loop througth the loop and makes the map
-                val conversationProfiles = conversationsUser.associate { conversation -> // for each conversation
-
-                    // if current is owner --> get entrant
-                    val otherUserId = if(currentUserId == conversation.ownerId) {
-                        conversation.userId
-
-                    } else { // if current is entrant --> get owner
-                        conversation.ownerId
-                    }
-
-                    // create the single map as Map<conversation ID, Profile>
-                    conversation.conversationId to databaseProfileRepository.getProfileFromListById(otherUserId)
-                }
-
-
-                // Display ConversationsScreen
-                ConversationsScreen(
-                    currentUserId = currentUserId,
-                    currentUserProfile = currentUserProfile,
-                    userConversations = conversationsUser,
-                    conversationProfiles = conversationProfiles,
-
-                    // Navigate to ConversationScreen
-                    onConversationClick = { conversationId ->
-                        navController.navigate(
-                            ConversationRoutes.conversation(conversationId)
-                        )
-                    },
-
-                    // Navigate to back
-                    onBackClick = {
-                        navController.popBackStack()
-                    },
-
-                    // Navigate to ReservationSelectionScreen
-                    onCreateConversationClick = {
-                        navController.navigate(
-                            ConversationRoutes.RESERVATION_SELECTION
-                        )
-                    }
-                )
-
-
+                databaseConversationsRepository.getConversationsFromListByOwnerId(currentUserId)
             }
 
             UserRole.ADMIN -> {
-                // Admin message logs flow
-
-                // Retrieve all conversations
-                // Display AdminMessageLogsScreen
-                // Navigate to ConversationScreen(readOnly = true)
+                emptyList()  // Admin messaging is handled separately.
             }
         }
+
+        // --> Retrieve profiles
+        // get the current user profile object
+        val currentUserProfile = databaseProfileRepository.getProfileFromListById(currentUserId)
+
+
+        // associate loop througth the loop and makes the map
+        val conversationProfiles = conversationsUser.associate { conversation -> // for each conversation
+
+            // if current is owner --> get entrant
+            val otherUserId = if(currentUserId == conversation.ownerId) {
+                conversation.userId
+
+            } else { // if current is entrant --> get owner
+                conversation.ownerId
+            }
+
+            // create the single map as Map<conversation ID, Profile>
+            conversation.conversationId to databaseProfileRepository.getProfileFromListById(otherUserId)
+        }
+
+
+        // Display ConversationsScreen
+        ConversationsScreen(
+            currentUserId = currentUserId,
+            currentUserProfile = currentUserProfile,
+            userConversations = conversationsUser,
+            conversationProfiles = conversationProfiles,
+
+            // Navigate to ConversationScreen
+            onConversationClick = { conversationId ->
+                navController.navigate(
+                    ConversationRoutes.conversation(conversationId)
+                )
+            },
+
+            // Navigate to back
+            onBackClick = {
+                navController.popBackStack()
+            },
+
+            // Navigate to ReservationSelectionScreen
+            onCreateConversationClick = {
+                navController.navigate(
+                    ConversationRoutes.RESERVATION_SELECTION
+                )
+            }
+        )
     }
 }

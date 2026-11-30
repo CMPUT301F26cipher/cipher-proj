@@ -36,9 +36,13 @@ fun ReservationSelectionView(
         // get conversations from current user
         val conversationsUser = databaseConversationsRepository.getConversationsFromListByUserIdSorted(currentUserId)
 
+        Log.d("MessageTest", "conversationsUser: $conversationsUser")
+
+
         // --> Get available reservations
         // get the reservations for the user that are available
         val reservationsUser = databaseReservationRepository.getReservationFromListByUserId(currentUserId)
+        Log.d("MessageTest", "reservationsUser: $reservationsUser")
 
         /*Learned and taken from OpenAI, ChatGPT on 2026-11-28
             on "How can I compare two lists? using filter?"*/
@@ -48,6 +52,7 @@ fun ReservationSelectionView(
                 conversation.reservationId == reservation.reservationId
             }
         }
+        Log.d("MessageTest", "availableReservations: $availableReservations")
 
 
         /*Learned and taken from OpenAI, ChatGPT on 2026-11-28
