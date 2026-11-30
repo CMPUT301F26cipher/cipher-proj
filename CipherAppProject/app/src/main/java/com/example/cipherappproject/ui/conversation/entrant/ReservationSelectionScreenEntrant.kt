@@ -39,7 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.ui.text.style.TextOverflow
-import com.example.cipherappproject.ui.conversation.DisplayImage
+import com.example.cipherappproject.ui.image.CampsiteThumbnail
 
 
 /*
@@ -212,15 +212,7 @@ fun ConversationReservationsRow(
         ) {
 
             // Campsite image
-            Box(
-                modifier = Modifier.size(72.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                DisplayImage(
-                    R.drawable.campsite_default,
-                    "Campsite Image"
-                )
-            }
+            CampsiteThumbnail(campsite.imagePath, size = 72.dp)
 
             Spacer(modifier = Modifier.width(12.dp))
 

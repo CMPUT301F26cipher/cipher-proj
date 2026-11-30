@@ -45,7 +45,7 @@ import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.database.provider.RepositoryDatabase
-import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
+import com.example.cipherappproject.ui.image.ProfileImage
 
 /*
 --------------------------------------------------------------------------------------
@@ -198,16 +198,10 @@ fun ConversationRow(
                 contentAlignment = Alignment.Center
 
         ) {
-            DisplayNetworkImage(
-                imageUrl = otherUserProfile?.imageProfilePath
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let {
-                        RepositoryDatabase.imageRepository.getImageUrl(it)
-                    },
-                contentDescription = "Other user's profile image",
-                modifier = Modifier.size(52.dp),
-                defaultImage = R.drawable.default_profile_icon,
-                shape = CircleShape
+            ProfileImage(
+                otherUserProfile?.imageProfilePath.orEmpty(),
+                size = 52.dp,
+                contentDescription = "Other user's profile image"
             )
             //DisplayImage(R.drawable.default_profile_icon, "Profile Image")
         }

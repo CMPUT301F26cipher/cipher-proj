@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -51,7 +52,7 @@ import com.example.cipherappproject.database.models.Conversation
 import com.example.cipherappproject.database.models.Message
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.provider.RepositoryDatabase
-import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
+import com.example.cipherappproject.ui.image.ProfileImage
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
@@ -164,16 +165,10 @@ fun ConversationScreen(
                             contentAlignment = Alignment.Center
 
                 ) {
-                    DisplayNetworkImage(
-                        imageUrl = otherProfile?.imageProfilePath
-                            ?.takeIf { it.isNotBlank() }
-                            ?.let {
-                                RepositoryDatabase.imageRepository.getImageUrl(it)
-                            },
-                        contentDescription = "Other user's profile image",
-                        modifier = Modifier.size(48.dp),
-                        defaultImage = R.drawable.default_profile_icon,
-                        shape = CircleShape
+                    ProfileImage(
+                        otherProfile?.imageProfilePath.orEmpty(),
+                        size = 40.dp,
+                        contentDescription = "Other user's profile image"
                     )
                     //DisplayImage(R.drawable.default_profile_icon, "Profile Image")
                 }

@@ -8,6 +8,7 @@ import com.example.cipherappproject.ui.components.EmptyState
 import com.example.cipherappproject.ui.components.StarlitCard
 import com.example.cipherappproject.ui.components.StarlitTopBar
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +45,7 @@ import com.example.cipherappproject.R
 import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.database.provider.RepositoryDatabase
-import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
+import com.example.cipherappproject.ui.image.ProfileImage
 import com.example.cipherappproject.database.repositories.ImageRepository
 
 /*
@@ -167,41 +169,23 @@ fun AdminConversationRow(
             contentAlignment = Alignment.Center
         ) {
             // Owner profile picture (behind)
-            DisplayNetworkImage(
-                imageUrl = ownerProfile?.imageProfilePath
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
-                contentDescription = "Owner Profile Image",
-                modifier = Modifier
-                    .size(38.dp)
-                    .align(Alignment.TopStart),
-                defaultImage = R.drawable.default_profile_icon,
-                shape = CircleShape
+            ProfileImage(
+                ownerProfile?.imageProfilePath.orEmpty(),
+                size = 38.dp,
+                modifier = Modifier.align(Alignment.TopStart),
+                contentDescription = "Owner Profile Image"
             )
 
             // Entrant profile picture (in front)
-            DisplayNetworkImage(
-                imageUrl = entrantProfile?.imageProfilePath
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
-                contentDescription = "Entrant Profile Image",
+            ProfileImage(
+                entrantProfile?.imageProfilePath.orEmpty(),
+                size = 38.dp,
                 modifier = Modifier
-                    .size(38.dp)
                     .align(Alignment.BottomEnd)
-                    .border(2.dp, Color.White, CircleShape),
-                defaultImage = R.drawable.default_profile_icon,
-                shape = CircleShape
+                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                contentDescription = "Entrant Profile Image"
             )
         }
-            Box(
-                modifier = Modifier.size(52.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                DisplayImage(
-                    R.drawable.default_profile_icon,
-                    "Conversation"
-                )
-            }
 
             Column(
                 modifier = Modifier.weight(1f),

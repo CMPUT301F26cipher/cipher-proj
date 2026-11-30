@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -44,7 +45,7 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.conversation.DisplayImage
 import com.example.cipherappproject.ui.conversation.MessageBubble
 import com.example.cipherappproject.ui.conversation.MessagesConversationRow
-import com.example.cipherappproject.ui.conversation.components.DisplayNetworkImage
+import com.example.cipherappproject.ui.image.ProfileImage
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.preview.MessagingPreviewData
 
@@ -152,14 +153,10 @@ fun AdminConversationLogScreen(
                             modifier = Modifier.size(40.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            DisplayNetworkImage(
-                                imageUrl = ownerProfile?.imageProfilePath
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
-                                contentDescription = "Owner profile",
-                                modifier = Modifier.size(40.dp),
-                                defaultImage = R.drawable.default_profile_icon,
-                                shape = CircleShape
+                            ProfileImage(
+                                ownerProfile?.imageProfilePath.orEmpty(),
+                                size = 40.dp,
+                                contentDescription = "Owner profile"
                             )
                         }
 
@@ -179,14 +176,10 @@ fun AdminConversationLogScreen(
                             modifier = Modifier.size(40.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            DisplayNetworkImage(
-                                imageUrl = entrantProfile?.imageProfilePath
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?.let { RepositoryDatabase.imageRepository.getImageUrl(it) },
-                                contentDescription = "Entrant profile",
-                                modifier = Modifier.size(40.dp),
-                                defaultImage = R.drawable.default_profile_icon,
-                                shape = CircleShape
+                            ProfileImage(
+                                entrantProfile?.imageProfilePath.orEmpty(),
+                                size = 40.dp,
+                                contentDescription = "Entrant profile"
                             )
                         }
 
