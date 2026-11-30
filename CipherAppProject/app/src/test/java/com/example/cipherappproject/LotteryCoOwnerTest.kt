@@ -13,6 +13,9 @@ import org.junit.Test
  * Unit tests for co-owned lotteries (US 02.04.08) in LotteryController.
  * Uses fake profile and campsite lists, so no Firestore is needed.
  */
+
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-24
+ */
 class LotteryCoOwnerTest {
     private val controller = LotteryController()
 

@@ -15,7 +15,9 @@ import org.junit.Test
  *  Unit tests for NotificationController: result messages, owner messages and the Sent list
  *  (US 01.03.01, 01.03.02, 02.05.01, 02.10.01, 02.10.02).
  *  */
-// Test the NotificationController
+
+/* Tests suggested by Anthropic Claude Opus 5.5, 2026-11-21
+ */
 class NotificationControllerTest {
     private val controller = NotificationController()
 

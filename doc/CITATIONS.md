@@ -32,3 +32,17 @@ Anthropic, Claude Opus 5.5, Used at times throughout implementation to comment p
 Anthropic, Claude Opus 5.5, Used at times throughout implementation for refactoring and name changes, 2026-11-04 to 2026-11-30
 
 Anthropic, Claude Opus 5.5, Used at times to handle some merge conflicts, 2026-11-19 to 2026-11-30
+
+Anthropic, Claude Opus 5.5, used to create the pop up notification to confirm deletion in AdminCampsiteViews.kt (exact lines specified in file), 2026-11-27
+
+Anthropic, Claude Opus 5.5, used to create the code in the file AdminNotificationLogView.kt, 2026-11-27
+
+Anthropic, Claude Sonnet 5.5, used to create the dummy policy and guidelines text that goes in PolicyView.kt, 2026-11-29
+
+Anthropic, Claude Opus 5.5, used to create tests for admin, profile editing and profile deletion, 2026-11-27
+
+Anthropic, Claude Sonnet 5.5, used to create BookingCalendarTest, BookingPeriodTest, ReservationRefundTest, ReservationCsvTest, ReservationConfirmationMessageTest, and RejectReservationTest, 2026-11-21
+
+Anthropic, Claude Sonnet 5.5, used to generate KDoc documentation to each source file that still needed it. No actual changes to code, 2026-11-28
+
+Anthropic, Claude Sonnet 5.5, used to generate OwnerBookingCalendar for reservation, 2026-11-21

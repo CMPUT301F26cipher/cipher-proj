@@ -1,0 +1,10 @@
+@startuml
+!include ../../style.puml
+
+class LocationLookup {
+    -LOCATION_TIMEOUT_MS: Long
+    +hasLocationPermission(context: Context): Boolean
+    +currentLocation(context: Context): GeoPoint
+    +findPlace(context: Context, name: String): GeoPoint
+}
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+!include ../../style.puml
+
+class LocationPicker {
+    -TYPING_DELAY_MS: Long
+    -PICKER_ZOOM: Float
+    +pickedPoint(centre: GeoPoint, current: GeoPoint, movedByOwner: Boolean): GeoPoint
+    +LocationPicker(point: GeoPoint, onPointPicked: (GeoPoint) -> Unit, onTouch: (Boolean) -> Unit, modifier: Modifier, enabled: Boolean)
+}
+@enduml

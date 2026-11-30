@@ -17,7 +17,13 @@ import java.util.Locale
  * Build reservation and cancellation confirmations as CSV text that entrants can download.
  * Satisfy US 01.05.02, 01.07.02
  */
+
+/*
+Used Anthropic claude opus 5.5 to plan, skeleton and complete the notification and CSV features, 2026-11-20 to 2026-11-21
+ */
 object ReservationCsv {
+
+    /** Column titles for the first row of every CSV file. */
     val HEADER = listOf(
         "Reservation ID", "Campsite", "Start date", "End date",
         "Status", "Price per night", "Total price"

@@ -41,6 +41,9 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
  *
  * ownerId is the signed-in user's profile id (looked up by device in CampsiteApp).
  */
+
+/* Used Anthropic CLaude Opus 5.5 to imlement owner waitlist notifications and co-owners suppoert, 2026-11-24
+ */
 @Composable
 fun EditLotteryView(
     navController: NavController,

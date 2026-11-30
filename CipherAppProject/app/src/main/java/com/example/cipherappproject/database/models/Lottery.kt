@@ -38,7 +38,7 @@ NA
  * @property maxParticipants if owner decides a maximum number of participants
  * @property status use to help determine if the lottery is open, drawn, finished --> check enum class
  * @property createdAt when lottery was created --> changed to timestamp IT IS AUTOMATIC DO NOT ADD IT!
- *
+ * @property coOwnerIds profile ids of other owners who share this lottery (US 02.04.08)
  *
  */
 data class Lottery (

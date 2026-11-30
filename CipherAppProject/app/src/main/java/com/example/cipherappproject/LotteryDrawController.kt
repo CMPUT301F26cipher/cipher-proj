@@ -19,7 +19,9 @@ import kotlin.random.Random
     * later be offered to the next person (US 01.04.03).
     * Outstanding issues: draws only run when the app is open and the data has loaded
     * (drawExpiredLotteries is called from CampsiteApp); there is no server-side scheduler.
-    */
+     * Used Anthropic Claude Opus 5.5 to provide the steps and code for the automatic lottery draw (US 02.05.01), 2026-11-19
+     */
+
 
    class LotteryDrawController {
 

@@ -19,6 +19,7 @@ NA
 
 /*
  * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ * Used Anthropic CLaude Opus 5.5 to imlement owner waitlist notifications and co-owners suppoert, 2026-11-24
  */
 
 import androidx.compose.foundation.clickable
