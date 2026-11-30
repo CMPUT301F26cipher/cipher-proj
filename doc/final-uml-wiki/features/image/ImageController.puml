@@ -1,0 +1,36 @@
+@startuml
+!include ../../style.puml
+
+enum ImageOwnerType {
+    PROFILE
+    CAMPSITE
+}
+
+class AdminImage {
+    +type: ImageOwnerType
+    +ownerId: String
+    +name: String
+    +url: String
+    +isDeleted: Boolean
+}
+
+class ImageController {
+    -TAG: String
+    +MAX_SIDE: Int
+    -JPEG_QUALITY: Int
+    -UPLOAD_TIMEOUT_MS: Long
+    +isImageUrl(path: String): Boolean
+    +sampleSize(width: Int, height: Int, maxSide: Int): Int
+    +uploadedImages(profiles: List<Profile>, campsites: List<Campsite>): List<AdminImage>
+
+    +uploadImage(imageUri: Uri, result: Result<UploadedImage>)
+    +getImageUri(publicID: String): String
+    +uploadImage(context: Context, uri: Uri, onResult: Result<String>)
+    -uploadFile(file: File, onResult: Result<String>)
+    -prepareImage(context: Context, uri: Uri): File
+    +changeProfileImage(context: Context, profileId: String, uri: Uri, onResult: Result<Unit>)
+    +removeProfileImage(profileId: String, onResult: Result<Unit>)
+    -saveProfileImage(profileId: String, url: String, onResult: Result<Unit>)
+    +removeImage(image: AdminImage, onResult: Result<Unit>)
+}
+@enduml

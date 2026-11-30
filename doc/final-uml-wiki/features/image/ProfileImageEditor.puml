@@ -1,0 +1,8 @@
+@startuml
+!include ../../style.puml
+
+class ProfileImageEditor <<View>> {
+    +ProfileImageEditor(profile: Profile)
+}
+
+@enduml

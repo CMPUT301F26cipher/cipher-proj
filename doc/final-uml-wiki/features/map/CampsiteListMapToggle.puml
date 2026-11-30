@@ -1,0 +1,11 @@
+@startuml
+
+!include ../../style.puml
+
+class CampsiteListMapToggle <<View>> {
+    +CampsiteListMapToggle(campsites: List<Campsite>, onCampsiteClick: (Campsite) -> Unit, modifier: Modifier, origin: GeoPoint, radiusKm: Double, list: @Composable () -> Unit)
+    -CampsitesOnMap(campsites: List<Campsite>, onCampsiteClick: (Campsite) -> Unit, origin: GeoPoint, radiusKm: Double)
+    +SelectedCampsiteCards(campsites: List<Campsite>, onCampsiteClick: (Campsite) -> Unit, origin: GeoPoint, modifier: Modifier)
+}
+
+@enduml

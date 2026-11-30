@@ -1,0 +1,9 @@
+@startuml
+!include ../../style.puml
+
+class NearMeFilter {
+    +RADIUS_OPTIONS_KM: List<Int>
+    +DEFAULT_RADIUS_KM: Double
+    +NearMeFilter(searchFilter: SearchFilter, onFilterChange: (SearchFilter) -> Unit, nearestFirst: Boolean, onNearestFirstChange: (Boolean) -> Unit, getLocation: (Context) -> GeoPoint, trailing: () -> Unit)
+}
+@enduml

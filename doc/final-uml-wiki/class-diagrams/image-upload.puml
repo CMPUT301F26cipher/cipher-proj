@@ -1,0 +1,20 @@
+@startuml image-upload
+' Allow campsite owners to upload promo images.
+' Allow entrants to upload profile images.
+!include ../style.puml
+
+!include_once ../features/image/_index.puml
+
+' ImageController
+ImageController "1" --> "1" imageRepository
+ImageController "1" --> "1" profileRepository
+ImageController "1" --> "1" campsiteRepository
+ImageController "1" --> "1" mainHandler
+
+' ImageViews
+ImageViews "1" o-- "1" ImageController
+
+' ProfileImageEditor
+ProfileImageEditor "1" o-- "1" ImageController
+
+@enduml
