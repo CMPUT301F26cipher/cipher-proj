@@ -1,0 +1,13 @@
+@startuml
+!include ../../style.puml
+
+class ImageViews {
+    +ImageOrIcon(model: Any, icon: ImageVector, contentDescription: String, modifier: Modifier)
+    +ProfileImage(imagePath: String, size: Dp, modifier: Modifier, contentDescription: String)
+    +CampsiteBanner(imagePath: String, modifier: Modifier, height: Dp)
+    +CampsiteThumbnail(imagePath: String, modifier: Modifier, size: Dp)
+    +rememberImagePicker(onPicked: (Uri) -> Unit): () -> Unit
+    +CampsiteImageField(imagePath: String, pickedImage: Uri, onPicked: (Uri) -> Unit, onRemove: () -> Unit, enabled: Boolean)
+}
+
+@enduml
