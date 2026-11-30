@@ -14,6 +14,7 @@ Date        Person     CSR#     Description
 Future Enhancements
 NA
  */
+import com.example.cipherappproject.popFrom
 import com.example.cipherappproject.ui.lottery.LotteryRoutes
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -40,12 +41,12 @@ fun NavGraphBuilder.ownerCampsiteScreens(
     navController: NavController,
     currentUserId: String
 ) {
-    composable(CampsiteRoutes.REGISTER) {
+    composable(CampsiteRoutes.REGISTER) { entry ->
         RegisterCampsiteView(
             ownerId = currentUserId,
             // Back to owner's campsites, where the new campsite now appears
-            onSaveSuccess = { navController.popBackStack() },
-            onCancel = { navController.popBackStack() }
+            onSaveSuccess = { navController.popFrom(entry) },
+            onCancel = { navController.popFrom(entry) }
         )
     }
     composable(CampsiteRoutes.DETAIL) { backStackEntry ->
@@ -63,8 +64,8 @@ fun NavGraphBuilder.ownerCampsiteScreens(
             campsiteId = campsiteId,
             ownerId = currentUserId,
             // Back to the details page, which now shows the changes
-            onSaveSuccess = { navController.popBackStack() },
-            onCancel = { navController.popBackStack() }
+            onSaveSuccess = { navController.popFrom(backStackEntry) },
+            onCancel = { navController.popFrom(backStackEntry) }
         )
     }
 }

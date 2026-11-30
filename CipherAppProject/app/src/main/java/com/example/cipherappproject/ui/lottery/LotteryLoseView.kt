@@ -1,5 +1,21 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryLoseView.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy
+Purpose: Screen shown to an entrant who was not drawn
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

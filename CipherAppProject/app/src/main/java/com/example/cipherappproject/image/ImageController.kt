@@ -20,6 +20,10 @@ Future Enhancements
 Delete the file from Cloudinary when an image is removed (needs the API secret, so a server)
  */
 
+/*
+ * Used Anthropic Claude Opus 5.5 heavily for Cloudinary API interaction, 2026-11-29
+ */
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -127,6 +131,7 @@ class ImageController {
         imageRepository.uploadImage(imageUri, result)
     }
 
+    /** The URL of the uploaded image with this Cloudinary public id. */
     fun getImageUri(publicID: String): String {
         return imageRepository.getImageUrl(publicID)
     }

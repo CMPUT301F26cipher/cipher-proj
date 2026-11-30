@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: ReservationRefundTest.kt
+Date Written: 2026-11-21
+Author: Hye-Sung Lee, Nethmini Mackenzy
+Purpose: Unit tests for reservation refunds
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-21  Hye-Sung  1.01     Built
+2026-11-21  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.database.models.Reservation
 import com.example.cipherappproject.reservations.ReservationController
 import java.time.LocalDate

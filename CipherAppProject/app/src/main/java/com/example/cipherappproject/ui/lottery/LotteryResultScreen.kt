@@ -1,5 +1,27 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: LotteryResultScreen.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy
+Purpose: Shows an entrant the screen matching their lottery entry's status
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
+import com.example.cipherappproject.popFrom
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation.NavController
@@ -25,6 +47,7 @@ fun LotteryResultScreen(
     lotteryId: String,
     entrantId: String
 ) {
+    val entry = remember { navController.currentBackStackEntry }
     val controller = remember { LotteryBookingController() }
 
     // Wait for the first load of both lists before deciding something is missing
@@ -49,7 +72,7 @@ fun LotteryResultScreen(
         )
 
         currentEntry.status == LotteryEntryStatus.NOT_SELECTED.name ->
-            LotteryLoseView(onBack = { navController.popBackStack() })
+            LotteryLoseView(onBack = { entry?.let { navController.popFrom(it) } })
 
         currentEntry.status == LotteryEntryStatus.DECLINED.name ->
             CenteredMessage("You declined this offer. Your spot has been passed on.")

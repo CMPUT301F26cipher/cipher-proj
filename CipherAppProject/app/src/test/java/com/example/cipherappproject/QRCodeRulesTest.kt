@@ -1,5 +1,21 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: QRCodeRulesTest.kt
+Date Written: 2026-11-29
+Author: Nethmini Mackenzy
+Purpose: Unit tests for the QR code rules
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-29  Nethmini  1.01     Built
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import com.example.cipherappproject.qrscanner.QRCodeExport
 import com.example.cipherappproject.qrscanner.QRCodeScanner
 import com.example.cipherappproject.qrscanner.QRScanResult

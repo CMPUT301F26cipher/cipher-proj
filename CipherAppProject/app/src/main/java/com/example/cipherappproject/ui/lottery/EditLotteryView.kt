@@ -1,5 +1,27 @@
 package com.example.cipherappproject.ui.lottery
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: EditLotteryView.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy, Justin Ham
+Purpose: Owner screen for editing a lottery
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-29  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
+/*
+ * Used Anthropic Claude Opus 5.5 to update this file to work with the new database API (commit 14d75c2), 2026-11-19
+ */
+
+import com.example.cipherappproject.popFrom
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +47,7 @@ fun EditLotteryView(
     ownerId: String,
     lotteryId: String
 ) {
+    val entry = remember { navController.currentBackStackEntry }
     val controller = remember { LotteryController() }
 
     var original by remember { mutableStateOf<Lottery?>(null) }
@@ -82,7 +105,7 @@ fun EditLotteryView(
                 errorMessage = null
                 val validationError = controller.updateLottery(lottery, input) { updateResult ->
                     updateResult
-                        .onSuccess { navController.popBackStack() }
+                        .onSuccess { entry?.let { navController.popFrom(it) } }
                         .onFailure {
                             isSaving = false
                             errorMessage = it.message ?: "Could not save changes. Please try again."

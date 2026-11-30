@@ -1,5 +1,22 @@
 package com.example.cipherappproject
 
+/*
+--------------------------------------------------------------------------------------
+Program Name: DateUtils.kt
+Date Written: 2026-11-04
+Author: Nethmini Mackenzy
+Purpose: Date parsing, formatting and date picker conversions
+--------------------------------------------------------------------------------------
+Modification History:
+--------------------------------------------------------------------------------------
+Date        Person     CSR#     Description
+2026-11-04  Nethmini  1.01     Built
+2026-11-19  Nethmini  1.02     Updated
+--------------------------------------------------------------------------------------
+Future Enhancements
+NA
+ */
+
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
