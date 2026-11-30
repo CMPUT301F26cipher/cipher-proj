@@ -1,0 +1,6 @@
+@startuml images
+' Allow campsite owners to upload promo images.
+' Allow entrants to upload profile images.
+!include ../style.puml
+
+@enduml

@@ -2,6 +2,9 @@
 !include ../../style.puml
 
 class LotteryBookingController {
+    +selectedCampusId: String
+    + selectedDates: List<String>
+    
     +canBook(entry: LotteryEntry): Boolean
     +getCampsiteChoices(lottery: Lottery): List<String>
     +selectCampsite(lottery: Lottery, campsiteId: String)

@@ -1,4 +1,5 @@
 @startuml profile
+' Distinguish between entrants, campsite owners, and admin with special roles and privileges granted to each actor.
 !include ../style.puml
 
 ' users
