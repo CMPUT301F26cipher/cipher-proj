@@ -239,6 +239,7 @@ private val highContrastDarkColorScheme = darkColorScheme(
     surfaceContainerHighest = surfaceContainerHighestDarkHighContrast,
 )
 
+/** A set of related colors for a role: the color, the color for content on it, and their containers. */
 @Immutable
 data class ColorFamily(
     val color: Color,
@@ -251,6 +252,13 @@ val unspecified_scheme = ColorFamily(
     Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified
 )
 
+/**
+ * The app's Material theme.
+ *
+ * @param darkTheme true to use the dark colors, defaults to the system setting
+ * @param dynamicColor true to use the device's wallpaper colors on Android 12+
+ * @param content the UI shown inside the theme
+ */
 @Composable
 fun CipherAppProjectTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

@@ -34,9 +34,17 @@ object CampsiteRoutes {
     const val DETAIL = "owner/campsites/detail/{campsiteId}"
     const val EDIT = "owner/campsites/edit/{campsiteId}"
 
+    /** @return the route to the owner's detail page for [campsiteId] */
     fun detail(campsiteId: String) = "owner/campsites/detail/$campsiteId"
+    /** @return the route to the edit page for [campsiteId] */
     fun edit(campsiteId: String) = "owner/campsites/edit/$campsiteId"
 }
+/**
+ * Adds the owner's campsite screens (register, detail and edit) to a NavHost.
+ *
+ * @param navController used to move between the screens
+ * @param currentUserId the profile ID of the signed-in owner
+ */
 fun NavGraphBuilder.ownerCampsiteScreens(
     navController: NavController,
     currentUserId: String

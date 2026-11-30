@@ -17,6 +17,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Lets a new user choose whether to register as a campsite owner or an entrant.
+ *
+ * @param onCampsiteOwnerClick called when the owner option is chosen
+ * @param onEntrantClick called when the entrant option is chosen
+ * @param modifier modifier applied to the screen
+ */
 @Composable
 fun userSelectionView(
     onCampsiteOwnerClick: () -> Unit = {},

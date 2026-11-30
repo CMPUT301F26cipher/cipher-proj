@@ -49,6 +49,7 @@ enum class QRScanResult {
     FAILED
 }
 
+/** Generates campsite QR codes and checks what a scanned code contains. */
 class QRCodeScanner {
     companion object {
         private const val MAX_ID_LENGTH = 128

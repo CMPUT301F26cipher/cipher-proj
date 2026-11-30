@@ -48,6 +48,13 @@ import com.example.cipherappproject.database.models.Profile
 import com.example.cipherappproject.database.models.Reservation
 
 
+/**
+ * Admin screen listing every conversation in the app.
+ *
+ * @param userConversations all conversations to list
+ * @param conversationProfiles map of conversation id to its (owner, entrant) profiles
+ * @param onConversationClick called with the conversation id when a row is tapped
+ */
 @Composable
 fun AdminConversationLogScreen(
     userConversations: List<Conversation>,
@@ -125,6 +132,13 @@ fun AdminConversationLogScreen(
     }
 }
 
+/**
+ * Row summarizing one conversation for admins, showing both participants.
+ *
+ * @param conversation the conversation to summarize
+ * @param ownerProfile profile of the owner, or null if not loaded
+ * @param entrantProfile profile of the entrant, or null if not loaded
+ */
 @Composable
 fun AdminConversationRow(
     conversation: Conversation,
@@ -193,6 +207,12 @@ fun AdminConversationRow(
     }
 }
 
+/**
+ * Displays a drawable resource image.
+ *
+ * @param pathImage drawable resource id
+ * @param imageDesc content description for accessibility
+ */
 @Composable
 fun DisplayImage(pathImage: Int, imageDesc: String){ /*ChoiceImage(R.drawable.no, "no")*/
     Image(

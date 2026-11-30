@@ -16,5 +16,10 @@ Future Enhancements
 NA
  */
 
+/**
+ * Thrown when a campsite search is given invalid input.
+ *
+ * @param message describes what was wrong with the search
+ */
 class SearchException(message: String) : Exception(message) {
 }

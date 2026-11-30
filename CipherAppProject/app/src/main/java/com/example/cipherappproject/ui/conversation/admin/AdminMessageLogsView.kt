@@ -7,6 +7,12 @@ import com.example.cipherappproject.database.provider.RepositoryDatabase
 import com.example.cipherappproject.ui.conversation.components.LoadingScreen
 import com.example.cipherappproject.ui.conversation.navegation.ConversationRoutes
 
+/**
+ * Admin entry point for message logs: loads conversations and profiles, then shows the conversation list.
+ *
+ * @param navController used to open a conversation's log
+ * @param currentUserId id of the signed-in admin
+ */
 @Composable
 fun AdminMessageLogsView(
     navController: NavController,

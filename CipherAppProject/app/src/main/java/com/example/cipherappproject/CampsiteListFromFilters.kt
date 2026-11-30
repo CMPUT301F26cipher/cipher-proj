@@ -51,24 +51,28 @@ class CampsiteListFromFilters(
         }
     }
 
+    /** @return true if the campsite name contains the searched name (or no name was searched) */
     private fun matchesName(campsite: Campsite): Boolean {
         return searchFilter.name.isBlank() ||
             campsite.campsiteName.contains(searchFilter.name, ignoreCase = true)
     }
 
     // mapLocation is [latitude, longitude, location name]; only the name is searched
+    /** @return true if the campsite's location name contains the searched location (or none was searched) */
     private fun matchesLocation(campsite: Campsite): Boolean {
         return searchFilter.location.isBlank() ||
             campsite.mapLocation.getOrNull(2).orEmpty()
                 .contains(searchFilter.location, ignoreCase = true)
     }
 
+    /** @return true if the campsite fits the searched number of guests (or none was searched) */
     private fun matchesGuests(campsite: Campsite): Boolean {
         val guests = searchFilter.guests ?: return true
         return campsite.maxGuests >= guests
     }
 
     // Every night of the stay must be bookable
+    /** @return true if every night of the searched stay is available (or no dates were searched) */
     private fun matchesDates(campsite: Campsite): Boolean {
         val checkIn = searchFilter.checkIn ?: return true
         val checkOut = searchFilter.checkOut ?: return true
@@ -77,6 +81,7 @@ class CampsiteListFromFilters(
     }
 
     // campsites without a valid location never match
+    /** @return true if the campsite is within the searched radius of the origin (or no radius was set) */
     private fun matchesRadius(campsite: Campsite): Boolean {
         val origin = searchFilter.origin ?: return true
         val radiusKm = searchFilter.radiusKm ?: return true
