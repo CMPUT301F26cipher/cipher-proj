@@ -96,3 +96,33 @@ Anthropic, Claude Sonnet 5.5, used to generate KDoc documentation to each source
 Anthropic, Claude Sonnet 5.5, used to generate OwnerBookingCalendar for reservation, 2026-11-21
 
 Anthropic, Claude Opus 5.5, used to help resolve merge conflicts with new UI, new AI additions/changes were made to the tests, 2026-11-30
+
+Anthropic Claude Sonnet 5.5 was used to restyle the Jetpack Compose UI to match the provided mockups and rename the app to Starlit (commit 80f37fa, 2026-11-30).
+
+1. Material 3 Theme
+
+Replaced the old colour schemes with a unified light ColorScheme using navy, plum, and peach.
+
+Introduced Young Serif and DM Sans typography.
+
+Standardised spacing (10/12/28dp) and pill-shaped components.
+
+2. Shared Composables (ui/components)
+
+Created reusable components for bars, cards, buttons, text fields, chips, badges, segmented tabs, and dialogs.
+
+Added loading and empty states, alongside Canvas-based artwork.
+
+3. Page-by-Page Restyling
+
+App shell and registration: New top and bottom navigation bars, illustrated welcome screen, and restyled forms.
+
+Campsites and search: Summary cards, information tiles, placeholder artwork, and restyled filters.
+
+Profile and admin: Card-based menus and lists, plus a two-column admin home grid.
+
+Reservations and lotteries: Segmented tabs, status badges, colour-coded calendar, and win banner.
+
+Messaging and notifications: Card-based lists, asymmetric chat bubbles, and unread indicators.
+
+Map and QR: Theme-coloured markers and controls.
